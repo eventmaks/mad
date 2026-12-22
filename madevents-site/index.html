@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MADEVENTS — мероприятия под ключ</title>
+    <meta name="claude:search" content="Draft of an event agency landing page in Russian for MADEVENTS: a full-screen portrait of the host in a tuxedo with a chrome and gold winged M logo, then client logos around a spinning DJ controller, five services, event formats, a showreel video, a photo gallery and a contact form. The form opens a ready-made Telegram message.">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a href="#home" class="brand">
+      <img src="assets/logo.svg" alt="MADEVENTS, на главную">
+    </a>
+    <button aria-label="Меню" aria-expanded="false" id="toggle"></button>
+    <nav>
+      <a href="#about">О нас</a>
+      <a href="#history">Услуги</a>
+      <a href="#media">Моменты</a>
+      <a href="#calendar">Форматы</a>
+      <a href="#video">Видео</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <section id="home">
+      <div class="photo"></div>
+      <div class="bio">
+        <h1>Madevents</h1>Организация мероприятий под ключ</div>
+      <a class="next" href="#contact">Планируете событие?<strong>Обсудим</strong>
+      </a>
+    </section>
+    <section class="grid" id="about">
+      <button class="shot dj" aria-label="Открыть фото: Mademin за пультом"><img src="assets/about-dj.webp" alt="Mademin за пультом с микрофоном"></button>
+      <h2>
+        <span class="line">Энергия</span>
+        <span class="line">без границ.</span>
+        <span class="line key">События<br>звёздного<br>уровня</span>
+      </h2>
+      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party.webp" alt="Mademin с гостями на вечеринке"></button>
+    </section>
+    <section id="partners" class="grid">
+      <div class="backdrop" aria-hidden="true">
+        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
+        <div>События под ключ • События под ключ • События под ключ •</div>
+        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
+      </div>
+      <h2>Нам доверяют</h2>
+      <div class="logos"></div>
+      <div class="pin">
+        <div class="mixer">
+          <img src="assets/flx10.webp" alt="Контроллер Pioneer DDJ-FLX10">
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <a class="btn bottom" href="#contact">Заказать мероприятие  »</a>
+    </section>
+    <section class="dark" id="history">
+      <div class="pin">
+        <h2></h2>
+        <div class="reel"></div>
+        <div class="text">
+          <p></p>
+        </div>
+        <a class="bottom btn" href="#contact">Обсудить мероприятие  »</a>
+        <strong id="count"></strong>
+      </div>
+    </section>
+    <section id="media">
+      <div class="ghost">Моменты</div>
+      <div class="row">
+        <h2>Моменты с событий</h2>
+        <div class="arrows">
+          <button aria-label="Предыдущий момент">«</button>
+          <button aria-label="Следующий момент">»</button>
+        </div>
+      </div>
+      <div class="cards"></div>
+    </section>
+    <section id="calendar" class="dark">
+      <h2>Что мы организуем</h2>
+      <img src="assets/car.webp" alt="Гоночный Porsche" class="car">
+    </section>
+    <section class="guide" id="video">
+      <h2>Смотрите, как это было</h2>
+      <button class="film" aria-label="Смотреть ролик со звуком">
+        <video muted loop playsinline preload="none" poster="assets/reel-poster.webp"></video>
+        <span class="btn">Смотреть со звуком</span>
+      </button>
+      <a class="btn" href="#contact">Хочу так же  »</a>
+    </section>
+    <section id="gallery">
+      <div class="ghost">Галерея</div>
+      <div class="wheel"></div>
+      <div class="arrows">
+        <button aria-label="Предыдущее фото">«</button>
+        <button aria-label="Следующее фото">»</button>
+      </div>
+    </section>
+    <section class="dark" id="contact">
+      <div class="ghost">Контакты</div>
+      <form>
+        <div>
+          <h2>Контакты</h2>
+          <p>Расскажите о событии, и мы предложим программу.</p>
+          <div class="social">
+            <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram<span>@mademin_official</span></a>
+            <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram<span>@mademin_official</span></a>
+          </div>
+        </div>
+        <fieldset>
+          <label>Имя<input name="first" placeholder="Иван" required>
+          </label>
+          <label>Фамилия<input name="last" placeholder="Иванов" required>
+          </label>
+          <label>Телефон или почта<input name="contact" placeholder="Как с вами связаться" required>
+          </label>
+          <label>Формат мероприятия<select name="format">
+              <option value="">Пока не знаю</option>
+            </select>
+          </label>
+          <label>Сообщение<textarea name="message" placeholder="Напишите ваше сообщение..." required></textarea>
+          </label>
+          <div>
+            <button>Отправить  »</button>
+            <small>Откроется Telegram с готовым текстом заявки</small>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+    <footer class="grid">
+      <a href="#home">
+        <img src="assets/logo.svg" alt="MADEVENTS">
+      </a>
+      <div>
+        <b>Меню</b>
+      </div>
+      <div>
+        <b>Соцсети</b>
+        <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div>
+        <b>Контакты</b>
+        <a href="https://t.me/mademin_official" target="_blank" rel="noopener">@mademin_official</a>
+        <a href="#contact">Оставить заявку</a>
+      </div>
+    </footer>
+    <dialog>
+      <button aria-label="Закрыть">×</button>
+      <img alt="">
+      <video controls playsinline preload="none"></video>
+      <p></p>
+    </dialog>
+    <script src="main.js"></script>
+    <script src="assets/three.min.js"></script>
+    <script src="assets/flx10-textures.js"></script>
+    <script src="mixer.js"></script>
+  </body>
+</html>
