@@ -555,7 +555,7 @@ em {
 }
 
 #calendar {
-  padding: 10vw var(--e) 13vw;
+  padding: 10vw var(--e) 100svh;
 }
 
 #calendar h2 {
@@ -563,14 +563,38 @@ em {
   margin-bottom: 7vw;
 }
 
-.car {
+/* Бокал: холст прилипает к экрану, пока под ним идёт список, в конце блока место для двух бокалов */
+.toast {
   position: absolute;
-  left: 50%;
-  width: 17.5vw;
-  transform: translateX(-50%);
+  inset: 21vw 0 0;
   z-index: 2;
   pointer-events: none;
+}
+
+.toast canvas {
+  position: sticky;
   top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+}
+
+.cheers {
+  position: absolute;
+  inset: auto 0 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  font: 400 30vw/1 Race,sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #141414;
+  pointer-events: none;
+}
+
+.formats {
+  position: relative;
+  z-index: 1;
 }
 
 .format {
@@ -956,7 +980,7 @@ dialog p {
   }
 
   #calendar {
-    padding: 19vw var(--e);
+    padding: 19vw var(--e) 104svh;
   }
 
   .format {
@@ -978,9 +1002,12 @@ dialog p {
     font-size: 4.4vw;
   }
 
-  .car {
-    width: 22vw;
-    left: 59%;
+  .toast {
+    top: 36vw;
+  }
+
+  .cheers {
+    font-size: 34vw;
   }
 
   .guide {

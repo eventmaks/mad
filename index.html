@@ -4,7 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MADEVENTS — мероприятия под ключ</title>
-    <meta name="claude:search" content="Draft of an event agency landing page in Russian for MADEVENTS: a full-screen portrait of the host in a tuxedo with a chrome and gold winged M logo, then client logos around a spinning DJ controller, five services, event formats, a showreel video, a photo gallery and a contact form. The form opens a ready-made Telegram message.">
+    <meta name="claude:search" content="Draft of an event agency landing page in Russian for MADEVENTS: a full-screen portrait of the host in a tuxedo with a chrome and gold winged M logo, then client logos around a spinning DJ controller, five services, event formats beside a 3D champagne bottle that pops on scroll, a showreel video, a photo gallery and a contact form. The form opens a ready-made Telegram message.">
+    <meta name="description" content="Организация мероприятий под ключ: свадьбы, корпоративы, дни рождения, клубы и фестивали. Диджей, MC, ведущий и шоу.">
+    <!-- Черновик: поисковики его не показывают. Убрать строку, когда сайт утверждён -->
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MADEVENTS: мероприятия под ключ">
+    <meta property="og:description" content="Энергия без границ. События звёздного уровня.">
+    <meta property="og:url" content="https://eventmaks.github.io/mad/">
+    <meta property="og:image" content="https://eventmaks.github.io/mad/assets/share.jpg">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -78,7 +86,9 @@
     </section>
     <section id="calendar" class="dark">
       <h2>Что мы организуем</h2>
-      <img src="assets/car.webp" alt="Гоночный Porsche" class="car">
+      <div class="formats"></div>
+      <div class="toast" aria-hidden="true"><canvas></canvas></div>
+      <div class="cheers" aria-hidden="true">За вас!</div>
     </section>
     <section class="guide" id="video">
       <h2>Смотрите, как это было</h2>
@@ -155,5 +165,7 @@
     <script src="assets/three.min.js"></script>
     <script src="assets/flx10-textures.js"></script>
     <script src="mixer.js"></script>
+    <script src="assets/badge.js"></script>
+    <script src="champagne.js"></script>
   </body>
 </html>

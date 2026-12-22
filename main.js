@@ -192,7 +192,7 @@ const formats = [
   ['Частные и тематические вечеринки', 'Музыка и образ под вашу тему', 'DJ + MC'],
   ['Новогодние события', 'Праздник для своих или всей компании', 'DJ + MC + ведущий']
 ];
-const calendar = select('#calendar');
+const list = select('.formats');
 const formatField = select('form select');
 
 formats.forEach(([title, note, roles]) => {
@@ -210,7 +210,7 @@ formats.forEach(([title, note, roles]) => {
   details.append(heading, note);
   row.append(details, role);
   row.onclick = () => { formatField.value = title; };
-  calendar.append(row);
+  list.append(row);
 });
 formatField.add(new Option('Другое'));
 
@@ -311,13 +311,6 @@ function updateScroll() {
     photo.style.transform = 'translateY(' + distance * 133 + '%)';
     photo.style.opacity = Math.max(0.15, 1 - Math.abs(distance));
   });
-
-  const bounds = calendar.getBoundingClientRect();
-  const car = select('.car');
-  const top = window.innerHeight * 0.53 - bounds.top - car.height * 0.5;
-  // едет от первой строки до последней и не закрывает заголовок
-  car.style.top = Math.min(bounds.height - car.height * 0.55,
-    Math.max(select('.format').offsetTop, top)) + 'px';
 
   const visible = clamp(1 - film.getBoundingClientRect().top / window.innerHeight);
   film.style.width = (80 + 20 * visible) + '%';
