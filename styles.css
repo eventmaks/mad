@@ -88,9 +88,35 @@ strong {
 
 section {
   position: relative;
+  isolation: isolate;
 }
 
-.dark {
+/* Блок наезжает на предыдущий скруглённым краем, чтобы белое и чёрное не резали глаз */
+.sheet {
+  --r: max(22px,2.6vw);
+  position: relative;
+  border-radius: var(--r) var(--r) 0 0;
+  margin-top: calc(var(--r) * -1);
+  background-color: white;
+}
+
+/* Появление блоков, классы ставит main.js */
+.rise {
+  opacity: 0;
+  translate: 0 34px;
+}
+
+.rise.risen {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity .9s var(--wait,0s) ease-out,translate 1.2s var(--wait,0s) cubic-bezier(.16,1,.3,1);
+}
+
+.grid.sheet {
+  background-color: white;
+}
+
+.dark,.dark.sheet {
   background: black;
   color: white;
 }
@@ -184,6 +210,7 @@ em {
 .photo {
   inset: 0;
   background: linear-gradient(0deg,#000b,transparent 38%),url(assets/hero.webp) 50% 22%/cover;
+  translate: 0 calc(var(--leave,0) * 14%);
 }
 
 @keyframes in {
@@ -395,6 +422,7 @@ em {
   width: 100%;
   height: 100%;
   opacity: 0;
+  transition: opacity .8s;
   cursor: grab;
   touch-action: pan-y;
 }
@@ -407,8 +435,12 @@ em {
   opacity: 1;
 }
 
+.mixer img {
+  transition: opacity .5s;
+}
+
 .mixer.ready img {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .pin {
@@ -461,7 +493,17 @@ em {
   width: min(21vw,53svh);
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  transition: opacity .4s,transform .12s linear;
+  will-change: transform;
+}
+
+#history h2,#history p {
+  transition: opacity .35s,translate .5s cubic-bezier(.16,1,.3,1);
+}
+
+#history .swap h2,#history .swap p {
+  opacity: 0;
+  translate: 0 10px;
+  transition-duration: .2s;
 }
 
 #count {
@@ -563,7 +605,7 @@ em {
   margin-bottom: 7vw;
 }
 
-/* Бокал: холст прилипает к экрану, пока под ним идёт список, в конце блока место для двух бокалов */
+/* Бутылка: холст прилипает к экрану, пока под ним идёт список, в конце блока место для фонтана */
 .toast {
   position: absolute;
   inset: 21vw 0 0;
@@ -577,6 +619,12 @@ em {
   display: block;
   width: 100%;
   height: 100svh;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.toast.ready canvas {
+  opacity: 1;
 }
 
 .cheers {
@@ -634,9 +682,16 @@ h3 {
   overflow: hidden;
   margin: 0 auto 4vw;
   padding: 0;
-  width: 99%;
+  width: 100%;
   border-radius: 0;
   background: black;
+  /* раскрывается на всю ширину при прокрутке, --open ставит main.js */
+  clip-path: inset(0 calc((1 - var(--open,1)) * 10%) round calc((1 - var(--open,1)) * 28px));
+}
+
+.film:hover {
+  background: black;
+  transform: none;
 }
 
 .film video {
@@ -814,6 +869,16 @@ dialog {
 
 dialog::backdrop {
   background: #000c;
+}
+
+dialog,dialog::backdrop {
+  transition: opacity .35s;
+}
+
+@starting-style {
+  dialog[open],dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 dialog img {

@@ -2,15 +2,67 @@
 
 const select = selector => document.querySelector(selector);
 const selectAll = selector => [...document.querySelectorAll(selector)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const imageUrl = name => 'assets/' + name + '.webp';
 
 function addPhoto(container, name) {
   const image = new Image();
+  image.loading = 'lazy'; // грузится, только когда до него почти долистали
+  image.decoding = 'async';
   image.src = imageUrl(name);
   image.alt = '';
   select(container).append(image);
   return image;
 }
+
+// Вызывает action один раз, когда до блока остаётся чуть больше половины экрана
+function whenNear(selector, action) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    action();
+  }, { rootMargin: '65% 0px' });
+  observer.observe(select(selector));
+}
+
+// 3D-сцены тяжёлые, поэтому их файлы загружаются только при подходе к блоку
+const loaded = {};
+function loadScript(file) {
+  loaded[file] ??= new Promise((done, fail) => {
+    const script = document.createElement('script');
+    script.src = file;
+    script.onload = done;
+    script.onerror = fail;
+    document.body.append(script);
+  });
+  return loaded[file];
+}
+async function loadScene(...files) {
+  try {
+    for (const file of files) await loadScript(file);
+  } catch (error) {
+    // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
+  }
+}
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js'));
+
+// Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
+window.steadyFrames = change => {
+  let frames = 0;
+  let slow = 0;
+  let share = 1;
+  return dt => {
+    frames += 1;
+    if (dt > 0.026) slow += 1;
+    if (frames < 45) return;
+    if (slow > 22 && share > 0.5) {
+      share *= 0.8;
+      change(share);
+    }
+    frames = slow = 0;
+  };
+};
 
 // Навигация
 const navigation = select('nav');
@@ -119,13 +171,12 @@ dialog.onclick = event => {
 dialog.onclose = () => fullVideo.pause();
 selectAll('.shot').forEach(shot => {
   const photo = shot.firstElementChild;
-  shot.onclick = () => showPhoto(photo.src, photo.alt);
+  shot.onclick = () => showPhoto(photo.dataset.full, photo.alt);
 });
 
 // Ролик: на странице идёт без звука, пока виден, по нажатию открывается целиком со звуком
 const film = select('.film');
 const loopVideo = select('.film video');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 loopVideo.muted = true;
 
 new IntersectionObserver(([entry]) => {
@@ -138,6 +189,7 @@ new IntersectionObserver(([entry]) => {
   }
   loopVideo.play().catch(() => {});
 }, { rootMargin: '30% 0px' }).observe(film);
+whenNear('.film', () => { loopVideo.poster = 'assets/reel-poster.webp'; });
 
 film.onclick = () => {
   if (!fullVideo.src) fullVideo.src = 'assets/reel.mp4';
@@ -162,6 +214,8 @@ const cards = select('.cards');
 captions.forEach((title, index) => {
   const card = document.createElement('article');
   const cover = new Image();
+  cover.loading = 'lazy';
+  cover.decoding = 'async';
   cover.src = imageUrl(covers[index]);
   cover.alt = '';
   card.className = 'card';
@@ -276,50 +330,121 @@ let previousStory = -1;
 const brand = select('.brand');
 const clientLogos = selectAll('.logos img');
 
-function progress(selector) {
-  const section = select(selector);
-  const distance = Math.max(1, section.offsetHeight - window.innerHeight);
-  return clamp(-section.getBoundingClientRect().top / distance);
+// Кадры услуг сменяются мягко: текст гаснет, меняется и проявляется снова
+const historyPin = select('#history .pin');
+let storyTimer = 0;
+
+function showStory(index) {
+  if (index === previousStory) return;
+  const first = previousStory < 0;
+  previousStory = index;
+  clearTimeout(storyTimer);
+  const write = () => {
+    select('#history h2').textContent = stories[index][0];
+    select('#history p').textContent = stories[index][1];
+    select('#count').textContent = (index + 1) + '/' + stories.length;
+    historyPin.classList.remove('swap');
+  };
+  if (first || calm) {
+    write();
+    return;
+  }
+  historyPin.classList.add('swap');
+  storyTimer = setTimeout(write, 200);
 }
 
-function updateScroll() {
+const home = select('#home');
+const partnersSection = select('#partners');
+const historySection = select('#history');
+let logoPlaces = [];
+let brandBottom = 0;
+let storyPosition = null;
+let lastFrame = 0;
+let queued = 0;
+
+function measure() {
+  logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
+  brandBottom = brand.offsetTop + brand.offsetHeight;
+  queueFrame();
+}
+
+// Один кадр прокрутки. Сначала всё измеряем, потом меняем: так браузеру не приходится пересчитывать страницу
+function scrollFrame(now) {
+  queued = 0;
+  const view = window.innerHeight;
+  const scrolled = window.scrollY;
+  const partnersBox = partnersSection.getBoundingClientRect();
+  const historyBox = historySection.getBoundingClientRect();
+  const filmTop = film.getBoundingClientRect().top;
+  const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
+
   // Логотип всегда слева вверху, после первого экрана становится меньше
-  brand.classList.toggle('small', window.scrollY > window.innerHeight * 0.6);
+  brand.classList.toggle('small', scrolled > view * 0.6);
+  if (scrolled < view * 1.1 && !calm) home.style.setProperty('--leave', clamp(scrolled / view).toFixed(3));
 
-  const partnersBox = select('#partners').getBoundingClientRect();
-  select('#partners').style.setProperty('--slide',
-    clamp((window.innerHeight - partnersBox.top) / (partnersBox.height + window.innerHeight)).toFixed(4));
-
-  // Логотипы клиентов тают, не доходя до логотипа MADEVENTS и кнопки меню
-  const brandBottom = brand.offsetTop + brand.offsetHeight;
-  clientLogos.forEach(logo => {
-    const top = logo.getBoundingClientRect().top;
-    logo.style.opacity = clamp((top - brandBottom) / (window.innerHeight * 0.06)).toFixed(2);
-  });
-
-  const position = clamp(progress('#history') * 1.12 - 0.06) * (stories.length - 1);
-  const active = Math.round(position);
-  if (active !== previousStory) {
-    select('#history h2').textContent = stories[active][0];
-    select('#history p').textContent = stories[active][1];
-    select('#count').textContent = (active + 1) + '/' + stories.length;
-    previousStory = active;
+  if (near(partnersBox)) {
+    partnersSection.style.setProperty('--slide',
+      clamp((view - partnersBox.top) / (partnersBox.height + view)).toFixed(4));
+    // Логотипы клиентов тают, не доходя до логотипа MADEVENTS и кнопки меню
+    clientLogos.forEach((logo, index) => {
+      logo.style.opacity = clamp((partnersBox.top + logoPlaces[index] - brandBottom) / (view * 0.06)).toFixed(2);
+    });
   }
 
-  storyPhotos.forEach((photo, index) => {
-    const distance = index - position;
-    photo.style.transform = 'translateY(' + distance * 133 + '%)';
-    photo.style.opacity = Math.max(0.15, 1 - Math.abs(distance));
-  });
+  if (near(historyBox) || storyPosition === null) {
+    const passed = clamp(-historyBox.top / Math.max(1, historyBox.height - view));
+    const target = clamp(passed * 1.12 - 0.06) * (stories.length - 1);
+    // фото догоняют прокрутку плавно, без рывков колеса мыши
+    const follow = storyPosition === null || calm ? 1 : 1 - Math.exp(-Math.min(60, now - lastFrame || 16) / 90);
+    storyPosition = storyPosition === null ? target : storyPosition + (target - storyPosition) * follow;
+    if (Math.abs(target - storyPosition) < 0.001) storyPosition = target;
+    else queueFrame();
+    showStory(Math.round(storyPosition));
+    storyPhotos.forEach((photo, index) => {
+      const distance = index - storyPosition;
+      photo.style.transform = 'translateY(' + distance * 133 + '%)';
+      photo.style.opacity = Math.max(0.15, 1 - Math.abs(distance));
+    });
+  }
 
-  const visible = clamp(1 - film.getBoundingClientRect().top / window.innerHeight);
-  film.style.width = (80 + 20 * visible) + '%';
+  if (filmTop < view * 1.2) film.style.setProperty('--open', clamp(1 - filmTop / view).toFixed(3));
+  lastFrame = now;
 }
 
-window.addEventListener('scroll', updateScroll, { passive: true });
-window.addEventListener('resize', updateScroll);
-window.addEventListener('load', updateScroll);
-updateScroll();
+function queueFrame() {
+  queued ||= requestAnimationFrame(scrollFrame);
+}
+
+window.addEventListener('scroll', queueFrame, { passive: true });
+window.addEventListener('resize', measure);
+window.addEventListener('load', measure);
+brand.addEventListener('transitionend', measure);
+measure();
+
+// Блоки мягко проявляются, когда до них долистали: [что ждём, что появляется]
+if (!calm) {
+  const shown = new Map();
+  const rising = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      rising.unobserve(entry.target);
+      shown.get(entry.target).forEach((item, index) => {
+        item.style.setProperty('--wait', index * 0.09 + 's');
+        item.classList.add('risen');
+        setTimeout(() => item.classList.remove('rise', 'risen'), 1500 + index * 90);
+      });
+    });
+  }, { threshold: 0.08 });
+  const reveal = (trigger, items) => {
+    items.forEach(item => item.classList.add('rise'));
+    shown.set(trigger, items);
+    rising.observe(trigger);
+  };
+  ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', 'form']
+    .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
+  reveal(cards, selectAll('.card'));
+  reveal(select('footer'), selectAll('footer > *'));
+}
 
 // Второй экран появляется один раз, когда до него докрутили
 {
@@ -345,7 +470,7 @@ updateScroll();
     about.style.setProperty('--move', move.toFixed(4));
     requestAnimationFrame(slide);
   };
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!calm) {
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting === watching) return;
       watching = entry.isIntersecting;

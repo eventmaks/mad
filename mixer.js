@@ -353,10 +353,11 @@ function apply(p, time) {
   ground.material.opacity = 0.5 * (1 - smooth(0.6, 1.2, s.tilt) * 0.55);
 }
 
+let sharpness = 1;
 function resize() {
   const { clientWidth: w, clientHeight: h } = stage;
   if (!w || !h) return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 2) * sharpness);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // контроллер всегда помещается по ширине и по высоте
@@ -372,12 +373,14 @@ const scrollProgress = () => {
 };
 
 let visible = false, frame = 0, before = 0, clock = 0;
+const steady = window.steadyFrames(share => { sharpness = share; resize(); });
 function tick(now) {
   frame = 0;
   if (!visible) return;
   const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
   before = now;
   clock += dt;
+  steady(dt);
   target = scrollProgress();
   current = current === null || calm ? target : current + (target - current) * (1 - Math.exp(-dt * 7));
   if (!dragging) {
@@ -406,8 +409,9 @@ const release = () => { dragging = false; drag = Math.atan2(Math.sin(drag), Math
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
 
-Promise.all(loading).then(() => {
+Promise.all(loading).then(async () => {
   resize();
+  await renderer.compileAsync(scene, camera); // шейдеры готовятся в фоне, прокрутка не замирает
   new ResizeObserver(resize).observe(stage);
   window.addEventListener('resize', resize);
   apply(scrollProgress(), 0);

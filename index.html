@@ -14,6 +14,9 @@
     <meta property="og:url" content="https://eventmaks.github.io/mad/">
     <meta property="og:image" content="https://eventmaks.github.io/mad/assets/share.jpg">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -37,14 +40,14 @@
       <a class="next" href="#contact">Планируете событие?<strong>Обсудим</strong>
       </a>
     </section>
-    <section class="grid" id="about">
-      <button class="shot dj" aria-label="Открыть фото: Mademin за пультом"><img src="assets/about-dj.webp" alt="Mademin за пультом с микрофоном"></button>
+    <section class="grid sheet" id="about">
+      <button class="shot dj" aria-label="Открыть фото: Mademin за пультом"><img src="assets/about-dj-small.webp" data-full="assets/about-dj.webp" loading="lazy" decoding="async" alt="Mademin за пультом с микрофоном"></button>
       <h2>
         <span class="line">Энергия</span>
         <span class="line">без границ.</span>
         <span class="line key">События<br>звёздного<br>уровня</span>
       </h2>
-      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party.webp" alt="Mademin с гостями на вечеринке"></button>
+      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party-small.webp" data-full="assets/about-party.webp" loading="lazy" decoding="async" alt="Mademin с гостями на вечеринке"></button>
     </section>
     <section id="partners" class="grid">
       <div class="backdrop" aria-hidden="true">
@@ -56,13 +59,13 @@
       <div class="logos"></div>
       <div class="pin">
         <div class="mixer">
-          <img src="assets/flx10.webp" alt="Контроллер Pioneer DDJ-FLX10">
+          <img src="assets/flx10.webp" loading="lazy" decoding="async" alt="Контроллер Pioneer DDJ-FLX10">
           <canvas aria-hidden="true"></canvas>
         </div>
       </div>
       <a class="btn bottom" href="#contact">Заказать мероприятие  »</a>
     </section>
-    <section class="dark" id="history">
+    <section class="dark sheet" id="history">
       <div class="pin">
         <h2></h2>
         <div class="reel"></div>
@@ -73,7 +76,7 @@
         <strong id="count"></strong>
       </div>
     </section>
-    <section id="media">
+    <section id="media" class="sheet">
       <div class="ghost">Моменты</div>
       <div class="row">
         <h2>Моменты с событий</h2>
@@ -84,16 +87,16 @@
       </div>
       <div class="cards"></div>
     </section>
-    <section id="calendar" class="dark">
+    <section id="calendar" class="dark sheet">
       <h2>Что мы организуем</h2>
       <div class="formats"></div>
       <div class="toast" aria-hidden="true"><canvas></canvas></div>
       <div class="cheers" aria-hidden="true">За вас!</div>
     </section>
-    <section class="guide" id="video">
+    <section class="guide sheet" id="video">
       <h2>Смотрите, как это было</h2>
       <button class="film" aria-label="Смотреть ролик со звуком">
-        <video muted loop playsinline preload="none" poster="assets/reel-poster.webp"></video>
+        <video muted loop playsinline preload="none"></video>
         <span class="btn">Смотреть со звуком</span>
       </button>
       <a class="btn" href="#contact">Хочу так же  »</a>
@@ -106,7 +109,7 @@
         <button aria-label="Следующее фото">»</button>
       </div>
     </section>
-    <section class="dark" id="contact">
+    <section class="dark sheet" id="contact">
       <div class="ghost">Контакты</div>
       <form>
         <div>
@@ -137,7 +140,7 @@
         </fieldset>
       </form>
     </section>
-    <footer class="grid">
+    <footer class="grid sheet">
       <a href="#home">
         <img src="assets/logo.svg" alt="MADEVENTS">
       </a>
@@ -166,11 +169,7 @@
       <video controls playsinline preload="none"></video>
       <p></p>
     </dialog>
+    <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
     <script src="main.js"></script>
-    <script src="assets/three.min.js"></script>
-    <script src="assets/flx10-textures.js"></script>
-    <script src="mixer.js"></script>
-    <script src="assets/badge.js"></script>
-    <script src="champagne.js"></script>
   </body>
 </html>

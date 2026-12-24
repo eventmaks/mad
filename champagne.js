@@ -339,10 +339,11 @@ function progress() {
   return clamp((view * 0.55 - top) / (height - view * 0.45));
 }
 
+let sharpness = 1;
 function resize() {
   const { clientWidth: width, clientHeight: height } = canvas;
   if (!width || !height) return;
-  const ratio = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.75);
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.75) * sharpness;
   renderer.setPixelRatio(ratio);
   renderer.setSize(width, height, false);
   aspect = camera.aspect = width / height;
@@ -358,6 +359,7 @@ function draw() {
   renderer.render(scene, camera);
 }
 
+const steady = window.steadyFrames(share => { sharpness = share; resize(); });
 function tick(now) {
   frame = 0;
   if (!visible) return;
@@ -368,6 +370,7 @@ function tick(now) {
   current = calm ? target : last + (target - last) * (1 - Math.exp(-dt * 7));
   if (!calm) {
     clock += dt;
+    steady(dt);
     if (popAt === null && current >= POP) popAt = clock;
     if (current < POP - 0.1) popAt = null; // прокрутили назад: пробка снова на месте
   }
@@ -375,25 +378,28 @@ function tick(now) {
   frame = requestAnimationFrame(tick);
 }
 
-paintLabel();
-resize();
-new ResizeObserver(resize).observe(canvas);
-{
+(async () => {
+  paintLabel();
   const badge = new Image();
   const ready = window.BADGE_SVG
     ? new Promise(done => { badge.onload = () => done(badge); badge.onerror = () => done(); badge.src = window.BADGE_SVG; })
     : Promise.resolve();
-  Promise.all([ready, document.fonts.load('80px Race', 'MADEVENTS ЭНЕРГИЯ')]).then(([image]) => { paintLabel(image); draw(); });
-}
-if (window.TOAST_STILL) { // проверка отдельных кадров
-  window.toastFrame = (p = progress(), time = 3, age = null) => {
-    current = p; clock = time; popAt = age === null ? null : time - age;
-    draw();
-  };
-} else {
+  const [image] = await Promise.all([ready, document.fonts.load('80px Race', 'MADEVENTS ЭНЕРГИЯ')]);
+  paintLabel(image);
+  await renderer.compileAsync(scene, camera); // шейдеры готовятся в фоне, прокрутка не замирает
+  resize();
+  stage.classList.add('ready');
+  new ResizeObserver(resize).observe(canvas);
+  if (window.TOAST_STILL) { // проверка отдельных кадров
+    window.toastFrame = (p = progress(), time = 3, age = null) => {
+      current = p; clock = time; popAt = age === null ? null : time - age;
+      draw();
+    };
+    return;
+  }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible && !frame) { before = performance.now(); frame = requestAnimationFrame(tick); }
   }).observe(stage);
-}
+})();
 })();
