@@ -464,12 +464,59 @@ em {
 
 #history .pin {
   display: grid;
-  grid-template-columns: 36% 31% 33%;
+  grid-template-columns: 38% 29% 33%;
   padding: 0 var(--e);
 }
 
 #history h2 {
-  font-size: 6.1vw;
+  position: absolute;
+  top: 9svh;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+/* Список услуг: текущая белая со звездой, остальные приглушены */
+.offer {
+  display: grid;
+  justify-items: start;
+}
+
+.offer button {
+  position: relative;
+  background: none;
+  padding: .13em 0;
+  color: #777;
+  font-size: min(3.5vw,6.6svh);
+  -webkit-text-stroke: .022em;
+  text-align: left;
+  transition: color .35s,translate .6s cubic-bezier(.16,1,.3,1);
+}
+
+.offer button:before {
+  content: '★';
+  position: absolute;
+  left: -1.2em;
+  top: .34em;
+  color: var(--y);
+  font-size: .7em;
+  opacity: 0;
+  transition: opacity .35s;
+}
+
+.offer button:hover {
+  background: none;
+  color: #bbb;
+  transform: none;
+}
+
+.offer [aria-current=true],.offer [aria-current=true]:hover {
+  color: white;
+  translate: .8em 0;
+}
+
+.offer [aria-current=true]:before {
+  opacity: 1;
 }
 
 #history .text {
@@ -496,27 +543,14 @@ em {
   will-change: transform;
 }
 
-#history h2,#history p {
+#history p {
   transition: opacity .35s,translate .5s cubic-bezier(.16,1,.3,1);
 }
 
-#history .swap h2,#history .swap p {
+#history .swap p {
   opacity: 0;
   translate: 0 10px;
   transition-duration: .2s;
-}
-
-#count {
-  position: absolute;
-  bottom: 10%;
-  right: var(--e);
-  font-size: 2vw;
-}
-
-#count:before {
-  content: '★';
-  color: var(--y);
-  margin-right: .5em;
 }
 
 #history .btn {
@@ -928,12 +962,37 @@ dialog p {
   }
 
   #history h2 {
-    font-size: 17vw;
+    position: static;
+    font-size: min(8.2vw,5svh);
+  }
+
+  .offer {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0 6vw;
+    width: 100%;
+    order: 1;
+  }
+
+  .offer button {
+    font-size: min(7vw,4svh);
+    padding: .24em 0;
+  }
+
+  .offer [aria-current=true],.offer [aria-current=true]:hover {
+    color: var(--y);
+    translate: 0;
+  }
+
+  .offer button:before {
+    content: none;
   }
 
   #history .text {
     padding: 0;
-    min-height: 8.5em;
+    width: 100%;
+    min-height: 4.4em;
+    order: 2;
   }
 
   strong {
@@ -1026,24 +1085,26 @@ dialog p {
   #history .pin {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 3vh;
+    justify-content: flex-start;
+    padding-top: max(84px,12svh);
+    gap: 2.2svh;
+  }
+
+  #history .btn {
+    position: static;
+    transform: none;
+    order: 3;
   }
 
   .reel {
-    height: 36svh;
+    height: 34svh;
     width: 100%;
     overflow: hidden;
     justify-items: center;
   }
 
   .reel img {
-    width: min(28.8svh,78vw);
-  }
-
-  #count {
-    font-size: 6vw;
-    bottom: 7%;
+    width: min(27.2svh,78vw);
   }
 
   #media,#gallery,#contact {

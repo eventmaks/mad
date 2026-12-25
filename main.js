@@ -114,43 +114,32 @@ partners.forEach(([file, name, ratio], index) => {
   if (index < 4) logo.className = 'main';
 });
 
-// Услуги: пять кадров [заголовок, текст, фото, описание фото]
+// Услуги: [название, что входит, фото, описание фото]
 const stories = [
-  [
-    'Под ключ',
-    'Организуем мероприятие целиком: от первой идеи до финала вечера.',
-    'role-event',
-    'Вход на тематическую вечеринку: декорации и артисты'
-  ],
-  [
-    'Диджей',
-    'Mademin, ведущий артист агентства. Open Format: от хауса и хип-хопа до хитов разных десятилетий.',
-    'role0',
-    'Mademin за пультом'
-  ],
-  [
-    'MC',
-    'Микрофон в руках, танцпол на связи. Mademin заводит зал и держит энергию.',
-    'role1',
-    'Mademin с микрофоном за пультом'
-  ],
-  [
-    'Ведущий',
-    'Ведём свадьбы, корпоративы и дни рождения. С живым общением, а не по бумажке.',
-    'role2',
-    'Mademin в смокинге с микрофоном'
-  ],
-  [
-    'Шоу',
-    'Танцоры, огонь и костюмы. Программа, которую гости снимают на телефон.',
-    'role-show',
-    'Танцевальное шоу на сцене'
-  ]
+  ['Организация', 'Идея и сценарий, смета, подбор площадки, приглашения и координатор в день события.', 'role-party', 'Гости мероприятия перед сценой'],
+  ['Ведущий', 'Свадьбы, корпоративы и дни рождения. С живым общением, а не по бумажке.', 'role2', 'Mademin в смокинге с микрофоном'],
+  ['Диджей и MC', 'Mademin и артисты агентства. От хауса и хип-хопа до хитов разных десятилетий.', 'role0', 'Mademin за пультом'],
+  ['Шоу и артисты', 'Танцоры, огонь, кавер-группа. Программа, которую гости снимают на телефон.', 'role-show', 'Танцевальное шоу на сцене'],
+  ['Кейтеринг', 'Банкет или фуршет, бар с коктейлями, торт и сладкий стол.', 'role-catering', 'Бармен разливает коктейли'],
+  ['Оформление', 'Декорации, цветы и фотозоны. Пространство в стиле вашего события.', 'role-event', 'Вход на тематическую вечеринку: декорации и артисты'],
+  ['Оборудование', 'Оборудование есть: звук, свет, экраны, сцена и спецэффекты. Привезём и настроим.', 'role-light', 'Пульт диджея в лучах прожекторов'],
+  ['Фото и видео', 'Фотограф, видеограф и готовый ролик, чтобы пережить этот вечер ещё раз.', 'role-film', 'Съёмка видео во время вечеринки']
 ];
 const storyPhotos = stories.map(story => {
   const photo = addPhoto('.reel', story[2]);
   photo.alt = story[3];
   return photo;
+});
+// Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
+whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
+
+const storyButtons = stories.map(([name], index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.onclick = () => goToStory(index);
+  select('.offer').append(button);
+  return button;
 });
 
 // Просмотр фотографий
@@ -330,7 +319,14 @@ let previousStory = -1;
 const brand = select('.brand');
 const clientLogos = selectAll('.logos img');
 
-// Кадры услуг сменяются мягко: текст гаснет, меняется и проявляется снова
+// Нажатие на услугу прокручивает к её кадру (обратный расчёт к target в scrollFrame)
+function goToStory(index) {
+  const passed = (index / (stories.length - 1) + 0.06) / 1.12;
+  const top = historySection.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: top + passed * (historySection.offsetHeight - window.innerHeight) });
+}
+
+// Услуги сменяются мягко: описание гаснет, меняется и проявляется снова
 const historyPin = select('#history .pin');
 let storyTimer = 0;
 
@@ -338,11 +334,10 @@ function showStory(index) {
   if (index === previousStory) return;
   const first = previousStory < 0;
   previousStory = index;
+  storyButtons.forEach((button, place) => button.setAttribute('aria-current', place === index));
   clearTimeout(storyTimer);
   const write = () => {
-    select('#history h2').textContent = stories[index][0];
     select('#history p').textContent = stories[index][1];
-    select('#count').textContent = (index + 1) + '/' + stories.length;
     historyPin.classList.remove('swap');
   };
   if (first || calm) {
