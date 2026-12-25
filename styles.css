@@ -132,19 +132,31 @@ section {
 .brand {
   left: var(--e);
   width: max(122px,11.5vw);
-  transition: width .5s cubic-bezier(.2,.8,.2,1),padding .5s,background .3s;
+  filter: drop-shadow(0 0 7px transparent) drop-shadow(0 0 2px transparent);
+  transition: width .5s cubic-bezier(.2,.8,.2,1),filter .3s;
 }
 
 .services {
   display: none;
 }
 
-/* После первого экрана логотип стоит на чёрной плашке, чтобы текст не проезжал сквозь него */
+/* После первого экрана логотип чуть меньше, фона у него нет */
 .brand.small {
-  width: max(74px,5.4vw);
-  padding: max(7px,.5vw) max(9px,.65vw);
-  border-radius: 3px;
-  background: black;
+  width: max(104px,8vw);
+}
+
+.brand.over {
+  filter: drop-shadow(0 0 7px #000c) drop-shadow(0 0 2px #000);
+}
+
+/* текст под логотипом тает, линию --cut ставит main.js */
+.under {
+  -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
+  mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
+}
+
+.card span {
+  display: block;
 }
 
 #toggle {
@@ -1022,22 +1034,6 @@ dialog p {
 
 /* Телефон в любом положении */
 @media(max-width:720px),(max-aspect-ratio:4/5),(max-height:500px) {
-  .brand.small {
-    width: 104px;
-    padding: 0;
-    background: none;
-  }
-
-  .card span {
-    display: block;
-  }
-
-  /* текст под логотипом тает, линию --cut ставит main.js */
-  .under {
-    -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-    mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-  }
-
   /* пока открыто меню или фото, страница под ними не едет */
   html:has(nav.open),html:has(dialog[open]) {
     overflow: hidden;

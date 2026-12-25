@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=16'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=16'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=17'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=17'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -514,18 +514,24 @@ function showStory(index) {
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
-// На телефоне логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const smallScreen = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5), (max-height: 500px)');
-const fading = selectAll('.bio, .next, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, .ghost, form h2, form p, .social a, form label, fieldset > div');
+// Логотип стоит без фона, поэтому текст растворяется, не доходя до него
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
+let brandTop = 0;
+let brandLeft = 0;
+let brandRight = 0;
+const pictures = selectAll('.shot, .service-shot, .card img, .film');
 let storyPosition = null;
 let lastFrame = 0;
 let queued = 0;
 
 function measure() {
   logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
-  brandBottom = brand.offsetTop + brand.offsetHeight;
+  brandTop = brand.offsetTop;
+  brandBottom = brandTop + brand.offsetHeight;
+  brandLeft = brand.offsetLeft;
+  brandRight = brandLeft + brand.offsetWidth;
   queueFrame();
 }
 
@@ -540,14 +546,20 @@ function scrollFrame(now) {
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
   const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
 
-  const textTops = !smallScreen.matches ? [] : fading.map(text => text.getBoundingClientRect());
+  const textTops = fading.map(text => text.getBoundingClientRect());
+  const pictureBoxes = pictures.map(picture => picture.getBoundingClientRect());
 
   fading.forEach((text, index) => {
     const box = textTops[index];
-    const under = !!box && box.top < brandBottom + 28 && box.bottom > 0;
+    const under = box.top < brandBottom + 28 && box.bottom > 0;
     text.classList.toggle('under', under);
     if (under) text.style.setProperty('--cut', Math.round(brandBottom - box.top) + 'px');
   });
+
+  // Над фото и видео под логотипом появляется тень, чтобы он не терялся
+  const middle = (brandTop + brandBottom) / 2;
+  brand.classList.toggle('over', pictureBoxes.some(box =>
+    box.top < middle && box.bottom > brandBottom && box.left < brandRight && box.right > brandLeft));
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
@@ -598,9 +610,7 @@ window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
 brand.addEventListener('transitionend', measure);
-document.addEventListener('transitionend', () => {
-  if (smallScreen.matches) queueFrame();
-});
+document.addEventListener('transitionend', queueFrame);
 measure();
 
 // Блоки мягко проявляются, когда до них долистали: [что ждём, что появляется]
