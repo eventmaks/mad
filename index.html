@@ -18,7 +18,7 @@
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=12">
+    <link rel="stylesheet" href="styles.css?v=13">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -117,10 +117,7 @@
         <div>
           <h2>Контакты</h2>
           <p>Расскажите о событии, и мы предложим программу.</p>
-          <div class="social">
-            <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram<span>@mademin_official</span></a>
-            <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram<span>@mademin_official</span></a>
-          </div>
+          <div class="social"></div>
         </div>
         <fieldset>
           <label>Имя<input name="first" autocomplete="given-name" placeholder="Иван" required>
@@ -150,13 +147,8 @@
         <b>Меню</b>
       </div>
       <div>
-        <b>Соцсети</b>
-        <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a>
-        <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram</a>
-      </div>
-      <div>
         <b>Контакты</b>
-        <a href="https://t.me/mademin_official" target="_blank" rel="noopener">@mademin_official</a>
+        <div class="social"></div>
         <a href="#contact">Оставить заявку</a>
       </div>
       <address class="legal">
@@ -173,6 +165,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=12"></script>
+    <script src="main.js?v=13"></script>
   </body>
 </html>

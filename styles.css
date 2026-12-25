@@ -864,34 +864,60 @@ label:nth-child(n+3),fieldset div {
 }
 
 .social {
-  display: grid;
-  gap: .9em;
-  margin-top: 2em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 1.8em;
 }
 
 .social a {
-  font: 400 max(24px,2vw)/1 Race,sans-serif;
-  text-transform: uppercase;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.social svg {
+  box-sizing: border-box;
+  width: 54px;
+  height: 54px;
+  padding: 15px;
+  border-radius: 3px;
+  background: #111;
+  fill: white;
+  transition: .25s;
 }
 
 @media(hover:hover) {
-  .social a:hover {
-    color: #c98a00;
+  .social a:hover svg {
+    background: var(--y);
+    fill: #111;
   }
 }
 
-.social span {
-  display: block;
-  margin-top: .3em;
-  font: 14px/1.3 Arial,sans-serif;
-  text-transform: none;
-  color: #666;
+footer .social {
+  margin-top: 1em;
+}
+
+@media(max-width:360px) {
+  .social {
+    gap: 9px;
+  }
+
+  .social svg {
+    width: 48px;
+    height: 48px;
+    padding: 13px;
+  }
 }
 
 footer {
   padding: 9vw var(--e) 4vw;
   display: grid;
-  grid-template-columns: 3fr 1fr 1fr 1.2fr;
+  grid-template-columns: 3fr 1fr 2fr;
   gap: 2em;
 }
 
@@ -1041,10 +1067,10 @@ dialog p {
   }
 
   footer {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 
-  footer a {
+  footer > div > a {
     margin: 4px 0;
     padding: 12px 0;
   }
