@@ -701,6 +701,15 @@ h3 {
   object-fit: cover;
 }
 
+/* вертикальный ролик: во всю ширину телефона, на планшете целиком помещается на экран */
+.film.upright {
+  width: min(100%,max(430px,47svh));
+}
+
+.upright video {
+  aspect-ratio: 9/16;
+}
+
 .film .btn {
   position: absolute;
   left: 50%;
@@ -890,6 +899,11 @@ dialog video {
   display: none;
   width: min(90vw,142svh);
   aspect-ratio: 16/9;
+}
+
+dialog.upright video {
+  width: min(92vw,45svh);
+  aspect-ratio: 9/16;
 }
 
 dialog.watching video {
@@ -1168,10 +1182,6 @@ dialog p {
 
   .film {
     margin-bottom: 9vw;
-  }
-
-  .film video {
-    aspect-ratio: 4/3;
   }
 
   .wheel {

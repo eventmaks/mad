@@ -44,8 +44,8 @@ async function loadScene(...files) {
     // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
   }
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=8'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=8'));
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=9'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=9'));
 
 // Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
 window.steadyFrames = change => {
@@ -212,6 +212,10 @@ selectAll('.shot').forEach(shot => {
 // Ролик: на странице идёт без звука, пока виден, по нажатию открывается целиком со звуком
 const film = select('.film');
 const loopVideo = select('.film video');
+// На телефоне и планшете стоя идёт вертикальная версия ролика
+const upright = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)').matches;
+film.classList.toggle('upright', upright);
+dialog.classList.toggle('upright', upright);
 loopVideo.muted = true;
 
 new IntersectionObserver(([entry]) => {
@@ -220,14 +224,14 @@ new IntersectionObserver(([entry]) => {
     return;
   }
   if (!loopVideo.src) {
-    loopVideo.src = window.innerWidth > 720 ? 'assets/reel-loop.mp4' : 'assets/reel-loop-small.mp4';
+    loopVideo.src = upright ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
   }
   loopVideo.play().catch(() => {});
 }, { rootMargin: '30% 0px' }).observe(film);
-whenNear('.film', () => { loopVideo.poster = 'assets/reel-poster.webp'; });
+whenNear('.film', () => { loopVideo.poster = upright ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp'; });
 
 film.onclick = () => {
-  if (!fullVideo.src) fullVideo.src = 'assets/reel.mp4';
+  if (!fullVideo.src) fullVideo.src = upright ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
   dialog.classList.add('watching');
   select('dialog p').textContent = 'MADEVENTS. Энергия без границ.';
   dialog.showModal();
