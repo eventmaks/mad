@@ -114,14 +114,13 @@ partners.forEach(([file, name, ratio], index) => {
   if (index < 4) logo.className = 'main';
 });
 
-// Услуги: название, короткая фраза, что входит, фото, его главная высота в процентах (на телефоне фото широкое) и описание
+// Услуги: название, короткая фраза, что входит, фото и описание фото
 const stories = [
   {
     name: 'Организация',
     lead: 'Берём всю подготовку на себя. Вы приходите на готовый праздник.',
     includes: ['Идея и сценарий', 'Смета', 'Подбор площадки', 'Приглашения и встреча гостей', 'Тайминг и подрядчики', 'Координатор в день события'],
     photo: 'service-team',
-    focus: 5,
     alt: 'Координатор следит, как готовят банкетный зал'
   },
   {
@@ -129,7 +128,6 @@ const stories = [
     lead: 'Живое общение с гостями, а не чтение по бумажке.',
     includes: ['Свадьбы и юбилеи', 'Корпоративы', 'Дни рождения', 'Презентации и открытия', 'Сценарий под вашу компанию', 'Конкурсы и интерактив'],
     photo: 'service-host',
-    focus: 22,
     alt: 'Ведущий с микрофоном перед гостями'
   },
   {
@@ -137,7 +135,6 @@ const stories = [
     lead: 'Шоу на любой вкус. Программу обсудим и соберём под ваше событие.',
     includes: ['Диджей', 'MC на танцполе', 'Танцевальное шоу', 'Огненное шоу', 'Кавер-группа', 'Любое шоу по договорённости'],
     photo: 'service-show',
-    focus: 9,
     alt: 'Огненное шоу на открытой площадке'
   },
   {
@@ -145,7 +142,6 @@ const stories = [
     lead: 'Накроем стол под ваш формат, от лёгких закусок до банкета.',
     includes: ['Банкет', 'Фуршет', 'Бар и коктейли', 'Торт и сладкий стол', 'Напитки для встречи гостей', 'Официанты и бармены'],
     photo: 'service-catering',
-    focus: 68,
     alt: 'Официант выставляет закуски на фуршетный стол'
   },
   {
@@ -153,7 +149,6 @@ const stories = [
     lead: 'Пространство в стиле вашего события, от входа до сцены.',
     includes: ['Декорации', 'Цветы', 'Фотозона', 'Оформление входа', 'Украшение столов', 'Праздничная подсветка'],
     photo: 'service-decor',
-    focus: 40,
     alt: 'Длинный стол с живыми цветами и свечами'
   },
   {
@@ -161,7 +156,6 @@ const stories = [
     lead: 'Оборудование есть. Привезём, подключим и настроим.',
     includes: ['Звук', 'Сценический свет', 'Экраны', 'Сцена', 'Дым и спецэффекты', 'Микрофоны и пульт диджея'],
     photo: 'service-sound',
-    focus: 52,
     alt: 'Звукорежиссёр за пультом перед сценой'
   },
   {
@@ -169,18 +163,43 @@ const stories = [
     lead: 'Чтобы пережить этот вечер ещё раз.',
     includes: ['Фотограф', 'Видеограф', 'Ролик о событии', 'Короткие видео для соцсетей', 'Портреты гостей', 'Обработка снимков'],
     photo: 'service-film',
-    focus: 8,
     alt: 'Видеограф снимает танцующих гостей'
   }
 ];
 const storyPhotos = stories.map(story => {
   const photo = addPhoto('.reel', story.photo);
   photo.alt = story.alt;
-  photo.style.objectPosition = '50% ' + story.focus + '%';
   return photo;
 });
 // Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
 whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
+
+// На телефоне услуги идут друг за другом обычной лентой: фото, название, что входит
+const serviceList = select('.services');
+stories.forEach(({ name, lead, includes, photo, alt }) => {
+  const service = document.createElement('article');
+  const shot = document.createElement('div');
+  const image = new Image();
+  const heading = document.createElement('h2');
+  const text = document.createElement('p');
+  const items = document.createElement('ul');
+  shot.className = 'service-shot';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.src = imageUrl(photo);
+  image.alt = alt;
+  heading.textContent = name;
+  text.textContent = lead;
+  includes.forEach(entry => {
+    const item = document.createElement('li');
+    item.textContent = entry;
+    items.append(item);
+  });
+  shot.append(image);
+  service.append(shot, heading, text, items);
+  serviceList.insertBefore(service, serviceList.lastElementChild);
+});
+const serviceShots = selectAll('.service-shot');
 
 // Просмотр фотографий
 const dialog = select('dialog');
@@ -418,6 +437,7 @@ function scrollFrame(now) {
   const under = blocks.findLast(block => block.getBoundingClientRect().top < 34);
   const filmTop = film.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
+  const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
 
   bar.classList.toggle('on', Boolean(under) && under !== home);
   bar.classList.toggle('black', Boolean(under?.classList.contains('dark')));
@@ -454,6 +474,11 @@ function scrollFrame(now) {
     });
   }
 
+  // Фото услуг в ленте чуть отстают от прокрутки
+  shotBoxes.forEach((box, index) => {
+    if (near(box)) serviceShots[index].style.setProperty('--drift', clamp((view - box.top) / (view + box.height)).toFixed(4));
+  });
+
   if (filmTop < view * 1.2) film.style.setProperty('--open', clamp(1 - filmTop / view).toFixed(3));
   lastFrame = now;
 }
@@ -488,8 +513,9 @@ if (!calm) {
     rising.observe(trigger);
   };
   ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', 'form']
-    .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
+    .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
   reveal(cards, selectAll('.card'));
+  selectAll('.services ul').forEach(list => reveal(list, [...list.children]));
   reveal(select('footer'), selectAll('footer > *'));
 }
 

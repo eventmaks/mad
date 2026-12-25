@@ -137,7 +137,7 @@ section {
   transition: width .5s cubic-bezier(.2,.8,.2,1);
 }
 
-.bar {
+.bar,.services {
   display: none;
 }
 
@@ -962,31 +962,74 @@ dialog p {
     font-size: 9vw;
   }
 
-  #history h2 {
-    font-size: 14.4vw;
+  /* Услуги лентой: квадратное фото, крупное название, текст слева */
+  #history {
+    height: auto;
+    padding: 100px var(--e) 90px;
   }
 
-  #history h2,#history p {
-    align-self: auto;
+  #history .pin {
+    display: none;
   }
 
-  #history p {
-    order: 1;
-    max-width: none;
-    min-height: 2.8em;
-    padding: 0;
-    text-align: center;
-    font-size: min(16px,2.3svh);
+  .services {
+    display: grid;
+    gap: 72px 28px;
   }
 
-  .includes {
-    order: 2;
+  .service-shot {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+
+  .service-shot img {
     width: 100%;
-    font-size: min(5vw,2.7svh);
+    height: 120%;
+    object-fit: cover;
+    transform: translateY(calc((var(--drift,.5) - 1) * 16.6%));
   }
 
-  .includes li {
-    padding: .42em 0;
+  #history .services h2 {
+    font-size: min(11.4vw,56px);
+    line-height: 1;
+  }
+
+  #history .services p {
+    max-width: none;
+    padding: 10px 0 20px;
+    font-size: 16px;
+    color: #ccc;
+  }
+
+  .services ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 13px;
+    font: 400 20px/1 Race,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .015em;
+    -webkit-text-stroke: .02em;
+  }
+
+  .services li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .services li:before {
+    content: '★';
+    color: var(--y);
+    font-size: 15px;
+  }
+
+  #history .services .btn {
+    transform: none;
+    justify-self: center;
   }
 
   strong {
@@ -1146,44 +1189,6 @@ dialog p {
     bottom: 7%;
   }
 
-  #history .pin {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    height: 100svh;
-    padding: max(84px,11.5svh) var(--e) calc(4svh + 60px);
-    gap: 1.9svh;
-  }
-
-  #history {
-    height: 460svh;
-  }
-
-  .reel {
-    flex: 1 1 0;
-    max-height: 38svh;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 4px;
-  }
-
-  .reel img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-
-  #count {
-    font-size: 6vw;
-    bottom: calc(4svh + 10px);
-  }
-
-  #history .btn {
-    bottom: 4svh;
-    left: var(--e);
-    transform: none;
-  }
-
   #media,#gallery,#contact {
     padding: 100px var(--e) 18vw;
   }
@@ -1336,4 +1341,15 @@ dialog p {
     animation: none!important;
   }
 
+}
+
+/* Планшет: услуги в два столбца */
+@media(min-width:600px) and (max-aspect-ratio:4/5) {
+  .services {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .services .btn {
+    grid-column: 1 / -1;
+  }
 }
