@@ -91,12 +91,8 @@ section {
   isolation: isolate;
 }
 
-/* Блок наезжает на предыдущий скруглённым краем, чтобы белое и чёрное не резали глаз */
 .sheet {
-  --r: max(22px,2.6vw);
   position: relative;
-  border-radius: var(--r) var(--r) 0 0;
-  margin-top: calc(var(--r) * -1);
   background-color: white;
 }
 
@@ -134,15 +130,19 @@ section {
 .brand {
   left: var(--e);
   width: max(122px,11.5vw);
-  transition: width .5s cubic-bezier(.2,.8,.2,1);
+  transition: width .5s cubic-bezier(.2,.8,.2,1),padding .5s,background .3s;
 }
 
-.bar,.services {
+.services {
   display: none;
 }
 
+/* После первого экрана логотип стоит на чёрной плашке, чтобы текст не проезжал сквозь него */
 .brand.small {
-  width: max(76px,6vw);
+  width: max(74px,5.4vw);
+  padding: max(7px,.5vw) max(9px,.65vw);
+  border-radius: 3px;
+  background: black;
 }
 
 #toggle {
@@ -262,7 +262,7 @@ em {
 }
 
 #about h2 {
-  font-size: 6.5vw;
+  font-size: 5.6vw;
   line-height: .9;
   text-align: center;
 }
@@ -359,7 +359,7 @@ em {
   font: 400 31svh/1 Race,sans-serif;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #f0f0f1;
+  color: #f6f6f6;
   pointer-events: none;
 }
 
@@ -379,7 +379,6 @@ em {
   right: 0;
   z-index: 1;
   text-align: center;
-  font-size: 6.4vw;
   pointer-events: none;
 }
 
@@ -399,6 +398,7 @@ em {
   width: calc(var(--room) * var(--size));
   aspect-ratio: var(--ratio);
   transform: translate(-50%,-50%);
+  filter: grayscale(1) contrast(1.15);
 }
 
 .logos img:nth-child(even) {
@@ -468,55 +468,24 @@ em {
 
 #history .pin {
   display: grid;
-  grid-template: 'name reel list' 1fr 'lead reel list' 1fr / 36% 31% 33%;
+  grid-template-columns: 36% 32% 32%;
   align-items: center;
   padding: 0 var(--e);
 }
 
 #history h2 {
-  grid-area: name;
-  align-self: end;
-  font-size: 5.1vw;
+  font-size: 4.2vw;
 }
 
 #history p {
-  grid-area: lead;
-  align-self: start;
-  max-width: 25vw;
-  padding-top: 1.4vw;
-  font-size: max(16px,1.45vw);
-  line-height: 1.45;
-  color: #bbb;
-}
-
-/* Что входит в услугу */
-.includes {
-  grid-area: list;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 min(2.05vw,4svh)/1 Race,sans-serif;
-  text-transform: uppercase;
-  letter-spacing: .015em;
-  -webkit-text-stroke: .02em;
-}
-
-.includes li {
-  display: flex;
-  align-items: center;
-  gap: .7em;
-  padding: .72em 0;
-  border-bottom: 1px solid #333;
-}
-
-.includes li:before {
-  content: '★';
-  color: var(--y);
-  font-size: .8em;
+  order: 1;
+  max-width: 29vw;
+  font-size: max(16px,1.2vw);
+  line-height: 1.55;
+  color: #c4c4c4;
 }
 
 .reel {
-  grid-area: reel;
   position: relative;
   display: grid;
   align-items: center;
@@ -525,27 +494,23 @@ em {
 
 .reel img {
   position: absolute;
-  width: min(21vw,53svh);
-  aspect-ratio: 4 / 5;
+  width: min(23vw,50svh);
+  aspect-ratio: 1;
   object-fit: cover;
+  object-position: 50% 40%;
+  border-radius: 4px;
   will-change: transform;
 }
 
-#history h2,#history p,.includes li {
+#history h2,#history p {
   transition: opacity .35s,translate .5s cubic-bezier(.16,1,.3,1);
 }
 
-.includes li:nth-child(2) { transition-delay: .04s; }
-.includes li:nth-child(3) { transition-delay: .08s; }
-.includes li:nth-child(4) { transition-delay: .12s; }
-.includes li:nth-child(5) { transition-delay: .16s; }
-.includes li:nth-child(6) { transition-delay: .2s; }
 
-#history .swap :is(h2,p,li) {
+#history .swap :is(h2,p) {
   opacity: 0;
   translate: 0 10px;
   transition-duration: .2s;
-  transition-delay: 0s;
 }
 
 #count {
@@ -959,7 +924,7 @@ dialog p {
 
 @media(max-width:720px),(max-aspect-ratio:4/5) {
   h2 {
-    font-size: 9vw;
+    font-size: 10vw;
   }
 
   /* Услуги лентой: квадратное фото, крупное название, текст слева */
@@ -992,39 +957,14 @@ dialog p {
   }
 
   #history .services h2 {
-    font-size: min(11.4vw,56px);
+    font-size: min(10vw,52px);
     line-height: 1;
   }
 
   #history .services p {
     max-width: none;
-    padding: 10px 0 20px;
+    padding-top: 14px;
     font-size: 16px;
-    color: #ccc;
-  }
-
-  .services ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 13px;
-    font: 400 20px/1 Race,sans-serif;
-    text-transform: uppercase;
-    letter-spacing: .015em;
-    -webkit-text-stroke: .02em;
-  }
-
-  .services li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .services li:before {
-    content: '★';
-    color: var(--y);
-    font-size: 15px;
   }
 
   #history .services .btn {
@@ -1079,7 +1019,7 @@ dialog p {
   }
 
   #toggle {
-    width: 44px;
+    width: 40px;
   }
 
   #toggle:before,#toggle:after {
@@ -1087,43 +1027,11 @@ dialog p {
   }
 
   .brand.small {
-    top: 20px;
-  }
-
-  .bar {
-    display: block;
-    position: fixed;
-    z-index: 10;
-    inset: 0 0 auto;
-    height: 84px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .3s;
-  }
-
-  .bar.on {
-    opacity: 1;
-  }
-
-  .bar:before,.bar:after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(white 74%,#fff0);
-    transition: opacity .3s;
-  }
-
-  .bar:after {
-    background: linear-gradient(black 74%,#0000);
-    opacity: 0;
-  }
-
-  .bar.black:before {
-    opacity: 0;
-  }
-
-  .bar.black:after {
-    opacity: 1;
+    width: 78px;
+    height: 40px;
+    padding: 0 9px;
+    display: grid;
+    align-items: center;
   }
 
   nav {
@@ -1132,8 +1040,8 @@ dialog p {
   }
 
   .btn,button {
-    font-size: 16px;
-    padding: 14px 20px;
+    font-size: 15px;
+    padding: 14px 18px;
   }
 
   #about {
@@ -1148,41 +1056,64 @@ dialog p {
   #about h2 {
     order: -1;
     flex: 0 0 100%;
-    font-size: 15vw;
+    font-size: 13vw;
   }
 
   .shot {
     width: 42.5vw;
   }
 
+  /* Нам доверяют: заголовок, микшер, под ним ровная сетка логотипов */
   #partners {
-    --step: 11svh;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 90px var(--e) 90px;
   }
 
   .backdrop {
-    font-size: 24svh;
+    display: none;
   }
 
   #partners h2 {
-    top: 14svh;
-    font-size: 11.5vw;
+    position: static;
   }
 
-  .logos img {
-    --room: 36vw;
-    left: 26vw;
-  }
-
-  .logos img:nth-child(even) {
-    left: 74vw;
-  }
-
-  .logos .main {
-    --room: 39vw;
+  #partners .pin {
+    position: relative;
+    height: 96vw;
+    margin: 0 calc(var(--e) * -1);
   }
 
   .mixer img {
-    width: 92vw;
+    width: 88vw;
+  }
+
+  .logos {
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(6,1fr);
+    grid-auto-rows: max(84px,12vw);
+    place-items: center;
+  }
+
+  .logos img,.logos .main,.logos img:nth-child(even) {
+    --room: 25vw;
+    position: static;
+    grid-column: span 2;
+    transform: none;
+  }
+
+  .logos img:nth-child(16) {
+    grid-column: 2 / span 2;
+  }
+
+  #partners .bottom {
+    order: 2;
+    position: static;
+    align-self: center;
+    translate: none;
+    margin-top: 44px;
   }
 
   .bottom {
@@ -1249,6 +1180,10 @@ dialog p {
 
   .guide {
     padding: 28vw 0 16vw;
+  }
+
+  .guide h2 {
+    font-size: 8.8vw;
   }
 
   .film {

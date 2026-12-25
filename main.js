@@ -44,8 +44,8 @@ async function loadScene(...files) {
     // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
   }
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js'));
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=7'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=7'));
 
 // Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
 window.steadyFrames = change => {
@@ -114,54 +114,47 @@ partners.forEach(([file, name, ratio], index) => {
   if (index < 4) logo.className = 'main';
 });
 
-// Услуги: название, короткая фраза, что входит, фото и описание фото
+// Услуги: название, текст, фото и описание фото
 const stories = [
   {
     name: 'Организация',
-    lead: 'Берём всю подготовку на себя. Вы приходите на готовый праздник.',
-    includes: ['Идея и сценарий', 'Смета', 'Подбор площадки', 'Приглашения и встреча гостей', 'Тайминг и подрядчики', 'Координатор в день события'],
+    text: 'Берём всю подготовку на себя, вы приходите на готовый праздник. Придумаем идею и сценарий, составим смету, подберём площадку, разошлём приглашения и встретим гостей. Следим за таймингом и подрядчиками, а в день события рядом будет координатор.',
     photo: 'service-team',
     alt: 'Координатор следит, как готовят банкетный зал'
   },
   {
     name: 'Ведущий',
-    lead: 'Живое общение с гостями, а не чтение по бумажке.',
-    includes: ['Свадьбы и юбилеи', 'Корпоративы', 'Дни рождения', 'Презентации и открытия', 'Сценарий под вашу компанию', 'Конкурсы и интерактив'],
+    text: 'Живое общение с гостями, а не чтение по бумажке. Проведём свадьбу, юбилей, корпоратив, день рождения, презентацию или открытие. Напишем сценарий под вашу компанию, добавим конкурсы и интерактив.',
     photo: 'service-host',
     alt: 'Ведущий с микрофоном перед гостями'
   },
   {
     name: 'Шоу и артисты',
-    lead: 'Шоу на любой вкус. Программу обсудим и соберём под ваше событие.',
-    includes: ['Диджей', 'MC на танцполе', 'Танцевальное шоу', 'Огненное шоу', 'Кавер-группа', 'Любое шоу по договорённости'],
+    text: 'Шоу на любой вкус: диджей, MC на танцполе, танцевальное и огненное шоу, кавер-группа. Программу обсудим и соберём под ваше событие. Любое другое шоу возможно по договорённости.',
     photo: 'service-show',
     alt: 'Огненное шоу на открытой площадке'
   },
   {
     name: 'Кейтеринг',
-    lead: 'Накроем стол под ваш формат, от лёгких закусок до банкета.',
-    includes: ['Банкет', 'Фуршет', 'Бар и коктейли', 'Торт и сладкий стол', 'Напитки для встречи гостей', 'Официанты и бармены'],
+    text: 'Накроем стол под ваш формат, от лёгких закусок до банкета. Фуршет, бар и коктейли, торт и сладкий стол, напитки для встречи гостей. С вами будут официанты и бармены.',
     photo: 'service-catering',
     alt: 'Официант выставляет закуски на фуршетный стол'
   },
   {
     name: 'Оформление',
-    lead: 'Пространство в стиле вашего события, от входа до сцены.',
-    includes: ['Декорации', 'Цветы', 'Фотозона', 'Оформление входа', 'Украшение столов', 'Праздничная подсветка'],
+    text: 'Пространство в стиле вашего события, от входа до сцены. Декорации, цветы и фотозона, украшение столов, оформление входа и праздничная подсветка.',
     photo: 'service-decor',
     alt: 'Длинный стол с живыми цветами и свечами'
   },
   {
     name: 'Оборудование',
-    lead: 'Оборудование есть. Привезём, подключим и настроим.',
-    includes: ['Звук', 'Сценический свет', 'Экраны', 'Сцена', 'Дым и спецэффекты', 'Микрофоны и пульт диджея'],
+    text: 'Оборудование есть: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.',
     photo: 'service-sound',
     alt: 'Звукорежиссёр за пультом перед сценой'
   },
   {
     name: 'Фото и видео',
-    lead: 'Чтобы пережить этот вечер ещё раз.',
-    includes: ['Фотограф', 'Видеограф', 'Ролик о событии', 'Короткие видео для соцсетей', 'Портреты гостей', 'Обработка снимков'],
+    text: 'Фотограф и видеограф, чтобы пережить этот вечер ещё раз. Снимем портреты гостей, обработаем снимки, смонтируем ролик о событии и короткие видео для соцсетей.',
     photo: 'service-film',
     alt: 'Видеограф снимает танцующих гостей'
   }
@@ -174,29 +167,23 @@ const storyPhotos = stories.map(story => {
 // Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
 whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
 
-// На телефоне услуги идут друг за другом обычной лентой: фото, название, что входит
+// На телефоне услуги идут друг за другом обычной лентой: фото, название, текст
 const serviceList = select('.services');
-stories.forEach(({ name, lead, includes, photo, alt }) => {
+stories.forEach(({ name, text, photo, alt }) => {
   const service = document.createElement('article');
   const shot = document.createElement('div');
   const image = new Image();
   const heading = document.createElement('h2');
-  const text = document.createElement('p');
-  const items = document.createElement('ul');
+  const body = document.createElement('p');
   shot.className = 'service-shot';
   image.loading = 'lazy';
   image.decoding = 'async';
   image.src = imageUrl(photo);
   image.alt = alt;
   heading.textContent = name;
-  text.textContent = lead;
-  includes.forEach(entry => {
-    const item = document.createElement('li');
-    item.textContent = entry;
-    items.append(item);
-  });
+  body.textContent = text;
   shot.append(image);
-  service.append(shot, heading, text, items);
+  service.append(shot, heading, body);
   serviceList.insertBefore(service, serviceList.lastElementChild);
 });
 const serviceShots = selectAll('.service-shot');
@@ -386,16 +373,9 @@ function showStory(index) {
   previousStory = index;
   clearTimeout(storyTimer);
   const write = () => {
-    const { name, lead, includes } = stories[index];
-    select('#history h2').textContent = name;
-    select('#history p').textContent = lead;
-    select('.includes').replaceChildren(...includes.map(text => {
-      const item = document.createElement('li');
-      item.textContent = text;
-      return item;
-    }));
+    select('#history h2').textContent = stories[index].name;
+    select('#history p').textContent = stories[index].text;
     select('#count').textContent = (index + 1) + '/' + stories.length;
-    historyPin.offsetWidth; // новые строки стартуют скрытыми и проявляются
     historyPin.classList.remove('swap');
   };
   if (first || calm) {
@@ -405,12 +385,6 @@ function showStory(index) {
   historyPin.classList.add('swap');
   storyTimer = setTimeout(write, 200);
 }
-
-// На телефоне под логотипом и меню лежит полоса цвета текущего блока, чтобы текст не проезжал сквозь них
-const bar = document.createElement('div');
-bar.className = 'bar';
-document.body.append(bar);
-const blocks = selectAll('body > section, body > footer');
 
 const home = select('#home');
 const partnersSection = select('#partners');
@@ -434,13 +408,9 @@ function scrollFrame(now) {
   const scrolled = window.scrollY;
   const partnersBox = partnersSection.getBoundingClientRect();
   const historyBox = historySection.getBoundingClientRect();
-  const under = blocks.findLast(block => block.getBoundingClientRect().top < 34);
   const filmTop = film.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
   const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
-
-  bar.classList.toggle('on', Boolean(under) && under !== home);
-  bar.classList.toggle('black', Boolean(under?.classList.contains('dark')));
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
@@ -515,7 +485,6 @@ if (!calm) {
   ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', 'form']
     .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
   reveal(cards, selectAll('.card'));
-  selectAll('.services ul').forEach(list => reveal(list, [...list.children]));
   reveal(select('footer'), selectAll('footer > *'));
 }
 
