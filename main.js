@@ -44,8 +44,8 @@ async function loadScene(...files) {
     // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
   }
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=7'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=7'));
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=8'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=8'));
 
 // Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
 window.steadyFrames = change => {

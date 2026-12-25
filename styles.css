@@ -1063,57 +1063,37 @@ dialog p {
     width: 42.5vw;
   }
 
-  /* Нам доверяют: заголовок, микшер, под ним ровная сетка логотипов */
+  /* Нам доверяют: микшер стоит на месте, логотипы проезжают по бокам */
   #partners {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 90px var(--e) 90px;
+    --step: 11svh;
   }
 
   .backdrop {
-    display: none;
+    font-size: 24svh;
+    color: #f0f0f1;
   }
 
   #partners h2 {
-    position: static;
+    top: 14svh;
+    font-size: 11.5vw;
   }
 
-  #partners .pin {
-    position: relative;
-    height: 96vw;
-    margin: 0 calc(var(--e) * -1);
+  .logos img {
+    --room: 36vw;
+    left: 26vw;
+    filter: none;
+  }
+
+  .logos img:nth-child(even) {
+    left: 74vw;
+  }
+
+  .logos .main {
+    --room: 39vw;
   }
 
   .mixer img {
-    width: 88vw;
-  }
-
-  .logos {
-    order: 1;
-    display: grid;
-    grid-template-columns: repeat(6,1fr);
-    grid-auto-rows: max(84px,12vw);
-    place-items: center;
-  }
-
-  .logos img,.logos .main,.logos img:nth-child(even) {
-    --room: 25vw;
-    position: static;
-    grid-column: span 2;
-    transform: none;
-  }
-
-  .logos img:nth-child(16) {
-    grid-column: 2 / span 2;
-  }
-
-  #partners .bottom {
-    order: 2;
-    position: static;
-    align-self: center;
-    translate: none;
-    margin-top: 44px;
+    width: 92vw;
   }
 
   .bottom {

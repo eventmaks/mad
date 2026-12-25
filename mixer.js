@@ -362,7 +362,7 @@ function resize() {
   camera.aspect = w / h;
   // контроллер всегда помещается по ширине и по высоте
   const half = Math.tan(camera.fov * Math.PI / 360);
-  const distance = camera.aspect < 1.2 ? 9.6 / (half * camera.aspect) : Math.max(14 / (half * camera.aspect), 8.3 / half);
+  const distance = camera.aspect < 1 ? 9 / (half * camera.aspect) : Math.max(14 / (half * camera.aspect), 8.3 / half);
   camera.position.set(0, 0, distance);
   camera.updateProjectionMatrix();
 }
