@@ -132,15 +132,6 @@ const storyPhotos = stories.map(story => {
 // Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
 whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
 
-const storyButtons = stories.map(([name], index) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = name;
-  button.onclick = () => goToStory(index);
-  select('.offer').append(button);
-  return button;
-});
-
 // Просмотр фотографий
 const dialog = select('dialog');
 
@@ -318,14 +309,7 @@ let previousStory = -1;
 const brand = select('.brand');
 const clientLogos = selectAll('.logos img');
 
-// Нажатие на услугу прокручивает к её кадру (обратный расчёт к target в scrollFrame)
-function goToStory(index) {
-  const passed = (index / (stories.length - 1) + 0.06) / 1.12;
-  const top = historySection.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: top + passed * (historySection.offsetHeight - window.innerHeight) });
-}
-
-// Услуги сменяются мягко: описание гаснет, меняется и проявляется снова
+// Услуги сменяются мягко: текст гаснет, меняется и проявляется снова
 const historyPin = select('#history .pin');
 let storyTimer = 0;
 
@@ -333,10 +317,11 @@ function showStory(index) {
   if (index === previousStory) return;
   const first = previousStory < 0;
   previousStory = index;
-  storyButtons.forEach((button, place) => button.setAttribute('aria-current', place === index));
   clearTimeout(storyTimer);
   const write = () => {
+    select('#history h2').textContent = stories[index][0];
     select('#history p').textContent = stories[index][1];
+    select('#count').textContent = (index + 1) + '/' + stories.length;
     historyPin.classList.remove('swap');
   };
   if (first || calm) {
