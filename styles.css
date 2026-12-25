@@ -885,17 +885,32 @@ label:nth-child(n+3),fieldset div {
   width: 54px;
   height: 54px;
   padding: 15px;
-  border-radius: 3px;
-  background: #111;
+  border-radius: 12px;
   fill: white;
   transition: .25s;
 }
 
 @media(hover:hover) {
   .social a:hover svg {
-    background: var(--y);
-    fill: #111;
+    transform: translateY(-3px);
   }
+}
+
+.telegram svg {
+  background: linear-gradient(#37bbfe,#007dbb);
+}
+
+.instagram svg {
+  background: radial-gradient(circle at 28% 105%,#fdd074 0 8%,#fd8a3c 28%,#e1306c 52%,#a02fc0 76%,#5b51d8);
+}
+
+.whatsapp svg {
+  background: linear-gradient(#5bdf76,#1fb344);
+}
+
+.mail svg {
+  background: var(--y);
+  fill: #111;
 }
 
 footer .social {
