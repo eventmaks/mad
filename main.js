@@ -114,13 +114,14 @@ partners.forEach(([file, name, ratio], index) => {
   if (index < 4) logo.className = 'main';
 });
 
-// Услуги: название, короткая фраза, что входит, фото и описание фото
+// Услуги: название, короткая фраза, что входит, фото, его главная высота в процентах (на телефоне фото широкое) и описание
 const stories = [
   {
     name: 'Организация',
     lead: 'Берём всю подготовку на себя. Вы приходите на готовый праздник.',
     includes: ['Идея и сценарий', 'Смета', 'Подбор площадки', 'Приглашения и встреча гостей', 'Тайминг и подрядчики', 'Координатор в день события'],
     photo: 'service-team',
+    focus: 5,
     alt: 'Координатор следит, как готовят банкетный зал'
   },
   {
@@ -128,6 +129,7 @@ const stories = [
     lead: 'Живое общение с гостями, а не чтение по бумажке.',
     includes: ['Свадьбы и юбилеи', 'Корпоративы', 'Дни рождения', 'Презентации и открытия', 'Сценарий под вашу компанию', 'Конкурсы и интерактив'],
     photo: 'service-host',
+    focus: 22,
     alt: 'Ведущий с микрофоном перед гостями'
   },
   {
@@ -135,6 +137,7 @@ const stories = [
     lead: 'Шоу на любой вкус. Программу обсудим и соберём под ваше событие.',
     includes: ['Диджей', 'MC на танцполе', 'Танцевальное шоу', 'Огненное шоу', 'Кавер-группа', 'Любое шоу по договорённости'],
     photo: 'service-show',
+    focus: 9,
     alt: 'Огненное шоу на открытой площадке'
   },
   {
@@ -142,6 +145,7 @@ const stories = [
     lead: 'Накроем стол под ваш формат, от лёгких закусок до банкета.',
     includes: ['Банкет', 'Фуршет', 'Бар и коктейли', 'Торт и сладкий стол', 'Напитки для встречи гостей', 'Официанты и бармены'],
     photo: 'service-catering',
+    focus: 68,
     alt: 'Официант выставляет закуски на фуршетный стол'
   },
   {
@@ -149,6 +153,7 @@ const stories = [
     lead: 'Пространство в стиле вашего события, от входа до сцены.',
     includes: ['Декорации', 'Цветы', 'Фотозона', 'Оформление входа', 'Украшение столов', 'Праздничная подсветка'],
     photo: 'service-decor',
+    focus: 40,
     alt: 'Длинный стол с живыми цветами и свечами'
   },
   {
@@ -156,6 +161,7 @@ const stories = [
     lead: 'Оборудование есть. Привезём, подключим и настроим.',
     includes: ['Звук', 'Сценический свет', 'Экраны', 'Сцена', 'Дым и спецэффекты', 'Микрофоны и пульт диджея'],
     photo: 'service-sound',
+    focus: 52,
     alt: 'Звукорежиссёр за пультом перед сценой'
   },
   {
@@ -163,12 +169,14 @@ const stories = [
     lead: 'Чтобы пережить этот вечер ещё раз.',
     includes: ['Фотограф', 'Видеограф', 'Ролик о событии', 'Короткие видео для соцсетей', 'Портреты гостей', 'Обработка снимков'],
     photo: 'service-film',
+    focus: 8,
     alt: 'Видеограф снимает танцующих гостей'
   }
 ];
 const storyPhotos = stories.map(story => {
   const photo = addPhoto('.reel', story.photo);
   photo.alt = story.alt;
+  photo.style.objectPosition = '50% ' + story.focus + '%';
   return photo;
 });
 // Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
@@ -379,6 +387,12 @@ function showStory(index) {
   storyTimer = setTimeout(write, 200);
 }
 
+// На телефоне под логотипом и меню лежит полоса цвета текущего блока, чтобы текст не проезжал сквозь них
+const bar = document.createElement('div');
+bar.className = 'bar';
+document.body.append(bar);
+const blocks = selectAll('body > section, body > footer');
+
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
@@ -401,8 +415,12 @@ function scrollFrame(now) {
   const scrolled = window.scrollY;
   const partnersBox = partnersSection.getBoundingClientRect();
   const historyBox = historySection.getBoundingClientRect();
+  const under = blocks.findLast(block => block.getBoundingClientRect().top < 34);
   const filmTop = film.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
+
+  bar.classList.toggle('on', Boolean(under) && under !== home);
+  bar.classList.toggle('black', Boolean(under?.classList.contains('dark')));
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
@@ -419,7 +437,10 @@ function scrollFrame(now) {
 
   if (near(historyBox) || storyPosition === null) {
     const passed = clamp(-historyBox.top / Math.max(1, historyBox.height - view));
-    const target = clamp(passed * 1.12 - 0.06) * (stories.length - 1);
+    // каждое фото задерживается на месте, а между ними идёт короткий переход
+    const place = clamp(passed * 1.12 - 0.06) * (stories.length - 1);
+    const part = clamp((place % 1 - 0.28) / 0.44);
+    const target = Math.floor(place) + part * part * (3 - 2 * part);
     // фото догоняют прокрутку плавно, без рывков колеса мыши
     const follow = storyPosition === null || calm ? 1 : 1 - Math.exp(-Math.min(60, now - lastFrame || 16) / 90);
     storyPosition = storyPosition === null ? target : storyPosition + (target - storyPosition) * follow;
