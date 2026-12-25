@@ -908,6 +908,10 @@ label:nth-child(n+3),fieldset div {
   background: linear-gradient(#5bdf76,#1fb344);
 }
 
+.phone svg {
+  background: #111;
+}
+
 .mail svg {
   background: var(--y);
   fill: #111;
