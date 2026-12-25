@@ -289,7 +289,7 @@ function apply(p, time) {
   const finale = smooth(0.66, POP, p);
   const age = popAt === null ? -1 : time - popAt;
   // сколько единиц сцены видно по высоте: на телефоне бутылка меньше, чтобы не закрывать текст
-  const seen = mix(Math.max(5.1, 1 / (0.15 * aspect)), Math.max(5.6, 2.9 / aspect), finale);
+  const seen = mix(Math.max(5.1, 1 / (0.21 * aspect)), Math.max(5.6, 2.9 / aspect), finale);
   const distance = seen / 2 / Math.tan(camera.fov * Math.PI / 360);
   camera.position.set(0, Math.sin(0.1) * distance, Math.cos(0.1) * distance);
   camera.lookAt(0, 0, 0);
@@ -300,8 +300,9 @@ function apply(p, time) {
   const kick = age >= 0 ? Math.exp(-age * 5) : 0;
   const tilt = -0.3 * finale + nerves * Math.sin(time * 47) * 0.022;
   const float = calm ? 0 : Math.sin(time * 0.9) * 0.03 * (1 - finale);
+  // пока идёт список, бутылка стоит справа от него, к хлопку выходит в центр
   lean.position.set(
-    mix(narrow ? 0.09 * seen * aspect : 0, narrow ? -0.35 : -0.45, finale) + nerves * Math.sin(time * 61) * 0.014,
+    mix((narrow ? 0.27 : 0.2) * seen * aspect, narrow ? -0.35 : -0.45, finale) + nerves * Math.sin(time * 61) * 0.014,
     mix(0, -seen * 0.13, finale) + float - kick * 0.16, 0);
   lean.rotation.z = tilt;
   spin.rotation.y = mix(-0.9, Math.PI * 2 + 0.12, smooth(0, POP - 0.04, p)) + (calm ? 0 : Math.sin(time * 0.5) * 0.05);

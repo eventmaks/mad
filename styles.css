@@ -686,9 +686,7 @@ em {
 .format {
   border-bottom: 1px solid #444;
   padding: 1.5vw 0 .9vw;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
+  display: block;
 }
 
 .format:hover,.format:focus-visible {
@@ -698,11 +696,6 @@ em {
 
 h3 {
   font-size: 2.5vw;
-}
-
-.format span {
-  font: 400 1.7vw/1 Race,sans-serif;
-  text-transform: uppercase;
 }
 
 .guide {
@@ -1134,13 +1127,7 @@ dialog p {
   }
 
   .format div {
-    width: 47%;
-  }
-
-  .format span {
-    width: 27%;
-    font-size: 4vw;
-    text-align: right;
+    width: 56%;
   }
 
   h3 {
