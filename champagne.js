@@ -21,6 +21,7 @@ try {
   return; // без WebGL остаётся просто список
 }
 renderer.setClearColor(0, 0);
+canvas.addEventListener('webglcontextlost', () => stage.classList.remove('ready'));
 // свет прибавляется к странице и не закрывает текст под холстом
 const additive = {
   transparent: true, depthWrite: false, blending: T.CustomBlending,

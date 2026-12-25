@@ -455,8 +455,37 @@ em {
   transition: opacity .5s;
 }
 
-.mixer.ready img {
+.mixer.ready img,.mixer.photos img,.mixer.photos canvas:not(.frames) {
   opacity: 0;
+}
+
+/* запасной микшер из готовых кадров */
+.mixer .frames {
+  inset: 0;
+  margin: auto;
+  width: min(100%,95svh);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.mixer.photos .frames {
+  opacity: 1;
+}
+
+/* пока 3D загружается, картинка тоже движется */
+.mixer:not(.ready,.photos) img {
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg) translateY(-1.5%);
+  }
+
+  to {
+    transform: rotate(5deg) translateY(1.5%);
+  }
 }
 
 .pin {

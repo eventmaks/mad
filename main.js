@@ -15,13 +15,13 @@ function addPhoto(container, name) {
   return image;
 }
 
-// Вызывает action один раз, когда до блока остаётся чуть больше половины экрана
-function whenNear(selector, action) {
+// Вызывает action один раз при подходе к блоку, по умолчанию чуть больше чем за полэкрана
+function whenNear(selector, action, margin = '65% 0px') {
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     action();
-  }, { rootMargin: '65% 0px' });
+  }, { rootMargin: margin });
   observer.observe(select(selector));
 }
 
@@ -38,28 +38,105 @@ function loadScript(file) {
   return loaded[file];
 }
 async function loadScene(...files) {
-  try {
-    for (const file of files) await loadScript(file);
-  } catch (error) {
-    // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
-  }
+  for (const file of files) await loadScript(file);
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=11'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=11'));
+const small = matchMedia('(max-width: 720px)').matches;
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=12'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=12'];
 
-// Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
-window.steadyFrames = change => {
+whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
+
+// Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
+window.addEventListener('load', () => setTimeout(() => {
+  whenNear('#partners', () => {
+    loadScene(...mixerFiles).catch(() => spinPhotos());
+    // если 3D за это время не запустилось, микшер крутится на готовых кадрах
+    setTimeout(() => {
+      if (!select('.mixer').classList.contains('ready')) spinPhotos();
+    }, 12000);
+  }, '150% 0px');
+  if (navigator.connection?.saveData) return;
+  new Set([...mixerFiles, ...bottleFiles]).forEach(file => {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'script';
+    link.fetchPriority = 'low';
+    link.href = file;
+    document.head.append(link);
+  });
+}, 300));
+
+// Запасной микшер: 90 готовых кадров по кругу. Нужен, если телефон не справился с 3D
+const SPIN = 90;
+let spinning = false;
+window.spinPhotos = spinPhotos;
+function spinPhotos() {
+  if (spinning) return;
+  spinning = true;
+  const stage = select('.mixer');
+  const section = select('#partners');
+  const canvas = document.createElement('canvas'); // старый холст мог остаться занят 3D
+  canvas.width = canvas.height = 500;
+  canvas.className = 'frames';
+  const pen = canvas.getContext('2d');
+  const frames = Array.from({ length: SPIN }, (_, index) => {
+    const image = new Image();
+    image.src = 'assets/flx10/' + index + '.webp';
+    return image;
+  });
+  let visible = false;
+  let running = false;
+  let before = 0;
+  let idle = 0;
+  let place = null;
+  let shown = null;
+
+  function draw(now) {
+    if (!visible) {
+      running = false;
+      return;
+    }
+    const dt = Math.min(0.05, (now - before) / 1000);
+    before = now;
+    if (!calm) idle += dt * 6.5; // кадров в секунду без прокрутки, скорость как у 3D
+    const { top, height } = section.getBoundingClientRect();
+    const target = clamp((window.innerHeight - top) / (height + window.innerHeight)) * 2 * SPIN;
+    place = place === null ? target : place + (target - place) * (1 - Math.exp(-dt * 7));
+    const at = (place + idle) % SPIN;
+    const image = frames[Math.floor(at)];
+    if (image !== shown && image.complete && image.naturalWidth) {
+      shown = image;
+      pen.clearRect(0, 0, 500, 500);
+      pen.drawImage(image, 0, 0);
+      stage.classList.add('photos');
+    }
+    requestAnimationFrame(draw);
+  }
+
+  stage.append(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!visible || running) return;
+    running = true;
+    before = performance.now();
+    requestAnimationFrame(draw);
+  }).observe(section);
+}
+
+// Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D.
+// 30 кадров в секунду не считаются медленными: столько iPhone даёт в режиме экономии заряда
+window.steadyFrames = (change, giveUp = () => {}) => {
   let frames = 0;
   let slow = 0;
   let share = 1;
   return dt => {
     frames += 1;
-    if (dt > 0.026) slow += 1;
+    if (dt > 0.04) slow += 1;
     if (frames < 45) return;
     if (slow > 22 && share > 0.7) {
       share *= 0.8;
       change(share);
-    }
+    } else if (slow > 34) giveUp();
     frames = slow = 0;
   };
 };

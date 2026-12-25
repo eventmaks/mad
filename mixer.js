@@ -29,8 +29,18 @@ let renderer;
 try {
   renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
 } catch (error) {
-  return; // без WebGL остаётся обычная картинка
+  window.spinPhotos(); // без WebGL микшер крутится на готовых кадрах
+  return;
 }
+// Телефону не хватило памяти или скорости: 3D выключается, дальше крутятся готовые кадры
+let stopped = false;
+function giveUp() {
+  if (stopped) return;
+  stopped = true;
+  window.spinPhotos();
+  if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); // память возвращается телефону
+}
+canvas.addEventListener('webglcontextlost', giveUp);
 renderer.toneMapping = T.NeutralToneMapping;
 renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
@@ -42,7 +52,8 @@ const W = 1641, H = 912, U = 100;
 const X = px => (px - W / 2) / U;
 const Z = py => (py - H / 2) / U;
 
-const circle = (cx, cy, r, segments, lobes = 0) => inset => {
+const circle = (cx, cy, r, sides, lobes = 0) => inset => {
+  const segments = phone && !lobes ? sides / 2 : sides; // на телефоне деталей меньше, на глаз не заметно
   const points = [];
   for (let i = 0; i < segments; i++) {
     const a = i / segments * Math.PI * 2;
@@ -316,7 +327,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 /* Поза на доле пути p: 0 блок показался снизу, 1 следующая страница дошла до самого верха.
    Вращение не останавливается, пока микшер хоть немного виден. */
 function pose(p, time) {
-  const yaw = -1.5 + p * Math.PI * 4 + drag + (calm ? 0 : time * 0.12);
+  const yaw = -1.5 + p * Math.PI * 4 + drag + (calm ? 0 : time * 0.45);
   return {
     yaw,
     tilt: 0.74 + 0.2 * Math.cos(yaw), // спереди видно панель, сзади разъёмы
@@ -372,11 +383,11 @@ const scrollProgress = () => {
   return clamp((window.innerHeight - top) / (height + window.innerHeight));
 };
 
-let visible = false, frame = 0, before = 0, clock = 0;
-const steady = window.steadyFrames(share => { sharpness = share; resize(); });
+let visible = false, frame = 0, before = 0, clock = 0, odd = false;
+const steady = window.steadyFrames(share => { sharpness = share; resize(); }, giveUp);
 function tick(now) {
   frame = 0;
-  if (!visible) return;
+  if (!visible || stopped) return;
   const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
   before = now;
   clock += dt;
@@ -389,6 +400,8 @@ function tick(now) {
     if (Math.abs(dragSpeed) < 0.4) drag *= Math.exp(-dt * 1.6); // плавно возвращается к прокрутке
   }
   apply(current, clock);
+  // тени на телефоне пересчитываются через кадр: это половина всей работы
+  if (phone) renderer.shadowMap.needsUpdate = odd = !odd;
   renderer.render(scene, camera);
   frame = requestAnimationFrame(tick);
 }
@@ -416,11 +429,16 @@ Promise.all(loading).then(async () => {
   window.addEventListener('resize', resize);
   apply(scrollProgress(), 0);
   renderer.render(scene, camera);
+  if (stage.classList.contains('photos')) { // 3D опоздало, кадры уже крутятся
+    giveUp();
+    return;
+  }
+  if (phone && !window.MIXER_STILL) renderer.shadowMap.autoUpdate = false;
   stage.classList.add('ready');
   if (window.MIXER_STILL) { // проверка отдельных кадров
     window.mixerFrame = (p, time = 1, yaw = 0) => { drag = yaw; apply(p, time); renderer.render(scene, camera); };
     return;
   }
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }, { rootMargin: '10%' }).observe(section);
-});
+}).catch(giveUp);
 })();
