@@ -198,7 +198,7 @@ em {
 }
 
 @media(hover:hover) {
-  nav a:hover,footer a:hover {
+  nav a:hover {
     color: var(--y);
   }
 }
@@ -814,7 +814,7 @@ h3 {
 }
 
 #contact {
-  padding: 12vw 13vw;
+  padding: 12vw 13vw 7vw;
 }
 
 #contact .ghost {
@@ -917,10 +917,6 @@ label:nth-child(n+3),fieldset div {
   fill: #111;
 }
 
-footer .social {
-  margin-top: 1em;
-}
-
 @media(max-width:360px) {
   .social {
     gap: 9px;
@@ -933,35 +929,23 @@ footer .social {
   }
 }
 
+/* Внизу сайта только реквизиты */
 footer {
-  padding: 9vw var(--e) 4vw;
-  display: grid;
-  grid-template-columns: 3fr 1fr 2fr;
-  gap: 2em;
-}
-
-footer img {
-  width: 130px;
-}
-
-footer a {
-  display: block;
-  margin: 1.4em 0;
-  color: #666;
+  padding: 0 var(--e) 26px;
+  background: black;
 }
 
 .legal {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: .5em 2.5em;
-  margin-top: 2em;
-  padding-top: 1.5em;
-  border-top: 1px solid #ddd;
+  justify-content: center;
+  gap: .4em 2.2em;
+  padding-top: 24px;
+  border-top: 1px solid #262626;
   font-size: 13px;
   font-style: normal;
   line-height: 1.5;
-  color: #666;
+  color: #8a8a8a;
 }
 
 dialog {
@@ -1079,20 +1063,6 @@ dialog p {
     font-size: 16px;
     min-height: 46px;
   }
-
-  /* логотип и меню на телефоне всегда на экране, в подвале они лишние */
-  footer > a,footer > a + div {
-    display: none;
-  }
-
-  footer {
-    grid-template-columns: 1fr;
-  }
-
-  footer > div > a {
-    margin: 4px 0;
-    padding: 12px 0;
-  }
 }
 
 /* Телефон боком */
@@ -1113,9 +1083,6 @@ dialog p {
     font-size: 13px;
   }
 
-  .legal {
-    margin-top: 1em;
-  }
 }
 
 @media(max-width:720px),(max-aspect-ratio:4/5) {
@@ -1396,17 +1363,16 @@ dialog p {
     font-size: 15px;
   }
 
-  .card,.legal {
+  .card {
     font-size: 14px;
+  }
+
+  .legal {
+    justify-content: flex-start;
   }
 
   fieldset {
     margin-top: 24px;
-  }
-
-  footer {
-    gap: 1em;
-    font-size: 15px;
   }
 
 }

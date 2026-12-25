@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=15'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=15'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=16'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=16'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -157,10 +157,6 @@ menuButton.onclick = () => setMenu(!navigation.classList.contains('open'));
 navigation.onclick = () => setMenu(false);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') setMenu(false);
-});
-
-selectAll('nav a').forEach(link => {
-  select('footer div').append(link.cloneNode(true));
 });
 
 // Логотипы идут сверху вниз по обе стороны от микшера. Первые 4 крупнее.
@@ -437,7 +433,7 @@ wheel.onpointerup = event => {
   else rotateGallery(Math.sign(delta));
 };
 
-// Соцсети и почта: каждая под своей иконкой в блоке «Контакты» и внизу сайта.
+// Соцсети и почта: каждая под своей иконкой в блоке «Контакты».
 // Пока ссылка пустая, иконка не показывается. Почта: 'mailto:адрес'
 const socials = [
   ['Telegram', 'telegram', 'https://t.me/mademin_official',
