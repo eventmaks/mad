@@ -464,24 +464,55 @@ em {
 
 #history .pin {
   display: grid;
-  grid-template-columns: 36% 31% 33%;
+  grid-template: 'name reel list' 1fr 'lead reel list' 1fr / 36% 31% 33%;
+  align-items: center;
   padding: 0 var(--e);
 }
 
 #history h2 {
+  grid-area: name;
+  align-self: end;
   font-size: 5.1vw;
 }
 
-#history .text {
-  padding-left: 3vw;
-}
-
 #history p {
+  grid-area: lead;
+  align-self: start;
+  max-width: 25vw;
+  padding-top: 1.4vw;
   font-size: max(16px,1.45vw);
   line-height: 1.45;
+  color: #bbb;
+}
+
+/* Что входит в услугу */
+.includes {
+  grid-area: list;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 min(2.05vw,4svh)/1 Race,sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .015em;
+  -webkit-text-stroke: .02em;
+}
+
+.includes li {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  padding: .72em 0;
+  border-bottom: 1px solid #333;
+}
+
+.includes li:before {
+  content: '★';
+  color: var(--y);
+  font-size: .8em;
 }
 
 .reel {
+  grid-area: reel;
   position: relative;
   display: grid;
   align-items: center;
@@ -496,14 +527,21 @@ em {
   will-change: transform;
 }
 
-#history h2,#history p {
+#history h2,#history p,.includes li {
   transition: opacity .35s,translate .5s cubic-bezier(.16,1,.3,1);
 }
 
-#history .swap h2,#history .swap p {
+.includes li:nth-child(2) { transition-delay: .04s; }
+.includes li:nth-child(3) { transition-delay: .08s; }
+.includes li:nth-child(4) { transition-delay: .12s; }
+.includes li:nth-child(5) { transition-delay: .16s; }
+.includes li:nth-child(6) { transition-delay: .2s; }
+
+#history .swap :is(h2,p,li) {
   opacity: 0;
   translate: 0 10px;
   transition-duration: .2s;
+  transition-delay: 0s;
 }
 
 #count {
@@ -931,9 +969,27 @@ dialog p {
     font-size: 14.4vw;
   }
 
-  #history .text {
+  #history h2,#history p {
+    align-self: auto;
+  }
+
+  #history p {
+    order: 1;
+    max-width: none;
+    min-height: 2.9em;
     padding: 0;
-    min-height: 8.5em;
+    text-align: center;
+    font-size: min(16px,2.3svh);
+  }
+
+  .includes {
+    order: 2;
+    width: 100%;
+    font-size: min(5vw,2.7svh);
+  }
+
+  .includes li {
+    padding: .5em 0;
   }
 
   strong {
@@ -1026,24 +1082,29 @@ dialog p {
   #history .pin {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 3vh;
+    justify-content: flex-start;
+    padding-top: max(76px,11svh);
+    gap: 2svh;
   }
 
   .reel {
-    height: 36svh;
+    height: 27svh;
     width: 100%;
     overflow: hidden;
     justify-items: center;
   }
 
   .reel img {
-    width: min(28.8svh,78vw);
+    width: min(21.6svh,78vw);
   }
 
   #count {
     font-size: 6vw;
-    bottom: 7%;
+    bottom: 4%;
+  }
+
+  #history .btn {
+    bottom: 4%;
   }
 
   #media,#gallery,#contact {
@@ -1148,4 +1209,15 @@ dialog p {
     animation: none!important;
   }
 
+}
+
+/* Невысокие телефоны: фото услуги меньше, чтобы список поместился целиком */
+@media(max-width:720px) and (max-height:700px) {
+  .reel {
+    height: 21svh;
+  }
+
+  .reel img {
+    width: 16.8svh;
+  }
 }
