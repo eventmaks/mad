@@ -44,8 +44,8 @@ async function loadScene(...files) {
     // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
   }
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=10'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=10'));
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=11'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=11'));
 
 // Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
 window.steadyFrames = change => {
@@ -63,6 +63,9 @@ window.steadyFrames = change => {
     frames = slow = 0;
   };
 };
+
+// Короткие предлоги не остаются одни в конце строки
+const tidy = text => text.replace(/(^|[\s«])([а-яё]{1,3}) /gi, '$1$2\u00a0').replace('бренд-события', 'бренд\u2060-\u2060события');
 
 // Навигация
 const navigation = select('nav');
@@ -181,7 +184,7 @@ stories.forEach(({ name, text, photo, alt }) => {
   image.src = imageUrl(photo);
   image.alt = alt;
   heading.textContent = name;
-  body.textContent = text;
+  body.textContent = tidy(text);
   shot.append(image);
   service.append(shot, heading, body);
   serviceList.insertBefore(service, serviceList.lastElementChild);
@@ -213,9 +216,14 @@ selectAll('.shot').forEach(shot => {
 const film = select('.film');
 const loopVideo = select('.film video');
 // На телефоне и планшете стоя идёт вертикальная версия ролика
-const upright = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)').matches;
-film.classList.toggle('upright', upright);
-dialog.classList.toggle('upright', upright);
+const portrait = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)');
+
+function fitFilm() {
+  film.classList.toggle('upright', portrait.matches);
+  dialog.classList.toggle('upright', portrait.matches);
+}
+
+fitFilm();
 loopVideo.muted = true;
 
 new IntersectionObserver(([entry]) => {
@@ -223,21 +231,30 @@ new IntersectionObserver(([entry]) => {
     loopVideo.pause();
     return;
   }
-  if (!loopVideo.src) {
-    loopVideo.src = upright ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
-  }
+  const source = portrait.matches ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
+  if (loopVideo.getAttribute('src') !== source) loopVideo.src = source;
   loopVideo.play().catch(() => {});
 }, { rootMargin: '30% 0px' }).observe(film);
-whenNear('.film', () => { loopVideo.poster = upright ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp'; });
+whenNear('.film', () => { loopVideo.poster = portrait.matches ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp'; });
 
 film.onclick = () => {
-  if (!fullVideo.src) fullVideo.src = upright ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
+  const source = portrait.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
+  if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
   dialog.classList.add('watching');
   select('dialog p').textContent = 'MADEVENTS. Энергия без границ.';
   dialog.showModal();
   fullVideo.currentTime = 0;
   fullVideo.play().catch(() => {});
 };
+
+// Телефон повернули: берём ролик под новое положение экрана
+portrait.addEventListener('change', () => {
+  fitFilm();
+  if (!loopVideo.src) return;
+  loopVideo.poster = portrait.matches ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp';
+  loopVideo.src = portrait.matches ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
+  if (!calm) loopVideo.play().catch(() => {});
+});
 
 // Моменты с событий, кадры из ролика
 const captions = [
@@ -299,8 +316,8 @@ formats.forEach(([title, note]) => {
   row.href = '#contact';
   const details = document.createElement('div');
   const heading = document.createElement('h3');
-  heading.textContent = title;
-  details.append(heading, note);
+  heading.textContent = tidy(title);
+  details.append(heading, tidy(note));
   row.append(details);
   row.onclick = () => { formatField.value = title; };
   list.append(row);
@@ -323,6 +340,7 @@ function rotateGallery(step) {
     photo.style.transform = 'rotate(' + offset * 42 + 'deg)';
     photo.style.filter = offset ? 'grayscale(1)' : 'none';
     photo.style.opacity = Math.abs(offset) > 2 ? 0 : 1;
+    photo.style.zIndex = 5 - Math.abs(offset);
   });
 }
 
@@ -380,7 +398,7 @@ function showStory(index) {
   clearTimeout(storyTimer);
   const write = () => {
     select('#history h2').textContent = stories[index].name;
-    select('#history p').textContent = stories[index].text;
+    select('#history p').textContent = tidy(stories[index].text);
     select('#count').textContent = (index + 1) + '/' + stories.length;
     historyPin.classList.remove('swap');
   };
@@ -396,7 +414,8 @@ const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
 // На телефоне логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = upright ? selectAll('.bio, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, .ghost, form h2, form p, .social a, form label, fieldset > div') : [];
+const smallScreen = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5), (max-height: 500px)');
+const fading = selectAll('.bio, .next, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, .ghost, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let storyPosition = null;
@@ -420,11 +439,11 @@ function scrollFrame(now) {
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
   const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
 
-  const textTops = fading.map(text => text.getBoundingClientRect());
+  const textTops = !smallScreen.matches ? [] : fading.map(text => text.getBoundingClientRect());
 
   fading.forEach((text, index) => {
     const box = textTops[index];
-    const under = box.top < brandBottom + 28 && box.bottom > 0;
+    const under = !!box && box.top < brandBottom + 28 && box.bottom > 0;
     text.classList.toggle('under', under);
     if (under) text.style.setProperty('--cut', Math.round(brandBottom - box.top) + 'px');
   });
@@ -478,7 +497,9 @@ window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
 brand.addEventListener('transitionend', measure);
-if (upright) document.addEventListener('transitionend', queueFrame);
+document.addEventListener('transitionend', () => {
+  if (smallScreen.matches) queueFrame();
+});
 measure();
 
 // Блоки мягко проявляются, когда до них долистали: [что ждём, что появляется]

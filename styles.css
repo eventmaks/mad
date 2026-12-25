@@ -59,9 +59,11 @@ button,.btn {
   transition: .25s;
 }
 
-button:hover,.btn:hover {
-  background: #ffb900;
-  transform: translateY(-2px);
+@media(hover:hover) {
+  button:hover,.btn:hover {
+    background: #ffb900;
+    transform: translateY(-2px);
+  }
 }
 
 h1,h2,h3,p {
@@ -191,8 +193,14 @@ nav.open {
   clip-path: inset(0);
 }
 
-nav a:hover,em,footer a:hover {
+em {
   color: var(--y);
+}
+
+@media(hover:hover) {
+  nav a:hover,footer a:hover {
+    color: var(--y);
+  }
 }
 
 em {
@@ -297,9 +305,11 @@ em {
   transition: clip-path 1s cubic-bezier(.2,.8,.2,1);
 }
 
-.shot:hover {
-  background: none;
-  transform: none;
+@media(hover:hover) {
+  .shot:hover {
+    background: none;
+    transform: none;
+  }
 }
 
 .shot img {
@@ -323,8 +333,10 @@ em {
   object-position: 29% 50%;
 }
 
-.shot:hover img {
-  transform: scale(1.04);
+@media(hover:hover) {
+  .shot:hover img {
+    transform: scale(1.04);
+  }
 }
 
 #about:not(.seen) .line {
@@ -562,8 +574,10 @@ em {
   padding: .8em 1.8em;
 }
 
-.arrows button:hover {
-  background: var(--y);
+@media(hover:hover) {
+  .arrows button:hover {
+    background: var(--y);
+  }
 }
 
 .row {
@@ -599,8 +613,10 @@ em {
   border-radius: 4px;
 }
 
-.card:hover img {
-  filter: brightness(1.15);
+@media(hover:hover) {
+  .card:hover img {
+    filter: brightness(1.15);
+  }
 }
 
 #calendar {
@@ -658,7 +674,14 @@ em {
   display: block;
 }
 
-.format:hover,.format:focus-visible {
+@media(hover:hover) {
+  .format:hover {
+    color: var(--y);
+    border-color: var(--y);
+  }
+}
+
+.format:focus-visible {
   color: var(--y);
   border-color: var(--y);
 }
@@ -689,9 +712,11 @@ h3 {
   clip-path: inset(0 calc((1 - var(--open,1)) * 10%) round calc((1 - var(--open,1)) * 28px));
 }
 
-.film:hover {
-  background: black;
-  transform: none;
+@media(hover:hover) {
+  .film:hover {
+    background: black;
+    transform: none;
+  }
 }
 
 .film video {
@@ -820,8 +845,10 @@ label:nth-child(n+3),fieldset div {
   text-transform: uppercase;
 }
 
-.social a:hover {
-  color: #c98a00;
+@media(hover:hover) {
+  .social a:hover {
+    color: #c98a00;
+  }
 }
 
 .social span {
@@ -861,11 +888,6 @@ footer a {
   font-style: normal;
   line-height: 1.5;
   color: #666;
-}
-
-.legal span {
-  margin-left: 1.5em;
-  white-space: nowrap;
 }
 
 dialog {
@@ -915,6 +937,10 @@ dialog.watching img {
 }
 
 dialog button {
+  font: 28px/1 Arial,sans-serif;
+  padding: 0;
+  width: 44px;
+  height: 44px;
   z-index: 1;
   position: absolute;
   top: 5px;
@@ -934,6 +960,88 @@ dialog p {
     font-size: 1.24vw;
   }
 
+}
+
+/* Телефон в любом положении */
+@media(max-width:720px),(max-aspect-ratio:4/5),(max-height:500px) {
+  .brand.small {
+    width: 104px;
+    padding: 0;
+    background: none;
+  }
+
+  .card span {
+    display: block;
+  }
+
+  /* текст под логотипом тает, линию --cut ставит main.js */
+  .under {
+    -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
+    mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
+  }
+
+  /* пока открыто меню или фото, страница под ними не едет */
+  html:has(nav.open),html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  #toggle {
+    width: 40px;
+  }
+
+  #toggle:before,#toggle:after {
+    width: 17px;
+  }
+
+  .arrows button {
+    width: 48px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+  }
+
+  /* 16px и крупнее: иначе iPhone приближает страницу при нажатии на поле */
+  input,select,textarea {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  /* логотип и меню на телефоне всегда на экране, в подвале они лишние */
+  footer > a,footer > a + div {
+    display: none;
+  }
+
+  footer {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  footer a {
+    margin: 4px 0;
+    padding: 12px 0;
+  }
+}
+
+/* Телефон боком */
+@media(max-height:500px) and (min-aspect-ratio:4/5) {
+  #home,.bio,.next {
+    font-size: 14px;
+  }
+
+  .btn,button {
+    padding: 13px 16px;
+  }
+
+  form {
+    gap: 28px;
+  }
+
+  form small {
+    font-size: 13px;
+  }
+
+  .legal {
+    margin-top: 1em;
+  }
 }
 
 @media(max-width:720px),(max-aspect-ratio:4/5) {
@@ -1032,30 +1140,6 @@ dialog p {
     top: 18px;
   }
 
-  #toggle {
-    width: 40px;
-  }
-
-  #toggle:before,#toggle:after {
-    width: 17px;
-  }
-
-  .brand.small {
-    width: 104px;
-    padding: 0;
-    background: none;
-  }
-
-  .card span {
-    display: block;
-  }
-
-  /* текст под логотипом тает, линию --cut ставит main.js */
-  .under {
-    -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-    mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-  }
-
   nav {
     padding-top: 90px;
     font-size: min(14.5vw,9.6svh);
@@ -1126,17 +1210,22 @@ dialog p {
     padding: 100px var(--e) 18vw;
   }
 
-  /* крупные серые слова на фоне начинаются ниже полосы с логотипом */
-  .ghost {
-    top: 96px;
-  }
-
   #media .ghost {
     display: none;
   }
 
-  #gallery,#contact {
-    padding-top: 150px;
+  /* на телефоне это обычный заголовок, как на других экранах */
+  #gallery .ghost {
+    position: static;
+    margin-bottom: 7vw;
+    transform: none;
+    color: inherit;
+    font-size: 8.8vw;
+    line-height: .94;
+  }
+
+  #contact .ghost {
+    display: none;
   }
 
   .card {
@@ -1146,12 +1235,6 @@ dialog p {
   .cards {
     gap: 4vw;
     margin-top: 6vw;
-  }
-
-  .arrows button {
-    width: 48px;
-    height: 44px;
-    padding: 0;
   }
 
   #calendar {
@@ -1165,6 +1248,7 @@ dialog p {
 
   .format div {
     width: 60%;
+    text-wrap: balance;
   }
 
   h3 {
@@ -1176,12 +1260,17 @@ dialog p {
     top: 36vw;
   }
 
+  /* поверх бутылки, у нижнего края: за ней надпись не читалась */
   .cheers {
-    font-size: 34vw;
+    z-index: 3;
+    place-items: end center;
+    padding-bottom: 7svh;
+    font-size: 25vw;
+    color: white;
   }
 
   .guide {
-    padding: 28vw 0 16vw;
+    padding: 104px 0 8vw;
   }
 
   .guide h2 {
@@ -1192,26 +1281,29 @@ dialog p {
     margin-bottom: 9vw;
   }
 
+  /* соседние фото уходят за края экрана */
   .wheel {
-    height: 72vw;
+    margin: 0 calc(-1 * var(--e)) 5vw;
+    height: 60vw;
+    mask-image: none;
   }
 
   .wheel img {
-    width: 43vw;
-    height: 43vw;
-    left: 28.5vw;
-    transform-origin: 50% 75vw;
+    top: 0;
+    width: 60vw;
+    height: 60vw;
+    left: 20vw;
+    border-radius: 4px;
+    transform-origin: 50% 112vw;
+  }
+
+  .wheel:after {
+    display: none;
   }
 
   form {
     display: block;
     padding: 7vw;
-  }
-
-  /* 16px и крупнее: иначе iPhone приближает страницу при нажатии на поле */
-  input,select,textarea {
-    font-size: 16px;
-    min-height: 46px;
   }
 
   form button {
@@ -1239,27 +1331,8 @@ dialog p {
   }
 
   footer {
-    grid-template-columns: 1fr 1fr;
     gap: 1em;
     font-size: 15px;
-  }
-
-  footer div a {
-    margin: 4px 0;
-    padding: 12px 0;
-  }
-
-  /* меню на телефоне всегда под рукой в углу, в подвале оно лишнее */
-  footer > a {
-    grid-column: 1 / -1;
-  }
-
-  footer > a + div {
-    display: none;
-  }
-
-  footer img {
-    width: 90px;
   }
 
 }
@@ -1284,5 +1357,12 @@ dialog p {
 
   .services .btn {
     grid-column: 1 / -1;
+  }
+
+  /* седьмая услуга без пары стоит по центру */
+  .services article:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 50%;
   }
 }

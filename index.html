@@ -13,11 +13,12 @@
     <meta property="og:description" content="Энергия без границ. События звёздного уровня.">
     <meta property="og:url" content="https://eventmaks.github.io/mad/">
     <meta property="og:image" content="https://eventmaks.github.io/mad/assets/share.jpg">
+    <meta name="theme-color" content="#101010">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -80,7 +81,7 @@
     <section id="media" class="sheet">
       <div class="ghost">Моменты</div>
       <div class="row">
-        <h2>Моменты с событий</h2>
+        <h2>Моменты с&nbsp;событий</h2>
         <div class="arrows">
           <button aria-label="Предыдущий момент">«</button>
           <button aria-label="Следующий момент">»</button>
@@ -122,9 +123,9 @@
           </div>
         </div>
         <fieldset>
-          <label>Имя<input name="first" placeholder="Иван" required>
+          <label>Имя<input name="first" autocomplete="given-name" placeholder="Иван" required>
           </label>
-          <label>Фамилия<input name="last" placeholder="Иванов" required>
+          <label>Фамилия<input name="last" autocomplete="family-name" placeholder="Иванов" required>
           </label>
           <label>Телефон или почта<input name="contact" placeholder="Как с вами связаться" required>
           </label>
@@ -160,7 +161,8 @@
       </div>
       <address class="legal">
         <p>ИП Азамкулов Мухаммадамин Зафарович</p>
-        <p>ИНН 773435149862 <span>ОГРНИП 326508100387789</span></p>
+        <p>ИНН 773435149862</p>
+        <p>ОГРНИП 326508100387789</p>
         <p>Московская обл., г. Раменское</p>
       </address>
     </footer>
@@ -171,6 +173,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=10"></script>
+    <script src="main.js?v=11"></script>
   </body>
 </html>
