@@ -44,8 +44,8 @@ async function loadScene(...files) {
     // без сцены блок остаётся рабочим: у микшера есть фото, у форматов есть список
   }
 }
-whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=9'));
-whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=9'));
+whenNear('#partners', () => loadScene('assets/three.min.js', 'assets/flx10-textures.js', 'mixer.js?v=10'));
+whenNear('#calendar', () => loadScene('assets/three.min.js', 'assets/badge.js', 'champagne.js?v=10'));
 
 // Следит за частотой кадров: если устройство не успевает, снижает чёткость 3D
 window.steadyFrames = change => {
@@ -259,7 +259,9 @@ captions.forEach((title, index) => {
   cover.alt = '';
   card.className = 'card';
   card.tabIndex = 0;
-  card.append(cover, title);
+  const caption = document.createElement('span');
+  caption.textContent = title;
+  card.append(cover, caption);
   card.onclick = () => showPhoto(cover.src, title);
   card.onkeydown = event => {
     if (event.key === 'Enter') card.click();
@@ -393,6 +395,8 @@ function showStory(index) {
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
+// На телефоне логотип стоит без фона, поэтому текст растворяется, не доходя до него
+const fading = upright ? selectAll('.bio, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, .ghost, form h2, form p, .social a, form label, fieldset > div') : [];
 let logoPlaces = [];
 let brandBottom = 0;
 let storyPosition = null;
@@ -415,6 +419,15 @@ function scrollFrame(now) {
   const filmTop = film.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
   const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
+
+  const textTops = fading.map(text => text.getBoundingClientRect());
+
+  fading.forEach((text, index) => {
+    const box = textTops[index];
+    const under = box.top < brandBottom + 28 && box.bottom > 0;
+    text.classList.toggle('under', under);
+    if (under) text.style.setProperty('--cut', Math.round(brandBottom - box.top) + 'px');
+  });
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
@@ -465,6 +478,7 @@ window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
 brand.addEventListener('transitionend', measure);
+if (upright) document.addEventListener('transitionend', queueFrame);
 measure();
 
 // Блоки мягко проявляются, когда до них долистали: [что ждём, что появляется]
