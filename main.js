@@ -3,6 +3,33 @@
 const select = selector => document.querySelector(selector);
 const selectAll = selector => [...document.querySelectorAll(selector)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// В Chrome на iPhone и во встроенных браузерах от нажатия выезжает панель, окно меняет высоту, и вся страница прыгала.
+// Поэтому на телефоне высота экрана запоминается и меняется, только когда телефон повернули
+const root = document.documentElement;
+let screenWidth = root.clientWidth;
+function holdHeight() {
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;height:100svh;visibility:hidden';
+  document.body.append(ruler);
+  root.style.setProperty('--svh', ruler.offsetHeight / 100 + 'px');
+  ruler.remove();
+}
+
+if (matchMedia('(hover: none), (pointer: coarse)').matches) {
+  holdHeight();
+  window.addEventListener('resize', () => {
+    if (root.clientWidth === screenWidth) return;
+    screenWidth = root.clientWidth;
+    holdHeight();
+    // iPhone сообщает новую высоту не сразу после поворота
+    setTimeout(() => {
+      holdHeight();
+      measure();
+    }, 400);
+  });
+}
+
 const imageUrl = name => 'assets/' + name + '.webp';
 
 function addPhoto(container, name) {
@@ -41,8 +68,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=27'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=27'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=28'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=28'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 

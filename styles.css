@@ -23,6 +23,8 @@ html {
 html {
   scroll-behavior: smooth;
   --y: #ffda00;
+  /* сотая часть высоты экрана. На телефоне main.js закрепляет её в пикселях */
+  --svh: 1svh;
   --e: 5.5vw;
 }
 
@@ -126,7 +128,7 @@ section {
 .brand,#toggle {
   position: fixed;
   z-index: 20;
-  top: 4.1svh;
+  top: calc(4.1 * var(--svh));
 }
 
 .brand {
@@ -187,11 +189,11 @@ nav {
   display: grid;
   align-content: center;
   /* сверху место под логотип */
-  padding: 15svh var(--e) 3svh;
+  padding: calc(15 * var(--svh)) var(--e) calc(3 * var(--svh));
   background: #101010;
   color: white;
   z-index: 15;
-  font-size: min(10vw,10.4svh);
+  font-size: min(10vw,10.4 * var(--svh));
   clip-path: inset(0 0 100%);
   visibility: hidden;
   transition: clip-path .5s,visibility .5s;
@@ -217,7 +219,7 @@ em {
 }
 
 #home {
-  height: 100svh;
+  height: calc(100 * var(--svh));
   overflow: hidden;
   background: #101010;
   font-size: .965vw;
@@ -270,7 +272,7 @@ em {
 
 /* Второй экран: обычный блок, один раз плавно появляется (класс .seen ставит main.js) */
 #about {
-  min-height: 100svh;
+  min-height: calc(100 * var(--svh));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -331,11 +333,11 @@ em {
 
 /* --move меняется при прокрутке от -1 до 1 (см. main.js): левое фото едет вниз, правое вверх */
 .shot.dj {
-  translate: 0 calc(var(--move,0) * var(--path,min(13vw,23svh)));
+  translate: 0 calc(var(--move,0) * var(--path,min(13vw,23 * var(--svh))));
 }
 
 .shot.party {
-  translate: 0 calc(var(--move,0) * var(--path,min(13vw,23svh)) * -1);
+  translate: 0 calc(var(--move,0) * var(--path,min(13vw,23 * var(--svh))) * -1);
 }
 
 .shot.party img {
@@ -363,21 +365,21 @@ em {
 
 /* Микшер закреплён, логотипы проходят мимо него вместе со страницей */
 #partners {
-  --step: 9.5svh;
-  height: calc(103svh + 16 * var(--step));
+  --step: calc(9.5 * var(--svh));
+  height: calc(103 * var(--svh) + 16 * var(--step));
 }
 
 /* огромная надпись за микшером: строки едут навстречу друг другу, --slide ставит main.js */
 .backdrop {
   position: sticky;
   top: 0;
-  height: 100svh;
-  margin-bottom: -100svh;
+  height: calc(100 * var(--svh));
+  margin-bottom: calc(-100 * var(--svh));
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  font: 400 31svh/1 Race,sans-serif;
+  font: 400 calc(31 * var(--svh))/1 Race,sans-serif;
   text-transform: uppercase;
   white-space: nowrap;
   color: #f6f6f6;
@@ -395,7 +397,7 @@ em {
 
 #partners h2 {
   position: absolute;
-  top: 6svh;
+  top: calc(6 * var(--svh));
   left: 0;
   right: 0;
   z-index: 1;
@@ -405,7 +407,7 @@ em {
 
 /* кнопка появляется на последнем экране блока, под логотипами */
 #partners .bottom {
-  bottom: 6svh;
+  bottom: calc(6 * var(--svh));
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
@@ -414,7 +416,7 @@ em {
 .logos img {
   --room: 14.5vw;
   position: absolute;
-  top: calc(40svh + var(--i) * var(--step));
+  top: calc(40 * var(--svh) + var(--i) * var(--step));
   left: 12.3vw;
   width: calc(var(--room) * var(--size));
   aspect-ratio: var(--ratio);
@@ -438,7 +440,7 @@ em {
 }
 
 .mixer img {
-  width: min(46vw,95svh);
+  width: min(46vw,95 * var(--svh));
 }
 
 .mixer canvas {
@@ -472,7 +474,7 @@ em {
 .mixer .frames {
   inset: 0;
   margin: auto;
-  width: min(100%,95svh);
+  width: min(100%,95 * var(--svh));
   height: auto;
   aspect-ratio: 1;
   pointer-events: none;
@@ -500,7 +502,7 @@ em {
 .pin {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   overflow: hidden;
   display: flex;
   justify-content: center;
@@ -513,7 +515,7 @@ em {
 }
 
 #history {
-  height: 520svh;
+  height: calc(520 * var(--svh));
 }
 
 #history .pin {
@@ -544,7 +546,7 @@ em {
 
 .reel img {
   position: absolute;
-  width: min(23vw,50svh);
+  width: min(23vw,50 * var(--svh));
   aspect-ratio: 1;
   object-fit: cover;
   object-position: 50% 40%;
@@ -619,7 +621,7 @@ em {
 }
 
 #calendar {
-  padding: 10vw var(--e) 100svh;
+  padding: 10vw var(--e) calc(100 * var(--svh));
 }
 
 #calendar h2 {
@@ -640,7 +642,7 @@ em {
   top: 0;
   display: block;
   width: 100%;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   opacity: 0;
   transition: opacity 1s;
 }
@@ -652,7 +654,7 @@ em {
 .cheers {
   position: absolute;
   inset: auto 0 0;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   display: grid;
   place-items: center;
   font: 400 30vw/1 Race,sans-serif;
@@ -727,7 +729,7 @@ h3 {
 
 /* вертикальный ролик: во всю ширину телефона, на планшете целиком помещается на экран */
 .film.upright {
-  width: min(100%,max(430px,47svh));
+  width: min(100%,max(430px,47 * var(--svh)));
 }
 
 .upright video {
@@ -837,7 +839,7 @@ h3 {
 
 /* новые сообщения снизу, старые уходят вверх за край */
 .talk {
-  height: clamp(280px,66svh,640px);
+  height: clamp(280px,66 * var(--svh),640px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1098,18 +1100,18 @@ dialog,dialog::backdrop {
 }
 
 dialog img {
-  max-height: 80svh;
+  max-height: calc(80 * var(--svh));
   margin: auto;
 }
 
 dialog video {
   display: none;
-  width: min(90vw,142svh);
+  width: min(90vw,142 * var(--svh));
   aspect-ratio: 16/9;
 }
 
 dialog.upright video {
-  width: min(92vw,45svh);
+  width: min(92vw,45 * var(--svh));
   aspect-ratio: 9/16;
 }
 
@@ -1193,7 +1195,7 @@ dialog p {
     justify-content: start;
     column-gap: 9vw;
     padding-top: 90px;
-    font-size: 14svh;
+    font-size: calc(14 * var(--svh));
   }
 
   .btn,button {
@@ -1308,7 +1310,7 @@ dialog p {
 
   nav {
     padding-top: 90px;
-    font-size: min(14.5vw,9.6svh);
+    font-size: min(14.5vw,9.6 * var(--svh));
   }
 
   .btn,button {
@@ -1337,16 +1339,16 @@ dialog p {
 
   /* Нам доверяют: микшер стоит на месте, логотипы проезжают по бокам */
   #partners {
-    --step: 11svh;
+    --step: calc(11 * var(--svh));
   }
 
   .backdrop {
-    font-size: 24svh;
+    font-size: calc(24 * var(--svh));
     color: #f0f0f1;
   }
 
   #partners h2 {
-    top: 14svh;
+    top: calc(14 * var(--svh));
     font-size: 11.5vw;
   }
 
@@ -1403,7 +1405,7 @@ dialog p {
   }
 
   .talk {
-    height: max(340px,44svh);
+    height: max(340px,44 * var(--svh));
     margin-top: 5vw;
   }
 
@@ -1432,7 +1434,7 @@ dialog p {
   }
 
   #calendar {
-    padding: 104px var(--e) 104svh;
+    padding: 104px var(--e) calc(104 * var(--svh));
   }
 
   .format {
@@ -1458,7 +1460,7 @@ dialog p {
   .cheers {
     z-index: 3;
     place-items: end center;
-    padding-bottom: 7svh;
+    padding-bottom: calc(7 * var(--svh));
     font-size: 25vw;
     color: white;
   }
