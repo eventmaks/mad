@@ -151,10 +151,6 @@ section {
   transition: width .5s cubic-bezier(.2,.8,.2,1),filter .3s;
 }
 
-.services {
-  display: none;
-}
-
 /* После первого экрана логотип чуть меньше, фона у него нет */
 .brand.small {
   width: max(104px,8vw);
@@ -1235,49 +1231,52 @@ dialog p {
     font-size: 10vw;
   }
 
-  /* Услуги лентой: квадратное фото, крупное название, текст слева */
+  /* Услуги как на компьютере: экран стоит, фото сменяются при прокрутке. Сверху фото, под ним название и текст */
   #history {
-    height: auto;
-    padding: 100px var(--e) 90px;
+    height: calc(640 * var(--svh));
   }
 
   #history .pin {
-    display: none;
+    grid-template: minmax(0,1fr) auto auto / minmax(0,1fr);
+    padding: calc(max(104px,8vw) * .55 + 40px) var(--e) calc(3 * var(--svh) + 68px);
   }
 
-  .services {
-    display: grid;
-    gap: 72px 28px;
+  .reel {
+    order: -1;
+    -webkit-mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
+    mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
   }
 
-  .service-shot {
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 4px;
-    margin-bottom: 20px;
-  }
-
-  .service-shot img {
+  .reel img {
     width: 100%;
-    height: 120%;
-    object-fit: cover;
-    transform: translateY(calc((var(--drift,.5) - 1) * 16.6%));
+    height: 87%;
+    aspect-ratio: auto;
   }
 
-  #history .services h2 {
-    font-size: min(10vw,52px);
+  #history h2 {
+    font-size: min(10vw,64px);
     line-height: 1;
+    margin-top: calc(1.5 * var(--svh));
   }
 
-  #history .services p {
-    max-width: none;
-    padding-top: 14px;
-    font-size: 16px;
+  #history p {
+    align-self: start;
+    max-width: 640px;
+    min-height: var(--words);
+    margin-top: calc(1.6 * var(--svh));
+    font-size: clamp(14px,2.4 * var(--svh),16px);
+    line-height: 1.5;
   }
 
-  #history .services .btn {
+  #history .btn {
+    left: var(--e);
+    bottom: calc(3 * var(--svh));
     transform: none;
-    justify-self: center;
+  }
+
+  #history #count {
+    bottom: calc(3 * var(--svh) + 10px);
+    font-size: 20px;
   }
 
   strong {
@@ -1574,24 +1573,9 @@ dialog p {
 
 }
 
-/* Планшет: услуги в два столбца */
+/* Планшет */
 @media(min-width:600px) and (max-aspect-ratio:4/5) {
   .asks {
     grid-template-columns: repeat(4,1fr);
-  }
-
-  .services {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .services .btn {
-    grid-column: 1 / -1;
-  }
-
-  /* седьмая услуга без пары стоит по центру */
-  .services article:last-of-type:nth-of-type(odd) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 50%;
   }
 }

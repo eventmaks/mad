@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=31'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=31'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=32'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=32'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=31').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=32').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -270,27 +270,6 @@ const storyPhotos = stories.map(story => {
 });
 // Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
 whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
-
-// На телефоне услуги идут друг за другом обычной лентой: фото, название, текст
-const serviceList = select('.services');
-stories.forEach(({ name, text, photo, alt }) => {
-  const service = document.createElement('article');
-  const shot = document.createElement('div');
-  const image = new Image();
-  const heading = document.createElement('h2');
-  const body = document.createElement('p');
-  shot.className = 'service-shot';
-  image.loading = 'lazy';
-  image.decoding = 'async';
-  image.src = imageUrl(photo);
-  image.alt = alt;
-  heading.textContent = name;
-  body.textContent = tidy(text);
-  shot.append(image);
-  service.append(shot, heading, body);
-  serviceList.insertBefore(service, serviceList.lastElementChild);
-});
-const serviceShots = selectAll('.service-shot');
 
 // Просмотр фотографий
 const dialog = select('dialog');
@@ -568,6 +547,21 @@ const clientLogos = selectAll('.logos img');
 // Услуги сменяются мягко: текст гаснет, меняется и проявляется снова
 const historyPin = select('#history .pin');
 let storyTimer = 0;
+const narrow = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)');
+
+// На телефоне под текст оставлено место по самой длинной услуге, чтобы фото не прыгало, когда текст меняется
+function fitWords() {
+  const words = select('#history p');
+  const current = words.textContent;
+  words.style.minHeight = 0;
+  const longest = Math.max(...stories.map(story => {
+    words.textContent = tidy(story.text);
+    return words.offsetHeight;
+  }));
+  words.textContent = current;
+  words.style.minHeight = '';
+  historyPin.style.setProperty('--words', longest + 'px');
+}
 
 function showStory(index) {
   if (index === previousStory) return;
@@ -593,20 +587,26 @@ const partnersSection = select('#partners');
 const historySection = select('#history');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
 let brandLeft = 0;
 let brandRight = 0;
-const pictures = selectAll('.shot, .service-shot, .film');
+const pictures = selectAll('.shot, .film');
 let storyPosition = null;
 let lastFrame = 0;
 let queued = 0;
+let fittedFor = '';
 
 function measure() {
   // Высота экрана без панели браузера. innerHeight меняется, когда панель на телефоне выезжает от нажатия, и всё прыгало
   window.viewHeight = home.offsetHeight;
+  const size = root.clientWidth + ' ' + window.viewHeight;
+  if (size !== fittedFor) {
+    fittedFor = size;
+    fitWords();
+  }
   logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
   brandTop = brand.offsetTop;
   brandBottom = brandTop + brand.offsetHeight;
@@ -624,7 +624,6 @@ function scrollFrame(now) {
   const historyBox = historySection.getBoundingClientRect();
   const filmTop = film.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
-  const shotBoxes = !calm && near(historyBox) && serviceList.offsetWidth ? serviceShots.map(shot => shot.getBoundingClientRect()) : [];
 
   const textTops = fading.map(text => text.getBoundingClientRect());
   const pictureBoxes = pictures.map(picture => picture.getBoundingClientRect());
@@ -661,8 +660,12 @@ function scrollFrame(now) {
     const part = clamp((place % 1 - 0.28) / 0.44);
     const target = Math.floor(place) + part * part * (3 - 2 * part);
     // фото догоняют прокрутку плавно, без рывков колеса мыши
-    const follow = storyPosition === null || calm ? 1 : 1 - Math.exp(-Math.min(60, now - lastFrame || 16) / 90);
-    storyPosition = storyPosition === null ? target : storyPosition + (target - storyPosition) * follow;
+    const time = Math.min(60, now - lastFrame || 16);
+    const follow = storyPosition === null || calm ? 1 : 1 - Math.exp(-time / 90);
+    let step = (target - storyPosition) * follow;
+    // от резкого взмаха пальцем услуги не пролетают: на смену одной уходит не меньше трети секунды
+    if (narrow.matches && follow < 1) step = Math.max(-time / 330, Math.min(time / 330, step));
+    storyPosition += step;
     if (Math.abs(target - storyPosition) < 0.001) storyPosition = target;
     else queueFrame();
     showStory(Math.round(storyPosition));
@@ -672,11 +675,6 @@ function scrollFrame(now) {
       photo.style.opacity = Math.max(0.15, 1 - Math.abs(distance));
     });
   }
-
-  // Фото услуг в ленте чуть отстают от прокрутки
-  shotBoxes.forEach((box, index) => {
-    if (near(box)) serviceShots[index].style.setProperty('--drift', clamp((view - box.top) / (view + box.height)).toFixed(4));
-  });
 
   if (filmTop < view * 1.2) film.style.setProperty('--open', clamp(1 - filmTop / view).toFixed(3));
   lastFrame = now;
@@ -713,7 +711,7 @@ if (!calm) {
     rising.observe(trigger);
   };
   ['#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
-    .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
+    .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
   reveal(select('footer'), selectAll('footer > *'));
 }
 
