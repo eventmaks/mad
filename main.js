@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=25'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=25'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=26'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=26'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -329,6 +329,76 @@ portrait.addEventListener('change', () => {
   if (!calm) loopVideo.play().catch(() => {});
 });
 
+// Частые вопросы: [вопрос, ответ]
+const questions = [
+  ['Сколько стоит мероприятие?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.'],
+  ['Нужна ли предоплата?', 'Да, предоплата 50%.'],
+  ['Работаете ли вы в других городах?', 'Да, работаем по всей России.'],
+  ['Что входит в организацию?', 'Всё от идеи до самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и видео. Можно заказать всё сразу или только часть.'],
+  ['Есть ли у вас своё оборудование?', 'Да: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.'],
+  ['Можно ли работать по договору и безналу?', 'Да, работаем официально как ИП, заключаем договор и принимаем безналичную оплату.'],
+  ['За сколько нужно бронировать дату?', 'Чем раньше, тем больше выбор площадок и артистов. Напишите дату, и мы ответим, свободна ли она.'],
+  ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.']
+];
+const asks = select('.asks');
+const talk = select('.talk');
+const waiting = []; // вопросы, на которые ещё не ответили
+let answering = false;
+
+const pause = time => new Promise(done => setTimeout(done, calm ? 0 : time));
+
+function say(side, content) {
+  const message = document.createElement('div');
+  message.className = 'message ' + side;
+  message.append(content);
+  talk.append(message);
+  talk.scrollTo({ top: talk.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+  return message;
+}
+
+// Вопрос уходит в переписку, собеседник «печатает», затем приходит ответ
+async function answerAll() {
+  if (answering) return;
+  answering = true;
+  while (waiting.length) {
+    const [question, answer] = waiting.shift();
+    say('guest', tidy(question));
+    await pause(500);
+    const dots = document.createElement('span');
+    dots.className = 'dots';
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
+    const typing = say('team', dots);
+    await pause(900);
+    typing.remove();
+    say('team', tidy(answer));
+    await pause(350);
+  }
+  answering = false;
+}
+
+questions.forEach(pair => {
+  const button = document.createElement('button');
+  button.textContent = tidy(pair[0]);
+  button.onclick = () => {
+    button.classList.add('asked');
+    waiting.push(pair);
+    answerAll();
+    // На телефоне вопросы стоят в ряд: подвигаем к следующему
+    const next = button.nextElementSibling;
+    if (next) asks.scrollTo({ left: next.offsetLeft - asks.firstChild.offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+  };
+  asks.append(button);
+});
+
+// Первый вопрос задаётся сам, когда до переписки долистали
+const firstAsk = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  firstAsk.disconnect();
+  asks.firstChild.click();
+}, { threshold: 0.4 });
+firstAsk.observe(talk);
+
 // Форматы мероприятий: [название, пояснение]
 const formats = [
   ['Свадьбы', 'От встречи гостей до последнего танца'],
@@ -477,49 +547,9 @@ function showStory(index) {
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
-selectAll('.answers summary, .answers p').forEach(item => item.textContent = tidy(item.textContent));
-
-// Частые вопросы: ответ раскрывается плавно, открыт всегда только один
-const questions = selectAll('.answers details');
-
-function fold(item, open) {
-  const box = item.querySelector('div');
-  const from = item.open ? box.offsetHeight : 0;
-  box.getAnimations().forEach(motion => motion.cancel());
-  if (open) item.open = true;
-  item.classList.toggle('shown', open);
-  if (calm) {
-    item.open = open;
-    return;
-  }
-  const to = open ? box.scrollHeight : 0;
-  const motion = box.animate({ height: [from + 'px', to + 'px'] }, { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)', fill: open ? 'none' : 'forwards' });
-  motion.onfinish = () => {
-    if (open) return;
-    item.open = false;
-    motion.cancel();
-  };
-}
-
-questions.forEach(item => {
-  item.classList.toggle('shown', item.open);
-  const bars = document.createElement('i');
-  bars.className = 'bars';
-  bars.setAttribute('aria-hidden', 'true');
-  bars.append(...Array.from({ length: 5 }, () => document.createElement('b')));
-  item.querySelector('summary').append(bars);
-  item.querySelector('summary').onclick = event => {
-    event.preventDefault();
-    const open = !item.classList.contains('shown');
-    questions.forEach(other => {
-      if (other !== item && other.classList.contains('shown')) fold(other, false);
-    });
-    fold(item, open);
-  };
-});
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
@@ -638,20 +668,6 @@ if (!calm) {
   };
   ['#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
     .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
-
-  // Вопросы: линия прорисовывается слева направо, за ней проявляется текст
-  const drawing = new IntersectionObserver(entries => {
-    entries.filter(entry => entry.isIntersecting).forEach(({ target }, index) => {
-      target.style.setProperty('--wait', index * 0.12 + 's');
-      target.classList.remove('blank');
-      drawing.unobserve(target);
-      setTimeout(() => target.style.removeProperty('--wait'), 1600 + index * 120);
-    });
-  }, { threshold: 0.35 });
-  questions.forEach(item => {
-    item.classList.add('blank');
-    drawing.observe(item);
-  });
   reveal(select('footer'), selectAll('footer > *'));
 }
 

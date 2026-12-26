@@ -784,19 +784,13 @@ h3 {
 }
 
 #faq {
-  /* темнее золота в заголовках: мелкие номера должны читаться на белом */
-  --gold: #966500;
   display: grid;
-  grid-template-columns: 1fr 1.75fr;
-  align-items: start;
-  gap: 4vw;
-  padding: 11vw var(--e) 12vw;
+  grid-template: auto 1fr / 1fr 1fr;
+  gap: 3vw 7vw;
+  padding: 11vw var(--e) 9vw;
 }
 
-/* заголовок стоит на месте, пока листаются вопросы */
 #faq h2 {
-  position: sticky;
-  top: max(120px,18svh);
   font-size: 6vw;
   line-height: .9;
 }
@@ -806,186 +800,121 @@ h3 {
   color: #d9970f;
 }
 
-.answers {
-  counter-reset: question;
-}
-
-/* линия нарисована фоном, чтобы её длину можно было менять */
-.answers details {
-  --line: 100%;
-  counter-increment: question;
-  background: linear-gradient(#ccc 0 0) 0 100%/var(--line) 1px no-repeat;
-  transition: background-size 1.3s var(--wait,0s) cubic-bezier(.65,0,.2,1);
-}
-
-.answers details:first-child {
-  background: linear-gradient(#ccc 0 0) 0 100%/var(--line) 1px no-repeat,linear-gradient(#ccc 0 0) 0 0/var(--line) 1px no-repeat;
-}
-
-/* до появления: линии нет, текст скрыт. Класс ставит и снимает main.js */
-.answers .blank {
-  --line: 0;
-}
-
-.answers .blank > * {
-  opacity: 0;
-  translate: 0 18px;
-}
-
-.answers details > * {
-  transition: color .3s,opacity .8s calc(var(--wait,0s) + .2s) ease-out,translate 1s calc(var(--wait,0s) + .2s) cubic-bezier(.16,1,.3,1);
-}
-
-.answers summary {
-  display: grid;
-  grid-template-columns: 4.6vw 1fr auto;
-  align-items: baseline;
-  padding: 1.5vw 0 1.35vw;
-  font: 400 2.3vw/1.02 Race,sans-serif;
-  text-transform: uppercase;
-  letter-spacing: .015em;
-  list-style: none;
-  cursor: pointer;
-}
-
-.answers summary::-webkit-details-marker {
-  display: none;
-}
-
-.answers summary:before {
-  content: counter(question,decimal-leading-zero);
-  grid-area: 1/1;
-  transition: opacity .3s,translate .45s cubic-bezier(.2,.8,.2,1);
-  font-size: .62em;
-  color: var(--gold);
-}
-
-/* у открытого вопроса номер уезжает вверх, вместо него играет эквалайзер */
-.answers .shown summary:before {
-  opacity: 0;
-  translate: 0 -.8em;
-}
-
-.bars {
-  grid-area: 1/1;
-  align-self: baseline;
+.asks {
+  position: relative;
   display: flex;
-  gap: .08em;
-  height: .74em;
-  opacity: 0;
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: opacity .3s,transform .5s cubic-bezier(.2,.8,.2,1);
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 10px;
 }
 
-.shown .bars {
-  opacity: 1;
-  transform: none;
+.asks button {
+  padding: .62em .85em .55em;
+  border-radius: 99px;
+  background: #f0f0f0;
+  color: #282828;
+  font-size: max(19px,1.55vw);
 }
 
-.bars b {
-  width: .13em;
-  background: linear-gradient(#e3a21a,#b07600);
-  transform: scaleY(.55);
-  transform-origin: bottom;
-  animation: music 1.1s infinite alternate ease-in-out paused;
+.asks .asked {
+  color: #767676;
 }
 
-.shown .bars b {
-  animation-play-state: running;
-}
-
-.bars b:nth-child(2) {
-  transform: scaleY(.9);
-  animation-duration: .83s;
-  animation-delay: -.5s;
-}
-
-.bars b:nth-child(3) {
-  transform: scaleY(.7);
-  animation-duration: 1.27s;
-  animation-delay: -.9s;
-}
-
-.bars b:nth-child(4) {
-  transform: scaleY(1);
-  animation-duration: .71s;
-  animation-delay: -.3s;
-}
-
-.bars b:nth-child(5) {
-  transform: scaleY(.4);
-  animation-duration: .97s;
-  animation-delay: -.7s;
-}
-
-@keyframes music {
-  0% {
-    transform: scaleY(.18);
-  }
-
-  25% {
-    transform: scaleY(.8);
-  }
-
-  45% {
-    transform: scaleY(.4);
-  }
-
-  70% {
-    transform: scaleY(1);
-  }
-
-  85% {
-    transform: scaleY(.55);
-  }
-
-  100% {
-    transform: scaleY(.9);
-  }
-}
-
-/* плюс, при открытии поворачивается в крестик */
-.answers summary:after {
-  content: '';
-  align-self: center;
-  width: .72em;
-  height: .72em;
-  margin-left: 1em;
-  background: linear-gradient(var(--gold) 0 0) center/100% 2px no-repeat,linear-gradient(var(--gold) 0 0) center/2px 100% no-repeat;
-  transition: rotate .45s cubic-bezier(.2,.8,.2,1);
-}
-
-.answers .shown summary:after {
-  rotate: 135deg;
+.asks button:active {
+  background: var(--y);
 }
 
 @media(hover:hover) {
-  .answers summary:hover {
-    color: var(--gold);
+  .asks button:hover {
+    background: var(--y);
+    color: #111;
   }
 }
 
-.answers summary:focus-visible {
-  color: var(--gold);
+.chat {
+  grid-area: 1/2/3/3;
 }
 
-/* высоту меняет main.js */
-.answers details > div {
+/* новые сообщения снизу, старые уходят вверх. Рукой не листается, чтобы не мешать прокрутке страницы */
+.talk {
+  height: clamp(280px,66svh,640px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent,black 60px);
+  mask-image: linear-gradient(transparent,black 60px);
 }
 
-.answers p {
-  max-width: 38em;
-  padding: .2em 3em 2em 4.6vw;
-  font-size: max(16px,1.2vw);
-  line-height: 1.55;
-  color: #444;
-  transition: opacity .4s;
+.talk:before {
+  content: '';
+  margin-top: auto;
 }
 
-.answers details:not(.shown) p {
-  opacity: 0;
+.message {
+  flex: none;
+  max-width: 82%;
+  padding: .85em 1.15em;
+  border-radius: 22px;
+  font-size: max(17px,1.35vw);
+  line-height: 1.42;
+  animation: message .55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.guest {
+  align-self: flex-end;
+  background: var(--y);
+  border-bottom-right-radius: 5px;
+  transform-origin: 100% 100%;
+}
+
+.team {
+  align-self: flex-start;
+  background: #161616;
+  color: white;
+  border-bottom-left-radius: 5px;
+  transform-origin: 0 100%;
+}
+
+@keyframes message {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(.85);
+  }
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 1.42em;
+}
+
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--y);
+  animation: typing .9s infinite alternate ease-in-out;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: -.6s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: -.3s;
+}
+
+@keyframes typing {
+  from {
+    opacity: .25;
+    transform: translateY(3px);
+  }
+
+  to {
+    transform: translateY(-3px);
+  }
 }
 
 #contact {
@@ -1434,25 +1363,45 @@ dialog p {
     line-height: .94;
   }
 
+  /* заголовок, переписка, под ней вопросы в ряд */
   #faq {
-    display: block;
-    padding: 104px var(--e) 22vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 104px var(--e) 18vw;
   }
 
   #faq h2 {
-    position: static;
-    margin-bottom: 9vw;
     font-size: 14.5vw;
   }
 
-  .answers summary {
-    grid-template-columns: 11vw 1fr auto;
-    padding: 4.6vw 0 4.2vw;
-    font-size: min(6.1vw,34px);
+  .chat {
+    order: 1;
   }
 
-  .answers p {
-    padding: 0 9vw 6vw 11vw;
+  .talk {
+    height: max(340px,44svh);
+    margin-top: 5vw;
+  }
+
+  .message {
+    max-width: 88%;
+  }
+
+  .asks {
+    order: 2;
+    flex-wrap: nowrap;
+    margin: 18px calc(-1 * var(--e)) 0;
+    padding: 4px var(--e);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .asks button {
+    flex: none;
+    min-height: 48px;
+    padding: 14px 18px;
+    font-size: 20px;
   }
 
   #contact .ghost {
