@@ -102,6 +102,17 @@ section {
   background-color: white;
 }
 
+/* Ток по краям букв, холст ставит current.js. :where не перебивает своё положение заголовка */
+:where(.electric) {
+  position: relative;
+}
+
+.current {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
 /* Появление блоков, классы ставит main.js */
 .rise {
   opacity: 0;
@@ -1387,7 +1398,7 @@ dialog p {
 
   /* на телефоне это обычный заголовок, как на других экранах */
   #gallery .ghost {
-    position: static;
+    position: relative;
     margin-bottom: 7vw;
     transform: none;
     color: inherit;
