@@ -822,8 +822,13 @@ h3 {
   color: #767676;
 }
 
-.asks button:active {
+.asks .now,.asks button:active {
   background: var(--y);
+  color: #111;
+}
+
+.asks .short {
+  display: none;
 }
 
 @media(hover:hover) {
@@ -1388,16 +1393,21 @@ dialog p {
     line-height: .94;
   }
 
-  /* заголовок, переписка, под ней вопросы в ряд */
+  /* заголовок, переписка и под ней все вопросы: вместе ровно на один экран */
   #faq {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 104px var(--e) 18vw;
+    padding: 100px var(--e) 28px;
   }
 
   #faq h2 {
-    font-size: 14.5vw;
+    font-size: 12.8vw;
+    white-space: nowrap;
+  }
+
+  #faq h2 span {
+    display: inline;
   }
 
   .chat {
@@ -1405,28 +1415,39 @@ dialog p {
   }
 
   .talk {
-    height: max(340px,44 * var(--svh));
-    margin-top: 5vw;
+    height: max(224px,100 * var(--svh) - 100px - 12.8vw - 284px);
+    margin-top: 16px;
+    -webkit-mask-image: linear-gradient(transparent,black 14px);
+    mask-image: linear-gradient(transparent,black 14px);
   }
 
   .message {
-    max-width: 88%;
+    max-width: 90%;
+    padding: .7em 1.05em;
+    font-size: 16px;
   }
 
   .asks {
     order: 2;
-    flex-wrap: nowrap;
-    margin: 18px calc(-1 * var(--e)) 0;
-    padding: 4px var(--e);
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
   }
 
   .asks button {
-    flex: none;
     min-height: 48px;
-    padding: 14px 18px;
-    font-size: 20px;
+    padding: 10px 6px 8px;
+    font-size: min(5.3vw,22px);
+    line-height: 1;
+  }
+
+  .asks .full {
+    display: none;
+  }
+
+  .asks .short {
+    display: inline;
   }
 
   #contact .ghost {
@@ -1542,6 +1563,10 @@ dialog p {
 
 /* Планшет: услуги в два столбца */
 @media(min-width:600px) and (max-aspect-ratio:4/5) {
+  .asks {
+    grid-template-columns: repeat(4,1fr);
+  }
+
   .services {
     grid-template-columns: 1fr 1fr;
   }

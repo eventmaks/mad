@@ -68,8 +68,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=28'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=28'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=29'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=29'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -356,16 +356,16 @@ portrait.addEventListener('change', () => {
   if (!calm) loopVideo.play().catch(() => {});
 });
 
-// Частые вопросы: [вопрос, ответ]
+// Частые вопросы: [вопрос, ответ, коротко для телефона]
 const questions = [
-  ['Сколько стоит мероприятие?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.'],
-  ['Нужна ли предоплата?', 'Да, предоплата 50%.'],
-  ['Работаете ли вы в других городах?', 'Да, работаем по всей России.'],
-  ['Что входит в организацию?', 'Всё от идеи до самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и видео. Можно заказать всё сразу или только часть.'],
-  ['Есть ли у вас своё оборудование?', 'Да: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.'],
-  ['Можно ли работать по договору и безналу?', 'Да, работаем официально как ИП, заключаем договор и принимаем безналичную оплату.'],
-  ['За сколько нужно бронировать дату?', 'Чем раньше, тем больше выбор площадок и артистов. Напишите дату, и мы ответим, свободна ли она.'],
-  ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.']
+  ['Сколько стоит мероприятие?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.', 'Сколько стоит?'],
+  ['Нужна ли предоплата?', 'Да, предоплата 50%.', 'Предоплата?'],
+  ['Работаете ли вы в других городах?', 'Да, работаем по всей России.', 'Другие города?'],
+  ['Что входит в организацию?', 'Всё от идеи до самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и видео. Можно заказать всё сразу или только часть.', 'Что входит?'],
+  ['Есть ли у вас своё оборудование?', 'Да: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.', 'Оборудование?'],
+  ['Можно ли работать по договору и безналу?', 'Да, работаем официально как ИП, заключаем договор и принимаем безналичную оплату.', 'Договор, безнал?'],
+  ['За сколько нужно бронировать дату?', 'Чем раньше, тем больше выбор площадок и артистов. Напишите дату, и мы ответим, свободна ли она.', 'Бронь даты?'],
+  ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.', 'Как заказать?']
 ];
 const asks = select('.asks');
 const messages = select('.messages');
@@ -415,16 +415,21 @@ async function answerAll() {
   answering = false;
 }
 
-questions.forEach(pair => {
+questions.forEach(([question, answer, short]) => {
   const button = document.createElement('button');
-  button.textContent = tidy(pair[0]);
+  // На компьютере вопрос целиком, на телефоне коротко: так все помещаются на экран
+  [['full', question], ['short', short]].forEach(([name, text]) => {
+    const label = document.createElement('span');
+    label.className = name;
+    label.textContent = tidy(text);
+    button.append(label);
+  });
+  button.setAttribute('aria-label', question);
   button.onclick = () => {
-    button.classList.add('asked');
-    waiting.push(pair);
+    asks.querySelector('.now')?.classList.remove('now');
+    button.classList.add('asked', 'now');
+    waiting.push([question, answer]);
     answerAll();
-    // На телефоне вопросы стоят в ряд: подвигаем к следующему
-    const next = button.nextElementSibling;
-    if (next) asks.scrollTo({ left: next.offsetLeft - asks.firstChild.offsetLeft, behavior: calm ? 'auto' : 'smooth' });
   };
   asks.append(button);
 });
