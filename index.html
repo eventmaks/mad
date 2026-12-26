@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MADEVENTS — мероприятия под ключ</title>
     <meta name="claude:search" content="Draft of an event agency landing page in Russian for MADEVENTS: a full-screen portrait of the host in a tuxedo with a chrome and gold winged M logo, then client logos around a spinning DJ controller, seven services, event formats beside a 3D champagne bottle that pops on scroll, a showreel video, a photo gallery and a contact form. The form opens a ready-made Telegram message.">
-    <meta name="description" content="Организация мероприятий под ключ: свадьбы, корпоративы, дни рождения, клубы и фестивали. Ведущий, шоу, кейтеринг, оформление, оборудование и съёмка.">
+    <meta name="description" content="Организация мероприятий под ключ в Москве, Московской области и по всей России: свадьбы, корпоративы, дни рождения, клубы и фестивали. Ведущий, шоу, кейтеринг, оформление, оборудование и съёмка.">
     <!-- Черновик: поисковики его не показывают. Убрать строку, когда сайт утверждён -->
     <meta name="robots" content="noindex">
     <meta property="og:type" content="website">
     <meta property="og:title" content="MADEVENTS: мероприятия под ключ">
-    <meta property="og:description" content="Энергия без границ. События звёздного уровня.">
+    <meta property="og:description" content="Энергия без границ. События звёздного уровня. Москва, область и вся Россия.">
     <meta property="og:url" content="https://eventmaks.github.io/mad/">
     <meta property="og:image" content="https://eventmaks.github.io/mad/assets/share.jpg">
     <meta name="theme-color" content="#101010">
@@ -18,7 +18,7 @@
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=34">
+    <link rel="stylesheet" href="styles.css?v=35">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -37,7 +37,10 @@
     <section id="home">
       <div class="photo"></div>
       <div class="bio">
-        <h1>Madevents</h1>Организация мероприятий под ключ</div>
+        <h1>Madevents</h1>
+        <p>Организация мероприятий под ключ</p>
+        <p class="place">Москва, область и вся Россия</p>
+      </div>
       <a class="next" href="#contact">Планируете событие?<strong>Обсудим</strong>
       </a>
     </section>
@@ -108,12 +111,11 @@
         <div>
           <h2>Контакты</h2>
           <p>Расскажите о событии, и мы предложим программу.</p>
+          <a class="number" href="tel:+79851405440">+7 985 140-54-40</a>
           <div class="social"></div>
         </div>
         <fieldset>
-          <label>Имя<input name="first" autocomplete="given-name" placeholder="Иван" required>
-          </label>
-          <label>Фамилия<input name="last" autocomplete="family-name" placeholder="Иванов" required>
+          <label>Имя<input name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
           </label>
           <label>Телефон или почта<input name="contact" placeholder="Как с вами связаться" required>
           </label>
@@ -121,11 +123,23 @@
               <option value="">Пока не знаю</option>
             </select>
           </label>
-          <label>Сообщение<textarea name="message" placeholder="Напишите ваше сообщение..." required></textarea>
+          <label>Город<input name="city" autocomplete="address-level2" placeholder="Москва">
           </label>
-          <div>
+          <label class="half">Дата<input name="date" autocomplete="off" placeholder="14 июня">
+          </label>
+          <label class="half">Число гостей<input name="guests" autocomplete="off" inputmode="numeric" placeholder="50">
+          </label>
+          <label class="wide">Пожелания<textarea name="message" placeholder="Если уже есть идеи, расскажите"></textarea>
+          </label>
+          <div class="wide">
             <button>Отправить  »</button>
             <small>Откроется Telegram с готовым текстом заявки</small>
+          </div>
+          <div class="spare wide" hidden>
+            <p role="status"></p>
+            <a class="btn" href="tel:+79851405440">Позвонить</a>
+            <button type="button">Скопировать заявку</button>
+            <textarea readonly hidden aria-label="Текст заявки"></textarea>
           </div>
         </fieldset>
       </form>
@@ -145,6 +159,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=34"></script>
+    <script src="main.js?v=35"></script>
   </body>
 </html>

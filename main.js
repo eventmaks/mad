@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=34'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=34'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=35'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=35'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=34').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=35').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -545,25 +545,51 @@ selectAll('.social').forEach(place => {
   });
 });
 
-// Форма открывает Telegram с готовым текстом, отправляет его сам клиент
+// Форма открывает Telegram с готовым текстом, отправляет его сам клиент.
+// Если Telegram не открылся, под кнопкой остаётся запасной путь: позвонить или скопировать заявку
+const spare = select('.spare');
+const spareNote = select('.spare p');
+const spareText = select('.spare textarea');
+const ownNumber = '+7\u00a0985\u00a0140\u201154\u201140'; // не переносится на другую строку
+
 select('form').onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.target));
-  const text = [
-    'Заявка с сайта MADEVENTS',
-    'Имя: ' + data.first + ' ' + data.last,
-    'Связь: ' + data.contact,
-    'Формат: ' + (data.format || 'пока не знаю'),
-    '',
-    data.message
-  ].join('\n');
+  const request = [
+    ['Имя', data.name],
+    ['Связь', data.contact],
+    ['Формат', data.format || 'пока не знаю'],
+    ['Город', data.city],
+    ['Дата', data.date],
+    ['Гостей', data.guests],
+    ['Пожелания', data.message]
+  ].filter(([, value]) => value.trim()).map(([name, value]) => name + ': ' + value.trim());
+  spareText.value = ['Заявка с сайта MADEVENTS', ...request].join('\n');
+  spareText.hidden = true;
+  spareNote.textContent = tidy('Telegram не открылся? Позвоните нам или скопируйте заявку.');
+  spare.hidden = false;
+
   const link = document.createElement('a');
-  link.href = 'https://t.me/mademin_official?text=' + encodeURIComponent(text);
+  link.href = 'https://t.me/mademin_official?text=' + encodeURIComponent(spareText.value);
   link.target = '_blank';
   link.rel = 'noopener';
   document.body.append(link);
   link.click();
   link.remove();
+  spare.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+};
+
+select('.spare button').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(spareText.value);
+    spareNote.textContent = tidy('Заявка скопирована. Отправьте её на ' + ownNumber + ' сообщением или в WhatsApp.');
+  } catch {
+    // браузер не дал скопировать: показываем текст уже выделенным
+    spareText.hidden = false;
+    spareText.focus();
+    spareText.select();
+    spareNote.textContent = tidy('Скопируйте текст ниже и отправьте на ' + ownNumber + ' сообщением или в WhatsApp.');
+  }
 };
 
 // Анимации при прокрутке
@@ -615,7 +641,7 @@ const partnersSection = select('#partners');
 const historySection = select('#history');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;

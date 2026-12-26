@@ -274,9 +274,33 @@ em {
   animation: in .8s .15s both;
 }
 
+.bio .place {
+  margin-top: .3em;
+  color: #b9b9b9;
+}
+
 .next {
   text-align: right;
   right: var(--e);
+}
+
+.next strong {
+  display: block;
+  width: max-content;
+  margin: 12px 0 0 auto;
+  padding: .8em 1.5em;
+  border-radius: 3px;
+  background: var(--y);
+  color: #111;
+  font-size: max(20px,1.75vw);
+  transition: .25s;
+}
+
+@media(hover:hover) {
+  .next:hover strong {
+    background: #ffb900;
+    transform: translateY(-2px);
+  }
 }
 
 /* Второй экран: обычный блок, один раз плавно появляется (класс .seen ставит main.js) */
@@ -1002,8 +1026,48 @@ textarea {
   resize: vertical;
 }
 
-label:nth-child(n+3),fieldset div {
+.wide {
   grid-column: span 2;
+}
+
+.number {
+  display: block;
+  width: max-content;
+  margin-top: .8em;
+  font: 400 max(24px,2vw)/1 Race,sans-serif;
+  letter-spacing: .02em;
+}
+
+/* Запасной путь, если Telegram не открылся */
+.spare:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 1.1em;
+  border-radius: 3px;
+  background: #f4f4f4;
+}
+
+.spare p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.spare :is(.btn,button) {
+  flex: 1 0 auto;
+  width: auto;
+  text-align: center;
+  background: #111;
+  color: white;
+}
+
+.spare textarea {
+  margin: 0;
+  background: white;
+}
+
+.spare textarea[hidden] {
+  display: none;
 }
 
 .social {
@@ -1304,12 +1368,8 @@ dialog p {
   }
 
   .next strong {
-    width: max-content;
-    margin-top: 10px;
+    margin: 10px 0 0;
     padding: 13px 26px;
-    border-radius: 3px;
-    background: var(--y);
-    color: #111;
     font-size: 20px;
   }
 
@@ -1557,6 +1617,18 @@ dialog p {
 
   fieldset {
     margin-top: 24px;
+  }
+
+  label:not(.half) {
+    grid-column: span 2;
+  }
+
+  textarea {
+    height: 6em;
+  }
+
+  .number {
+    font-size: 27px;
   }
 
 }
