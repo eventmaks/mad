@@ -292,24 +292,6 @@ em {
   transition: opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1);
 }
 
-.facts {
-  display: flex;
-  justify-content: center;
-  gap: 3.4vw;
-  margin-top: 3vw;
-  text-align: center;
-  font-size: max(14px,1.1vw);
-  color: #555;
-}
-
-.facts b {
-  display: block;
-  margin-bottom: .25em;
-  font: 400 max(28px,2.9vw)/1 Race,sans-serif;
-  text-transform: uppercase;
-  color: #222;
-}
-
 .line:nth-child(2) {
   transition-delay: .15s;
 }
@@ -374,7 +356,7 @@ em {
   transform: translateY(.25em);
 }
 
-#about:not(.seen) .facts,#about:not(.seen) .shot {
+#about:not(.seen) .shot {
   clip-path: inset(0 100% 0 0);
 }
 
@@ -1085,10 +1067,6 @@ dialog p {
     font-size: 14px;
   }
 
-  #about {
-    padding-top: 100px;
-  }
-
   .btn,button {
     padding: 13px 16px;
   }
@@ -1210,7 +1188,7 @@ dialog p {
   }
 
   #about {
-    padding-top: 104px;
+    padding-top: 84px;
     flex-wrap: wrap;
     justify-content: space-between;
     align-content: center;
@@ -1218,22 +1196,9 @@ dialog p {
     --path: 12vw;
   }
 
-  .slogan {
+  #about h2 {
     order: -1;
     flex: 0 0 100%;
-  }
-
-  .facts {
-    gap: 11vw;
-    margin-top: 9vw;
-    font-size: 15px;
-  }
-
-  .facts b {
-    font-size: 9vw;
-  }
-
-  #about h2 {
     font-size: 13vw;
   }
 
