@@ -784,7 +784,8 @@ h3 {
 }
 
 #faq {
-  --gold: #d9970f;
+  /* темнее золота в заголовках: мелкие номера должны читаться на белом */
+  --gold: #966500;
   display: grid;
   grid-template-columns: 1fr 1.75fr;
   align-items: start;
@@ -802,17 +803,17 @@ h3 {
 
 #faq h2 span {
   display: block;
-  color: var(--gold);
+  color: #d9970f;
 }
 
 .answers {
   counter-reset: question;
-  border-top: 1px solid #3a3a3a;
+  border-top: 1px solid #ccc;
 }
 
 .answers details {
   counter-increment: question;
-  border-bottom: 1px solid #3a3a3a;
+  border-bottom: 1px solid #ccc;
 }
 
 .answers summary {
@@ -873,7 +874,7 @@ h3 {
   padding: .2em 3em 2em 4.6vw;
   font-size: max(16px,1.2vw);
   line-height: 1.55;
-  color: #c4c4c4;
+  color: #444;
   transition: opacity .4s;
 }
 
