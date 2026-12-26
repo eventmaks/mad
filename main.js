@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=24'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=24'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=25'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=25'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -503,6 +503,11 @@ function fold(item, open) {
 
 questions.forEach(item => {
   item.classList.toggle('shown', item.open);
+  const bars = document.createElement('i');
+  bars.className = 'bars';
+  bars.setAttribute('aria-hidden', 'true');
+  bars.append(...Array.from({ length: 5 }, () => document.createElement('b')));
+  item.querySelector('summary').append(bars);
   item.querySelector('summary').onclick = event => {
     event.preventDefault();
     const open = !item.classList.contains('shown');
@@ -633,7 +638,20 @@ if (!calm) {
   };
   ['#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
     .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
-  reveal(select('.answers'), selectAll('.answers details'));
+
+  // Вопросы: линия прорисовывается слева направо, за ней проявляется текст
+  const drawing = new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting).forEach(({ target }, index) => {
+      target.style.setProperty('--wait', index * 0.12 + 's');
+      target.classList.remove('blank');
+      drawing.unobserve(target);
+      setTimeout(() => target.style.removeProperty('--wait'), 1600 + index * 120);
+    });
+  }, { threshold: 0.35 });
+  questions.forEach(item => {
+    item.classList.add('blank');
+    drawing.observe(item);
+  });
   reveal(select('footer'), selectAll('footer > *'));
 }
 

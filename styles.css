@@ -808,12 +808,32 @@ h3 {
 
 .answers {
   counter-reset: question;
-  border-top: 1px solid #ccc;
 }
 
+/* линия нарисована фоном, чтобы её длину можно было менять */
 .answers details {
+  --line: 100%;
   counter-increment: question;
-  border-bottom: 1px solid #ccc;
+  background: linear-gradient(#ccc 0 0) 0 100%/var(--line) 1px no-repeat;
+  transition: background-size 1.3s var(--wait,0s) cubic-bezier(.65,0,.2,1);
+}
+
+.answers details:first-child {
+  background: linear-gradient(#ccc 0 0) 0 100%/var(--line) 1px no-repeat,linear-gradient(#ccc 0 0) 0 0/var(--line) 1px no-repeat;
+}
+
+/* до появления: линии нет, текст скрыт. Класс ставит и снимает main.js */
+.answers .blank {
+  --line: 0;
+}
+
+.answers .blank > * {
+  opacity: 0;
+  translate: 0 18px;
+}
+
+.answers details > * {
+  transition: color .3s,opacity .8s calc(var(--wait,0s) + .2s) ease-out,translate 1s calc(var(--wait,0s) + .2s) cubic-bezier(.16,1,.3,1);
 }
 
 .answers summary {
@@ -826,7 +846,6 @@ h3 {
   letter-spacing: .015em;
   list-style: none;
   cursor: pointer;
-  transition: color .3s;
 }
 
 .answers summary::-webkit-details-marker {
@@ -835,8 +854,95 @@ h3 {
 
 .answers summary:before {
   content: counter(question,decimal-leading-zero);
+  grid-area: 1/1;
+  transition: opacity .3s,translate .45s cubic-bezier(.2,.8,.2,1);
   font-size: .62em;
   color: var(--gold);
+}
+
+/* у открытого вопроса номер уезжает вверх, вместо него играет эквалайзер */
+.answers .shown summary:before {
+  opacity: 0;
+  translate: 0 -.8em;
+}
+
+.bars {
+  grid-area: 1/1;
+  align-self: baseline;
+  display: flex;
+  gap: .08em;
+  height: .74em;
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: opacity .3s,transform .5s cubic-bezier(.2,.8,.2,1);
+}
+
+.shown .bars {
+  opacity: 1;
+  transform: none;
+}
+
+.bars b {
+  width: .13em;
+  background: linear-gradient(#e3a21a,#b07600);
+  transform: scaleY(.55);
+  transform-origin: bottom;
+  animation: music 1.1s infinite alternate ease-in-out paused;
+}
+
+.shown .bars b {
+  animation-play-state: running;
+}
+
+.bars b:nth-child(2) {
+  transform: scaleY(.9);
+  animation-duration: .83s;
+  animation-delay: -.5s;
+}
+
+.bars b:nth-child(3) {
+  transform: scaleY(.7);
+  animation-duration: 1.27s;
+  animation-delay: -.9s;
+}
+
+.bars b:nth-child(4) {
+  transform: scaleY(1);
+  animation-duration: .71s;
+  animation-delay: -.3s;
+}
+
+.bars b:nth-child(5) {
+  transform: scaleY(.4);
+  animation-duration: .97s;
+  animation-delay: -.7s;
+}
+
+@keyframes music {
+  0% {
+    transform: scaleY(.18);
+  }
+
+  25% {
+    transform: scaleY(.8);
+  }
+
+  45% {
+    transform: scaleY(.4);
+  }
+
+  70% {
+    transform: scaleY(1);
+  }
+
+  85% {
+    transform: scaleY(.55);
+  }
+
+  100% {
+    transform: scaleY(.9);
+  }
 }
 
 /* плюс, при открытии поворачивается в крестик */
