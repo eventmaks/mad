@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=21'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=21'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=22'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=22'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -329,43 +329,6 @@ portrait.addEventListener('change', () => {
   if (!calm) loopVideo.play().catch(() => {});
 });
 
-// Моменты с событий, кадры из ролика
-const captions = [
-  'Диджей-сет',
-  'Тематическая вечеринка «Алиса в Стране чудес»',
-  'Танцевальное шоу',
-  'Коктейли для гостей',
-  'Полный танцпол'
-];
-const covers = captions.map((_, index) => 'media' + index);
-const cards = select('.cards');
-
-captions.forEach((title, index) => {
-  const card = document.createElement('article');
-  const cover = new Image();
-  cover.loading = 'lazy';
-  cover.decoding = 'async';
-  cover.src = imageUrl(covers[index]);
-  cover.alt = '';
-  card.className = 'card';
-  card.tabIndex = 0;
-  const caption = document.createElement('span');
-  caption.textContent = title;
-  card.append(cover, caption);
-  card.onclick = () => showPhoto(cover.src, title);
-  card.onkeydown = event => {
-    if (event.key === 'Enter') card.click();
-  };
-  cards.append(card);
-});
-
-selectAll('#media button').forEach((button, index) => {
-  button.onclick = () => {
-    const step = select('.card').offsetWidth + window.innerWidth * 0.01;
-    cards.scrollBy({ left: index ? step : -step, behavior: 'smooth' });
-  };
-});
-
 // Форматы мероприятий: [название, пояснение]
 const formats = [
   ['Свадьбы', 'От встречи гостей до последнего танца'],
@@ -517,13 +480,13 @@ const historySection = select('#history');
 selectAll('.answers summary, .answers p').forEach(item => item.textContent = tidy(item.textContent));
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
 let brandLeft = 0;
 let brandRight = 0;
-const pictures = selectAll('.shot, .service-shot, .card img, .film');
+const pictures = selectAll('.shot, .service-shot, .film');
 let storyPosition = null;
 let lastFrame = 0;
 let queued = 0;
@@ -634,9 +597,8 @@ if (!calm) {
     shown.set(trigger, items);
     rising.observe(trigger);
   };
-  ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
+  ['#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
     .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
-  reveal(cards, selectAll('.card'));
   reveal(select('.answers'), selectAll('.answers details'));
   reveal(select('footer'), selectAll('footer > *'));
 }

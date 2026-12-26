@@ -18,7 +18,7 @@
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=21">
+    <link rel="stylesheet" href="styles.css?v=22">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -28,11 +28,10 @@
     <nav>
       <a href="#about">О нас</a>
       <a href="#history">Услуги</a>
-      <a href="#media">Моменты</a>
+      <a href="#faq">Вопросы</a>
       <a href="#calendar">Форматы</a>
       <a href="#video">Видео</a>
       <a href="#gallery">Галерея</a>
-      <a href="#faq">Вопросы</a>
       <a href="#contact">Контакты</a>
     </nav>
     <section id="home">
@@ -79,39 +78,6 @@
         <a class="btn" href="#contact">Обсудить мероприятие  »</a>
       </div>
     </section>
-    <section id="media" class="sheet">
-      <div class="ghost">Моменты</div>
-      <div class="row">
-        <h2>Моменты с&nbsp;событий</h2>
-        <div class="arrows">
-          <button aria-label="Предыдущий момент">«</button>
-          <button aria-label="Следующий момент">»</button>
-        </div>
-      </div>
-      <div class="cards"></div>
-    </section>
-    <section id="calendar" class="dark sheet">
-      <h2>Что мы организуем</h2>
-      <div class="formats"></div>
-      <div class="toast" aria-hidden="true"><canvas></canvas></div>
-      <div class="cheers" aria-hidden="true">За вас!</div>
-    </section>
-    <section class="guide sheet" id="video">
-      <h2>Смотрите, как это было</h2>
-      <button class="film" aria-label="Смотреть ролик со звуком">
-        <video muted loop playsinline preload="none"></video>
-        <span class="btn">Смотреть со звуком</span>
-      </button>
-      <a class="btn" href="#contact">Хочу так же  »</a>
-    </section>
-    <section id="gallery">
-      <div class="ghost">Галерея</div>
-      <div class="wheel"></div>
-      <div class="arrows">
-        <button aria-label="Предыдущее фото">«</button>
-        <button aria-label="Следующее фото">»</button>
-      </div>
-    </section>
     <section class="sheet" id="faq">
       <h2>Частые <br>вопросы</h2>
       <div class="answers">
@@ -145,8 +111,30 @@
         </details>
         <details name="faq">
           <summary>Как оставить заявку?</summary>
-          <p>Заполните форму ниже, напишите в Telegram или WhatsApp либо позвоните. Все контакты на этой странице.</p>
+          <p>Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.</p>
         </details>
+      </div>
+    </section>
+    <section id="calendar" class="dark sheet">
+      <h2>Что мы организуем</h2>
+      <div class="formats"></div>
+      <div class="toast" aria-hidden="true"><canvas></canvas></div>
+      <div class="cheers" aria-hidden="true">За вас!</div>
+    </section>
+    <section class="guide sheet" id="video">
+      <h2>Смотрите, как это было</h2>
+      <button class="film" aria-label="Смотреть ролик со звуком">
+        <video muted loop playsinline preload="none"></video>
+        <span class="btn">Смотреть со звуком</span>
+      </button>
+      <a class="btn" href="#contact">Хочу так же  »</a>
+    </section>
+    <section id="gallery">
+      <div class="ghost">Галерея</div>
+      <div class="wheel"></div>
+      <div class="arrows">
+        <button aria-label="Предыдущее фото">«</button>
+        <button aria-label="Следующее фото">»</button>
       </div>
     </section>
     <section class="dark sheet" id="contact">
@@ -192,6 +180,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=21"></script>
+    <script src="main.js?v=22"></script>
   </body>
 </html>

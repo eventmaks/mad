@@ -155,10 +155,6 @@ section {
   mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
 }
 
-.card span {
-  display: block;
-}
-
 #toggle {
   right: var(--e);
   padding: 0;
@@ -599,7 +595,7 @@ em {
   z-index: -1;
 }
 
-#media,#gallery,#contact {
+#gallery,#contact {
   isolation: isolate;
   overflow: hidden;
   padding: 10vw var(--e);
@@ -619,45 +615,6 @@ em {
 @media(hover:hover) {
   .arrows button:hover {
     background: var(--y);
-  }
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.cards {
-  display: flex;
-  gap: 1vw;
-  overflow: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  margin: 2vw -5.5vw 0 0;
-  padding-right: 5.5vw;
-}
-
-.card {
-  cursor: pointer;
-  flex: none;
-  width: 29vw;
-  scroll-snap-align: start;
-  color: #777;
-}
-
-.card img {
-  width: 100%;
-  aspect-ratio: 4/3;
-  object-fit: cover;
-  transition: .4s;
-  margin-bottom: 1em;
-  border-radius: 4px;
-}
-
-@media(hover:hover) {
-  .card:hover img {
-    filter: brightness(1.15);
   }
 }
 
@@ -1322,12 +1279,8 @@ dialog p {
     bottom: 7%;
   }
 
-  #media,#gallery,#contact {
+  #gallery,#contact {
     padding: 100px var(--e) 18vw;
-  }
-
-  #media .ghost {
-    display: none;
   }
 
   /* на телефоне это обычный заголовок, как на других экранах */
@@ -1357,15 +1310,6 @@ dialog p {
 
   #contact .ghost {
     display: none;
-  }
-
-  .card {
-    width: 78vw;
-  }
-
-  .cards {
-    gap: 4vw;
-    margin-top: 6vw;
   }
 
   #calendar {
@@ -1451,10 +1395,6 @@ dialog p {
 
   form label,form p {
     font-size: 15px;
-  }
-
-  .card {
-    font-size: 14px;
   }
 
   .legal {
