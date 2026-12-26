@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=19'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=19'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=21'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=21'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -517,7 +517,7 @@ const historySection = select('#history');
 selectAll('.answers summary, .answers p').forEach(item => item.textContent = tidy(item.textContent));
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, .facts, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
