@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=22'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=22'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=23'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=23'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -478,6 +478,40 @@ const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
 selectAll('.answers summary, .answers p').forEach(item => item.textContent = tidy(item.textContent));
+
+// Частые вопросы: ответ раскрывается плавно, открыт всегда только один
+const questions = selectAll('.answers details');
+
+function fold(item, open) {
+  const box = item.querySelector('div');
+  const from = item.open ? box.offsetHeight : 0;
+  box.getAnimations().forEach(motion => motion.cancel());
+  if (open) item.open = true;
+  item.classList.toggle('shown', open);
+  if (calm) {
+    item.open = open;
+    return;
+  }
+  const to = open ? box.scrollHeight : 0;
+  const motion = box.animate({ height: [from + 'px', to + 'px'] }, { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)', fill: open ? 'none' : 'forwards' });
+  motion.onfinish = () => {
+    if (open) return;
+    item.open = false;
+    motion.cancel();
+  };
+}
+
+questions.forEach(item => {
+  item.classList.toggle('shown', item.open);
+  item.querySelector('summary').onclick = event => {
+    event.preventDefault();
+    const open = !item.classList.contains('shown');
+    questions.forEach(other => {
+      if (other !== item && other.classList.contains('shown')) fold(other, false);
+    });
+    fold(item, open);
+  };
+});
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
 const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');

@@ -784,67 +784,101 @@ h3 {
 }
 
 #faq {
+  --gold: #d9970f;
   display: grid;
-  grid-template-columns: 1fr 1.7fr;
+  grid-template-columns: 1fr 1.75fr;
   align-items: start;
-  gap: 5vw;
-  padding: 9vw var(--e) 11vw;
+  gap: 4vw;
+  padding: 11vw var(--e) 12vw;
+}
+
+/* заголовок стоит на месте, пока листаются вопросы */
+#faq h2 {
+  position: sticky;
+  top: max(120px,18svh);
+  font-size: 6vw;
+  line-height: .9;
+}
+
+#faq h2 span {
+  display: block;
+  color: var(--gold);
+}
+
+.answers {
+  counter-reset: question;
+  border-top: 1px solid #3a3a3a;
 }
 
 .answers details {
-  border-bottom: 1px solid #ccc;
+  counter-increment: question;
+  border-bottom: 1px solid #3a3a3a;
 }
 
 .answers summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 1.1em 0;
-  font-size: max(18px,1.5vw);
-  font-weight: 700;
-  line-height: 1.25;
+  display: grid;
+  grid-template-columns: 4.6vw 1fr auto;
+  align-items: baseline;
+  padding: 1.5vw 0 1.35vw;
+  font: 400 2.3vw/1.02 Race,sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .015em;
   list-style: none;
   cursor: pointer;
+  transition: color .3s;
 }
 
 .answers summary::-webkit-details-marker {
   display: none;
 }
 
+.answers summary:before {
+  content: counter(question,decimal-leading-zero);
+  font-size: .62em;
+  color: var(--gold);
+}
+
 /* плюс, при открытии поворачивается в крестик */
 .answers summary:after {
   content: '';
-  flex: none;
-  width: 1em;
-  height: 1em;
-  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
-  transition: rotate .35s cubic-bezier(.2,.8,.2,1);
+  align-self: center;
+  width: .72em;
+  height: .72em;
+  margin-left: 1em;
+  background: linear-gradient(var(--gold) 0 0) center/100% 2px no-repeat,linear-gradient(var(--gold) 0 0) center/2px 100% no-repeat;
+  transition: rotate .45s cubic-bezier(.2,.8,.2,1);
 }
 
-.answers [open] summary:after {
-  rotate: 45deg;
+.answers .shown summary:after {
+  rotate: 135deg;
+}
+
+@media(hover:hover) {
+  .answers summary:hover {
+    color: var(--gold);
+  }
+}
+
+.answers summary:focus-visible {
+  color: var(--gold);
+}
+
+/* высоту меняет main.js */
+.answers details > div {
+  overflow: hidden;
 }
 
 .answers p {
-  max-width: 40em;
-  padding: 0 2.5em 1.6em 0;
-  font-size: max(16px,1.15vw);
-  line-height: 1.5;
-  color: #444;
+  max-width: 38em;
+  padding: .2em 3em 2em 4.6vw;
+  font-size: max(16px,1.2vw);
+  line-height: 1.55;
+  color: #c4c4c4;
+  transition: opacity .4s;
 }
 
-@media(prefers-reduced-motion:no-preference) {
-  .answers [open] p {
-    animation: answer .45s cubic-bezier(.2,.8,.2,1);
-  }
-}
-
-@keyframes answer {
-  from {
-    opacity: 0;
-    transform: translateY(-.6em);
-  }
+.answers details:not(.shown) p {
+  opacity: 0;
 }
 
 #contact {
@@ -1299,13 +1333,19 @@ dialog p {
   }
 
   #faq h2 {
-    margin-bottom: 5vw;
-    font-size: 8.8vw;
-    text-align: center;
+    position: static;
+    margin-bottom: 9vw;
+    font-size: 14.5vw;
   }
 
-  #faq br {
-    display: none;
+  .answers summary {
+    grid-template-columns: 11vw 1fr auto;
+    padding: 4.6vw 0 4.2vw;
+    font-size: min(6.1vw,34px);
+  }
+
+  .answers p {
+    padding: 0 9vw 6vw 11vw;
   }
 
   #contact .ghost {
