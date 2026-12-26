@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=17'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=17'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=18'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=18'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -96,7 +96,7 @@ function spinPhotos() {
       running = false;
       return;
     }
-    const dt = Math.min(0.05, (now - before) / 1000);
+    const dt = clamp((now - before) / 1000 / 0.05) * 0.05; // первый кадр бывает раньше отсчёта, минус недопустим
     before = now;
     if (!calm) idle += dt * 6.5; // кадров в секунду без прокрутки, скорость как у 3D
     const { top, height } = section.getBoundingClientRect();
@@ -515,7 +515,7 @@ const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, .facts, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
