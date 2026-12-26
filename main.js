@@ -640,11 +640,17 @@ selectAll('.notice button').forEach((button, index) => {
       localStorage.setItem(consentKey, accepted ? 'yes' : 'no');
     } catch { /* память запрещена */ }
     notice.hidden = true;
+    calledUp = false;
     if (accepted && counter && !window.ym) startCounter();
     if (!accepted && window.ym) forgetCounter();
   };
 });
-select('.papers button').onclick = () => { notice.hidden = false; };
+let calledUp = false; // плашку открыли кнопкой внизу сайта
+select('.papers button').onclick = () => {
+  calledUp = true;
+  notice.classList.remove('form');
+  notice.hidden = false;
+};
 
 if (counter && readConsent() === 'yes') startCounter();
 if (!readConsent()) window.addEventListener('load', () => setTimeout(() => { notice.hidden = false; }, 1200));
@@ -700,6 +706,7 @@ function showStory(index) {
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
+const contactSection = select('#contact');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
 const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
@@ -738,6 +745,7 @@ function scrollFrame(now) {
   const partnersBox = partnersSection.getBoundingClientRect();
   const historyBox = historySection.getBoundingClientRect();
   const filmTop = film.getBoundingClientRect().top;
+  const contactTop = contactSection.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
 
   const textTops = fading.map(text => text.getBoundingClientRect());
@@ -757,8 +765,9 @@ function scrollFrame(now) {
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
-  // Плашка про куки не закрывает кнопку на первом экране
+  // Плашка про куки не закрывает кнопку на первом экране, а на телефоне и форму
   notice.classList.toggle('home', scrolled < view * 0.6);
+  notice.classList.toggle('form', !calledUp && contactTop < view * 0.8);
   if (scrolled < view * 1.1 && !calm) home.style.setProperty('--leave', clamp(scrolled / view).toFixed(3));
 
   if (near(partnersBox)) {

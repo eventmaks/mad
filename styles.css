@@ -1334,14 +1334,14 @@ dialog p {
 
 /* Телефон в любом положении */
 @media(max-width:720px),(max-aspect-ratio:4/5),(max-height:500px) {
-  /* плашка ждёт, пока пролистают первый экран, и уходит, пока заполняют форму */
+  /* плашка ждёт, пока пролистают первый экран, и уходит у формы */
   .notice {
     right: var(--e);
     bottom: 14px;
     padding: 14px;
   }
 
-  .notice.home,html:has(form :is(input,textarea,select):focus) .notice {
+  .notice.home,.notice.form {
     display: none;
   }
 
