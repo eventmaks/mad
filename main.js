@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=33'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=33'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=34'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=34'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=33').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=34').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -460,16 +460,26 @@ const photos = [
   ['host', 'Mademin на сцене с микрофоном'],
   ['guests', 'Mademin и гости вечера'],
   ['roof', 'Диджей-сет на крыше с видом на ночной город'],
+  ['toast', 'Гостья с бокалом у стола с закусками'],
   ['singers', 'Mademin и артистки на сцене'],
   ['dance', 'Mademin танцует у пульта под диско-шарами'],
+  ['couple', 'Гости у барной стойки'],
   ['awards', 'Награждение на сцене'],
+  ['party', 'Общее фото с гостями'],
   ['set', 'Mademin за пультом'],
+  ['bar', 'Гостья у бара'],
   ['entrance', 'Mademin среди гостей'],
-  ['stage', 'Сцена и зал во время вечера']
+  ['evening', 'Гости за праздничным столом'],
+  ['stage', 'Сцена и зал во время вечера'],
+  ['pair', 'Гости на банкете']
 ].map(([name, title]) => {
-  const photo = addPhoto('.wheel', 'gallery-' + name + '-small');
+  const photo = new Image();
+  photo.loading = 'lazy';
+  photo.decoding = 'async';
   photo.alt = title;
+  photo.dataset.small = imageUrl('gallery-' + name + '-small');
   photo.dataset.full = imageUrl('gallery-' + name);
+  wheel.append(photo);
   return photo;
 });
 
@@ -482,6 +492,8 @@ function rotateGallery(step) {
   currentPhoto = (currentPhoto + step + total) % total;
   photos.forEach((photo, index) => {
     const offset = (index - currentPhoto + total + middle) % total - middle;
+    // загружаются только видимые фото и по одному с запасом
+    if (Math.abs(offset) < 4 && !photo.src) photo.src = photo.dataset.small;
     photo.style.transform = 'rotate(' + offset * 42 + 'deg)';
     photo.style.filter = offset ? 'grayscale(1)' : 'none';
     photo.style.opacity = Math.abs(offset) > 2 ? 0 : 1;
