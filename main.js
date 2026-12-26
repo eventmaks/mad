@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=32'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=32'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=33'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=33'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=32').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=33').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -455,7 +455,23 @@ formatField.add(new Option('Другое'));
 
 // Круговая галерея с поддержкой свайпов
 const wheel = select('.wheel');
-const photos = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(index => addPhoto('.wheel', 'photo' + index));
+// Новое фото: положить assets/gallery-имя-small.webp (квадрат 720) и assets/gallery-имя.webp (целиком) и добавить строку
+const photos = [
+  ['host', 'Mademin на сцене с микрофоном'],
+  ['guests', 'Mademin и гости вечера'],
+  ['roof', 'Диджей-сет на крыше с видом на ночной город'],
+  ['singers', 'Mademin и артистки на сцене'],
+  ['dance', 'Mademin танцует у пульта под диско-шарами'],
+  ['awards', 'Награждение на сцене'],
+  ['set', 'Mademin за пультом'],
+  ['entrance', 'Mademin среди гостей'],
+  ['stage', 'Сцена и зал во время вечера']
+].map(([name, title]) => {
+  const photo = addPhoto('.wheel', 'gallery-' + name + '-small');
+  photo.alt = title;
+  photo.dataset.full = imageUrl('gallery-' + name);
+  return photo;
+});
 
 let currentPhoto = 0;
 let startX = 0;
@@ -485,7 +501,7 @@ wheel.onpointerdown = event => {
 
 wheel.onpointerup = event => {
   const delta = startX - event.clientX;
-  if (Math.abs(delta) < 8) showPhoto(photos[currentPhoto].src, 'Галерея');
+  if (Math.abs(delta) < 8) showPhoto(photos[currentPhoto].dataset.full, photos[currentPhoto].alt);
   else rotateGallery(Math.sign(delta));
 };
 
