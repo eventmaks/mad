@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=26'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=26'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=27'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=27'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -100,7 +100,7 @@ function spinPhotos() {
     before = now;
     if (!calm) idle += dt * 6.5; // кадров в секунду без прокрутки, скорость как у 3D
     const { top, height } = section.getBoundingClientRect();
-    const target = clamp((window.innerHeight - top) / (height + window.innerHeight)) * 2 * SPIN;
+    const target = clamp((window.viewHeight - top) / (height + window.viewHeight)) * 2 * SPIN;
     place = place === null ? target : place + (target - place) * (1 - Math.exp(-dt * 7));
     const at = (place + idle) % SPIN;
     const image = frames[Math.floor(at)];
@@ -341,37 +341,48 @@ const questions = [
   ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.']
 ];
 const asks = select('.asks');
-const talk = select('.talk');
+const messages = select('.messages');
 const waiting = []; // вопросы, на которые ещё не ответили
 let answering = false;
 
 const pause = time => new Promise(done => setTimeout(done, calm ? 0 : time));
 
-function say(side, content) {
+// Меняет переписку так, чтобы всё плавно поднялось на высоту нового сообщения и ни разу не пошло вниз
+function lift(edit) {
+  const height = messages.offsetHeight;
+  const shift = new DOMMatrix(getComputedStyle(messages).transform).m42;
+  edit();
+  const grown = messages.offsetHeight - height + shift;
+  messages.getAnimations().forEach(motion => motion.cancel());
+  if (calm || grown < 1) return;
+  messages.animate({ transform: ['translateY(' + grown + 'px)', 'none'] }, { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+function bubble(side, content) {
   const message = document.createElement('div');
+  const inside = document.createElement('span');
   message.className = 'message ' + side;
-  message.append(content);
-  talk.append(message);
-  talk.scrollTo({ top: talk.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+  inside.append(content);
+  message.append(inside);
   return message;
 }
 
-// Вопрос уходит в переписку, собеседник «печатает», затем приходит ответ
+// Вопрос уходит в переписку, собеседник «печатает», затем на месте точек появляется ответ
 async function answerAll() {
   if (answering) return;
   answering = true;
   while (waiting.length) {
     const [question, answer] = waiting.shift();
-    say('guest', tidy(question));
+    lift(() => messages.append(bubble('guest', tidy(question))));
     await pause(500);
     const dots = document.createElement('span');
     dots.className = 'dots';
     dots.setAttribute('aria-hidden', 'true');
     dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
-    const typing = say('team', dots);
+    const typing = bubble('team', dots);
+    lift(() => messages.append(typing));
     await pause(900);
-    typing.remove();
-    say('team', tidy(answer));
+    lift(() => typing.replaceWith(bubble('team answer', tidy(answer))));
     await pause(350);
   }
   answering = false;
@@ -397,7 +408,7 @@ const firstAsk = new IntersectionObserver(([entry]) => {
   firstAsk.disconnect();
   asks.firstChild.click();
 }, { threshold: 0.4 });
-firstAsk.observe(talk);
+firstAsk.observe(select('.talk'));
 
 // Форматы мероприятий: [название, пояснение]
 const formats = [
@@ -561,6 +572,8 @@ let lastFrame = 0;
 let queued = 0;
 
 function measure() {
+  // Высота экрана без панели браузера. innerHeight меняется, когда панель на телефоне выезжает от нажатия, и всё прыгало
+  window.viewHeight = home.offsetHeight;
   logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
   brandTop = brand.offsetTop;
   brandBottom = brandTop + brand.offsetHeight;
@@ -572,7 +585,7 @@ function measure() {
 // Один кадр прокрутки. Сначала всё измеряем, потом меняем: так браузеру не приходится пересчитывать страницу
 function scrollFrame(now) {
   queued = 0;
-  const view = window.innerHeight;
+  const view = window.viewHeight;
   const scrolled = window.scrollY;
   const partnersBox = partnersSection.getBoundingClientRect();
   const historyBox = historySection.getBoundingClientRect();
@@ -690,7 +703,7 @@ if (!calm) {
     const follow = 1 - Math.exp(-Math.min(100, now - before) / 110);
     before = now;
     const { top, height } = about.getBoundingClientRect();
-    const target = clamp((window.innerHeight - top) / (window.innerHeight + height)) * 2 - 1;
+    const target = clamp((window.viewHeight - top) / (window.viewHeight + height)) * 2 - 1;
     move = move === null ? target : move + (target - move) * follow;
     about.style.setProperty('--move', move.toFixed(4));
     requestAnimationFrame(slide);

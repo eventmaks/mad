@@ -337,7 +337,7 @@ function apply(p, time) {
 
 function progress() {
   const { top, height } = stage.getBoundingClientRect();
-  const view = window.innerHeight;
+  const view = window.viewHeight;
   return clamp((view * 0.55 - top) / (height - view * 0.45));
 }
 

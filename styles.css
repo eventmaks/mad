@@ -835,20 +835,22 @@ h3 {
   grid-area: 1/2/3/3;
 }
 
-/* новые сообщения снизу, старые уходят вверх. Рукой не листается, чтобы не мешать прокрутке страницы */
+/* новые сообщения снизу, старые уходят вверх за край */
 .talk {
   height: clamp(280px,66svh,640px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: flex-end;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(transparent,black 60px);
   mask-image: linear-gradient(transparent,black 60px);
 }
 
-.talk:before {
-  content: '';
-  margin-top: auto;
+.messages {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .message {
@@ -879,7 +881,28 @@ h3 {
 @keyframes message {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(.85);
+    transform: scale(.85);
+  }
+}
+
+/* ответ вырастает из пузырька с точками */
+.answer {
+  animation-name: answer;
+}
+
+.answer > span {
+  animation: text .5s .1s ease-out both;
+}
+
+@keyframes answer {
+  from {
+    transform: scale(.6);
+  }
+}
+
+@keyframes text {
+  from {
+    opacity: 0;
   }
 }
 

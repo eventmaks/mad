@@ -380,7 +380,7 @@ function resize() {
 
 const scrollProgress = () => {
   const { top, height } = section.getBoundingClientRect();
-  return clamp((window.innerHeight - top) / (height + window.innerHeight));
+  return clamp((window.viewHeight - top) / (height + window.viewHeight));
 };
 
 let visible = false, frame = 0, before = 0, clock = 0, odd = false;
@@ -426,7 +426,6 @@ Promise.all(loading).then(async () => {
   resize();
   await renderer.compileAsync(scene, camera); // шейдеры готовятся в фоне, прокрутка не замирает
   new ResizeObserver(resize).observe(stage);
-  window.addEventListener('resize', resize);
   apply(scrollProgress(), 0);
   renderer.render(scene, camera);
   if (stage.classList.contains('photos')) { // 3D опоздало, кадры уже крутятся
