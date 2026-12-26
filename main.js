@@ -41,8 +41,8 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=18'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=18'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=19'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=19'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
@@ -514,8 +514,10 @@ function showStory(index) {
 const home = select('#home');
 const partnersSection = select('#partners');
 const historySection = select('#history');
+selectAll('.answers summary, .answers p').forEach(item => item.textContent = tidy(item.textContent));
+
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, .facts, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, form h2, form p, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history .pin h2, #history .pin p, .guide > .btn, .services > .btn, #partners .bottom, #count, #about h2, .facts, #partners h2, .services h2, .services p, #media .row, .card span, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .answers details, form h2, form p, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
@@ -632,9 +634,10 @@ if (!calm) {
     shown.set(trigger, items);
     rising.observe(trigger);
   };
-  ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', 'form']
+  ['#partners h2', '#media .row', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
     .map(select).concat(selectAll('.format, .service-shot, .services h2, .services p, .services .btn')).forEach(item => reveal(item, [item]));
   reveal(cards, selectAll('.card'));
+  reveal(select('.answers'), selectAll('.answers details'));
   reveal(select('footer'), selectAll('footer > *'));
 }
 

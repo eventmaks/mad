@@ -190,11 +190,12 @@ nav {
   inset: 0;
   display: grid;
   align-content: center;
-  padding: var(--e);
+  /* сверху место под логотип */
+  padding: 15svh var(--e) 3svh;
   background: #101010;
   color: white;
   z-index: 15;
-  font-size: min(10vw,12svh);
+  font-size: min(10vw,10.4svh);
   clip-path: inset(0 0 100%);
   visibility: hidden;
   transition: clip-path .5s,visibility .5s;
@@ -843,6 +844,70 @@ h3 {
   margin-top: 1vw;
 }
 
+#faq {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  align-items: start;
+  gap: 5vw;
+  padding: 9vw var(--e) 11vw;
+}
+
+.answers details {
+  border-bottom: 1px solid #ccc;
+}
+
+.answers summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1.1em 0;
+  font-size: max(18px,1.5vw);
+  font-weight: 700;
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+}
+
+.answers summary::-webkit-details-marker {
+  display: none;
+}
+
+/* плюс, при открытии поворачивается в крестик */
+.answers summary:after {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+  transition: rotate .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.answers [open] summary:after {
+  rotate: 45deg;
+}
+
+.answers p {
+  max-width: 40em;
+  padding: 0 2.5em 1.6em 0;
+  font-size: max(16px,1.15vw);
+  line-height: 1.5;
+  color: #444;
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .answers [open] p {
+    animation: answer .45s cubic-bezier(.2,.8,.2,1);
+  }
+}
+
+@keyframes answer {
+  from {
+    opacity: 0;
+    transform: translateY(-.6em);
+  }
+}
+
 #contact {
   padding: 12vw 13vw 7vw;
 }
@@ -1089,6 +1154,20 @@ dialog p {
     padding-top: 100px;
   }
 
+  #faq {
+    padding-top: 100px;
+  }
+
+  /* пункты в два столбца, чтобы не заходили на логотип */
+  nav {
+    grid-template-rows: repeat(4,auto);
+    grid-auto-flow: column;
+    justify-content: start;
+    column-gap: 9vw;
+    padding-top: 90px;
+    font-size: 14svh;
+  }
+
   .btn,button {
     padding: 13px 16px;
   }
@@ -1294,6 +1373,21 @@ dialog p {
     color: inherit;
     font-size: 8.8vw;
     line-height: .94;
+  }
+
+  #faq {
+    display: block;
+    padding: 104px var(--e) 22vw;
+  }
+
+  #faq h2 {
+    margin-bottom: 5vw;
+    font-size: 8.8vw;
+    text-align: center;
+  }
+
+  #faq br {
+    display: none;
   }
 
   #contact .ghost {
