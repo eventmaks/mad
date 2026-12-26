@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=36'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=36'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=37'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=37'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=36').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=37').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -292,6 +292,12 @@ selectAll('.shot').forEach(shot => {
   shot.onclick = () => showPhoto(photo.dataset.full, photo.alt);
 });
 
+// Фото и видео нельзя сохранить через меню, долгим нажатием или перетащить на компьютер
+const guarded = 'img, video, canvas, .photo, .shot, .wheel, .film, .reel, dialog';
+['contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, event => {
+  if (event.target.closest?.(guarded)) event.preventDefault();
+}));
+
 // Ролик: на странице идёт без звука, пока виден, по нажатию открывается целиком со звуком
 const film = select('.film');
 const loopVideo = select('.film video');
@@ -506,15 +512,23 @@ selectAll('#gallery button').forEach((button, index) => {
   button.onclick = () => rotateGallery(index ? 1 : -1);
 });
 
+let swiped = false;
 wheel.onpointerdown = event => {
   startX = event.clientX;
+  swiped = false;
   wheel.setPointerCapture(event.pointerId);
 };
 
 wheel.onpointerup = event => {
   const delta = startX - event.clientX;
-  if (Math.abs(delta) < 8) showPhoto(photos[currentPhoto].dataset.full, photos[currentPhoto].alt);
-  else rotateGallery(Math.sign(delta));
+  if (event.button || Math.abs(delta) < 8) return;
+  swiped = true;
+  rotateGallery(Math.sign(delta));
+};
+
+// Открываем по click, а не раньше: иначе на телефоне этот же click попадал в открытое фото и сразу его закрывал
+wheel.onclick = () => {
+  if (!swiped) showPhoto(photos[currentPhoto].dataset.full, photos[currentPhoto].alt);
 };
 
 // Соцсети и почта: каждая под своей иконкой в блоке «Контакты».

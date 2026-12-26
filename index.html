@@ -6,8 +6,9 @@
     <title>MADEVENTS — мероприятия под ключ</title>
     <meta name="claude:search" content="Draft of an event agency landing page in Russian for MADEVENTS: a full-screen portrait of the host in a tuxedo with a chrome and gold winged M logo, then client logos around a spinning DJ controller, seven services, event formats beside a 3D champagne bottle that pops on scroll, a showreel video, a photo gallery and a contact form. The form opens a ready-made Telegram message.">
     <meta name="description" content="Организация мероприятий под ключ в Москве, Московской области и по всей России: свадьбы, корпоративы, дни рождения, клубы и фестивали. Ведущий, шоу, кейтеринг, оформление, оборудование и съёмка.">
-    <!-- Черновик: поисковики его не показывают. Убрать строку, когда сайт утверждён -->
-    <meta name="robots" content="noindex">
+    <!-- Черновик: поисковики его не показывают. Когда сайт утверждён, убрать только слово noindex.
+         noimageindex оставить: из-за него фото не попадают в поиск по картинкам -->
+    <meta name="robots" content="noindex, noimageindex">
     <meta property="og:type" content="website">
     <meta property="og:title" content="MADEVENTS: мероприятия под ключ">
     <meta property="og:description" content="Энергия без границ. События звёздного уровня. Москва, область и вся Россия.">
@@ -18,7 +19,7 @@
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=36">
+    <link rel="stylesheet" href="styles.css?v=37">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -166,10 +167,10 @@
     <dialog>
       <button aria-label="Закрыть">×</button>
       <img alt="">
-      <video controls playsinline preload="none"></video>
+      <video controls controlslist="nodownload" playsinline preload="none"></video>
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=36"></script>
+    <script src="main.js?v=37"></script>
   </body>
 </html>

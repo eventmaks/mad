@@ -47,6 +47,18 @@ img {
   max-width: 100%;
 }
 
+/* Фото не выделить, не перетащить и не сохранить долгим нажатием. Нажатия ловит блок вокруг фото */
+img,video,canvas,.shot,.wheel,.film,.reel,dialog {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
 button,input,select,textarea {
   font: inherit;
   border: 0;
