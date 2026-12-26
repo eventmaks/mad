@@ -1216,6 +1216,111 @@ dialog p {
   padding: 1em;
 }
 
+.papers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4em 2.2em;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #8a8a8a;
+}
+
+.papers :is(a,button) {
+  padding: 4px 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  -webkit-text-stroke: 0;
+  transform: none;
+}
+
+/* Плашка про куки: внизу справа, на первом экране поднята над кнопкой */
+.notice {
+  position: fixed;
+  right: var(--e);
+  bottom: 24px;
+  z-index: 10;
+  width: min(360px,100vw - 2 * var(--e));
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  background: #151515;
+  color: white;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: bottom .4s cubic-bezier(.2,.8,.2,1);
+  animation: in .5s both;
+}
+
+.notice.home {
+  bottom: calc(7.3 * var(--svh) + max(110px,8.4vw));
+}
+
+.notice a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.notice div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.notice button {
+  padding: 13px 8px;
+  font-size: 15px;
+}
+
+.notice button + button {
+  background: #333;
+  color: white;
+}
+
+/* Политика обработки данных */
+.policy {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #222;
+}
+
+.policy h1 {
+  margin: 28px 0 20px;
+  font: 400 clamp(32px,6vw,52px)/1 Race,sans-serif;
+  text-transform: uppercase;
+}
+
+.policy h2 {
+  margin: 34px 0 10px;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.policy p + p {
+  margin-top: .7em;
+}
+
+.policy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.policy .draft {
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: var(--y);
+}
+
 @media(max-aspect-ratio: 3/2) {
   .photo {
     background-position: 36% center;
@@ -1229,6 +1334,17 @@ dialog p {
 
 /* Телефон в любом положении */
 @media(max-width:720px),(max-aspect-ratio:4/5),(max-height:500px) {
+  /* плашка ждёт, пока пролистают первый экран, и уходит, пока заполняют форму */
+  .notice {
+    right: var(--e);
+    bottom: 14px;
+    padding: 14px;
+  }
+
+  .notice.home,html:has(form :is(input,textarea,select):focus) .notice {
+    display: none;
+  }
+
   /* пока открыто меню или фото, страница под ними не едет */
   html:has(nav.open),html:has(dialog[open]) {
     overflow: hidden;
@@ -1611,7 +1727,7 @@ dialog p {
     font-size: 15px;
   }
 
-  .legal {
+  .legal,.papers {
     justify-content: flex-start;
   }
 

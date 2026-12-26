@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=35'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=35'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=36'];
+const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=36'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=35').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=36').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -569,6 +569,7 @@ select('form').onsubmit = event => {
   spareNote.textContent = tidy('Telegram не открылся? Позвоните нам или скопируйте заявку.');
   spare.hidden = false;
 
+  goal('request');
   const link = document.createElement('a');
   link.href = 'https://t.me/mademin_official?text=' + encodeURIComponent(spareText.value);
   link.target = '_blank';
@@ -580,6 +581,7 @@ select('form').onsubmit = event => {
 };
 
 select('.spare button').onclick = async () => {
+  goal('copy');
   try {
     await navigator.clipboard.writeText(spareText.value);
     spareNote.textContent = tidy('Заявка скопирована. Отправьте её на ' + ownNumber + ' сообщением или в WhatsApp.');
@@ -591,6 +593,65 @@ select('.spare button').onclick = async () => {
     spareNote.textContent = tidy('Скопируйте текст ниже и отправьте на ' + ownNumber + ' сообщением или в WhatsApp.');
   }
 };
+
+// Яндекс Метрика. Пока номер пустой, счётчика на сайте нет.
+// При переезде на madevents.ru поставить сюда номер: плашка сама спросит всех заново
+const counter = '';
+const consentKey = 'cookies-' + (counter || 'none');
+const notice = select('.notice');
+select('.notice p').innerHTML = tidy(counter
+  ? 'Яндекс Метрика считает посещения и ставит куки. Включить её?'
+  : 'Сейчас сайт куки не ставит. Позже появится Яндекс Метрика, она включится, только если вы разрешите.')
+  + ' <a href="privacy.html">Подробнее</a>';
+
+// Браузер может запретить память, тогда плашка просто спросит в следующий раз
+function readConsent() {
+  try {
+    return localStorage.getItem(consentKey);
+  } catch {
+    return null;
+  }
+}
+
+function startCounter() {
+  window.ym = function () { (window.ym.a ||= []).push(arguments); };
+  window.ym.l = Date.now();
+  loadScript('https://mc.yandex.ru/metrika/tag.js').catch(() => {});
+  // trackLinks выключен намеренно: ссылка на Telegram содержит текст заявки. Запись сеансов тоже выключена
+  window.ym(counter, 'init', { trackLinks: false, clickmap: false, webvisor: false, accurateTrackBounce: true });
+}
+
+function goal(name) {
+  if (window.ym) window.ym(counter, 'reachGoal', name);
+}
+
+function forgetCounter() {
+  document.cookie.split('; ').map(cookie => cookie.split('=')[0]).filter(name => name.startsWith('_ym')).forEach(name => {
+    document.cookie = name + '=; max-age=0; path=/';
+    document.cookie = name + '=; max-age=0; path=/; domain=.' + location.hostname.replace(/^www\./, '');
+  });
+  location.reload();
+}
+
+selectAll('.notice button').forEach((button, index) => {
+  button.onclick = () => {
+    const accepted = index === 0;
+    try {
+      localStorage.setItem(consentKey, accepted ? 'yes' : 'no');
+    } catch { /* память запрещена */ }
+    notice.hidden = true;
+    if (accepted && counter && !window.ym) startCounter();
+    if (!accepted && window.ym) forgetCounter();
+  };
+});
+select('.papers button').onclick = () => { notice.hidden = false; };
+
+if (counter && readConsent() === 'yes') startCounter();
+if (!readConsent()) window.addEventListener('load', () => setTimeout(() => { notice.hidden = false; }, 1200));
+
+selectAll('a[href^="tel:"]').forEach(link => link.addEventListener('click', () => goal('call')));
+selectAll('.social .telegram').forEach(link => link.addEventListener('click', () => goal('telegram')));
+selectAll('.social .whatsapp').forEach(link => link.addEventListener('click', () => goal('whatsapp')));
 
 // Анимации при прокрутке
 const clamp = value => Math.max(0, Math.min(1, value));
@@ -696,6 +757,8 @@ function scrollFrame(now) {
 
   // Логотип всегда слева вверху, после первого экрана становится меньше
   brand.classList.toggle('small', scrolled > view * 0.6);
+  // Плашка про куки не закрывает кнопку на первом экране
+  notice.classList.toggle('home', scrolled < view * 0.6);
   if (scrolled < view * 1.1 && !calm) home.style.setProperty('--leave', clamp(scrolled / view).toFixed(3));
 
   if (near(partnersBox)) {
