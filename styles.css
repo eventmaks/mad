@@ -18,6 +18,8 @@ html {
 
 * {
   box-sizing: border-box;
+  /* быстрые нажатия подряд не увеличивают страницу, двумя пальцами увеличить можно */
+  touch-action: manipulation;
 }
 
 html {
