@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=37'];
-const bottleFiles = ['assets/three.min.js', 'assets/badge.js', 'champagne.js?v=37'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=38'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=38'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=37').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=38').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -84,10 +84,11 @@ window.addEventListener('load', () => setTimeout(() => {
     }, 12000);
   }, '150% 0px');
   if (navigator.connection?.saveData) return;
-  new Set([...mixerFiles, ...bottleFiles]).forEach(file => {
+  const bottlePhoto = small ? 'assets/bottle-phone.webp' : 'assets/bottle.webp';
+  new Set([...mixerFiles, ...bottleFiles, bottlePhoto]).forEach(file => {
     const link = document.createElement('link');
     link.rel = 'preload';
-    link.as = 'script';
+    link.as = file === bottlePhoto ? 'image' : 'script';
     link.fetchPriority = 'low';
     link.href = file;
     document.head.append(link);

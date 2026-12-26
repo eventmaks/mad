@@ -1,7 +1,8 @@
 'use strict';
 /* Бутылка шампанского для блока #calendar.
    Опускается вдоль списка и поворачивается при прокрутке, ближе к концу дрожит,
-   в финале вылетает пробка и бьёт золотой фонтан. Всё собрано в коде. */
+   в финале вылетает пробка и бьёт золотой фонтан.
+   Сама бутылка снята заранее в 3D-студии: на листе 18 поворотов, открытая бутылка и 8 кадров пробки */
 (() => {
 const T = window.THREE;
 const stage = document.querySelector('.toast');
@@ -28,161 +29,68 @@ const additive = {
   blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor
 };
 
-/* ---------- Форма ---------- */
-const MOUTH = 3.42; // высота горлышка
+/* ---------- Снимки бутылки ---------- */
+const MOUTH = 3.42;       // высота горлышка
 const CENTER = 1.88;
-const BODY = 0.5;
+const PLUG = 3.38;        // середина пробки
+const FRAMES = 18;        // поворотов на пол-оборота: сзади такая же этикетка
+const STEP = Math.PI / FRAMES;
+const PHOTO = { width: 1.3, height: 4.05, middle: -0.02, tilt: 0.1 }; // кадр в единицах сцены и наклон камеры
+// полуширина бутылки в кадре сверху вниз
+const SIDES = [
+  .120, .120, .120, .120, .118, .134, .129, .106, .126, .126, .142, .148, .142, .132, .136, .139,
+  .142, .148, .154, .164, .170, .182, .193, .207, .223, .238, .257, .266, .282, .302, .318, .332,
+  .344, .360, .369, .380, .385, .385, .385, .385, .385, .385, .385, .385, .385, .385, .385, .385,
+  .385, .385, .385, .385, .385, .385, .385, .385, .385, .385, .385, .385, .360, .270, .200, .200
+];
 
-// плавная линия через точки [радиус, высота]
-function profile(points, steps = 8) {
-  const line = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const [a, b, c, d] = [points[Math.max(0, i - 1)], points[i], points[i + 1], points[Math.min(points.length - 1, i + 2)]];
-    for (let k = 0; k < steps; k++) {
-      const t = k / steps;
-      const at = axis => 0.5 * (2 * b[axis] + (c[axis] - a[axis]) * t
-        + (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t
-        + (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t);
-      line.push(new T.Vector2(Math.max(0.0001, at(0)), at(1)));
-    }
-  }
-  line.push(new T.Vector2(...points[points.length - 1]));
-  return line;
-}
-const lathe = (points, around = 96, steps = 8) => new T.LatheGeometry(profile(points, steps), around);
+const sheet = new T.Texture();
+sheet.premultiplyAlpha = true;
+sheet.anisotropy = 4;
 
-const bottleShape = lathe([
-  [0.0001, 0.04], [0.3, 0.03], [0.43, 0], [0.485, 0.035], [BODY, 0.12], [BODY, 0.5], [BODY, 1], [BODY, 1.42],
-  [0.488, 1.62], [0.45, 1.82], [0.38, 2.03], [0.295, 2.24], [0.225, 2.45], [0.186, 2.66], [0.166, 2.9], [0.155, 3.1], [0.15, 3.2]
-]);
-const foilShape = lathe([
-  [0.292, 2.27], [0.235, 2.45], [0.196, 2.66], [0.176, 2.9], [0.165, 3.1], [0.163, 3.17], [0.198, 3.2], [0.204, 3.25],
-  [0.196, 3.3], [0.168, 3.32], [0.166, 3.38], [0.158, MOUTH], [0.12, MOUTH], [0.115, 3.36]
-], 96, 6);
-const corkShape = lathe([
-  [0.0001, -0.2], [0.095, -0.2], [0.108, -0.16], [0.108, 0], [0.14, 0.05], [0.168, 0.11], [0.166, 0.17], [0.13, 0.215], [0.0001, 0.225]
-], 48, 5);
-const capShape = lathe([[0.0001, 0.247], [0.09, 0.244], [0.118, 0.232], [0.122, 0.212], [0.112, 0.206]], 48, 4);
-const LABEL = { from: 0.34, to: 1.36, turn: 2.2 };
-const labelShape = new T.LatheGeometry(
-  [new T.Vector2(BODY + 0.004, LABEL.from), new T.Vector2(BODY + 0.004, LABEL.to)], 48, -LABEL.turn / 2, LABEL.turn);
-
-/* ---------- Материалы ---------- */
-const vertexShader = `
-  varying vec3 vNormal2; varying vec3 vWorld; varying vec3 vLocal; varying vec2 vUv2;
-  void main() {
-    vUv2 = uv; vLocal = position;
-    vec4 world = modelMatrix * vec4(position, 1.);
-    vWorld = world.xyz;
-    vNormal2 = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * viewMatrix * world;
-  }`;
-
-// Студия вокруг бутылки: высокие софтбоксы по бокам и тёплый свет сзади
-const studio = `
-  varying vec3 vNormal2; varying vec3 vWorld; varying vec3 vLocal; varying vec2 vUv2;
-  float band(float x, float at, float half_, float soft) { return 1. - smoothstep(half_, half_ + soft, abs(x - at)); }
-  float hash(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-  float noise(vec3 x) {
-    vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
-    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
-  }
-  vec3 room(vec3 d) {
-    float side = atan(d.x, d.z);
-    float up = smoothstep(-.8, -.25, d.y) * (1. - smoothstep(.6, .97, d.y));
-    vec3 light = vec3(1., .98, .94) * band(side, -1.2, .24, .07) * up * 1.3;
-    light += vec3(1., .82, .5) * band(side, 1.35, .13, .1) * up * 1.15;
-    light += vec3(1., .72, .32) * band(side, 2.55, .3, .35) * up * .8;
-    light += vec3(1., .78, .42) * band(side, -2.6, .22, .3) * up * .7;
-    light += vec3(1., .9, .7) * smoothstep(.6, 1., d.y) * .5;
-    return light;
-  }`;
 const flash = { value: 0 };
-const solid = (body, uniforms = {}) => new T.ShaderMaterial({
-  uniforms: { flash, ...uniforms }, vertexShader, side: T.DoubleSide,
-  fragmentShader: studio + `
-    uniform float flash; uniform sampler2D map;
+const print = uniforms => new T.ShaderMaterial({
+  transparent: true, depthWrite: false, premultipliedAlpha: true,
+  uniforms: { sheet: { value: sheet }, sides: { value: SIDES }, flash, ...uniforms },
+  vertexShader: 'varying vec2 vUv2; void main(){ vUv2 = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `
+    uniform sampler2D sheet; uniform float sides[64]; uniform float flash; varying vec2 vUv2;
+    uniform float turn; uniform float open; uniform float cork;
+    vec4 cell(float index, vec2 at) {
+      return texture2D(sheet, vec2((mod(index, 10.) + at.x) / 10., 1. - (floor(index / 10.) + 1. - at.y) / 2.));
+    }
+    // Между снимками рисунок доворачивается по цилиндру, поэтому этикетка едет плавно, без двоения
+    vec4 turned(float index, float rest, float side) {
+      float x = (vUv2.x - .5) / side;
+      if (abs(x) < 1.) x = sin(asin(x) - rest);
+      return cell(index, vec2(.5 + x * side, vUv2.y));
+    }
     void main() {
-      vec3 n = normalize(vNormal2); vec3 v = normalize(cameraPosition - vWorld);
-      if (dot(n, v) < 0.) n = -n;
-      float facing = max(dot(n, v), 0.); float edge = pow(1. - facing, 3.);
-      vec3 color;
-      ${body}
-      gl_FragColor = vec4(color, 1.);
+      vec4 color;
+      if (cork >= 0.) {
+        vec2 at = vec2((mod(cork, 2.) + vUv2.x) / 2., 1. - (floor(cork / 2.) + 1. - vUv2.y) * ${(1.3 / 4.05 / 2).toFixed(5)});
+        color = cell(19., at);
+      } else {
+        float row = clamp((1. - vUv2.y) * 63., 0., 62.99);
+        int up = int(row);
+        float side = mix(sides[up], sides[up + 1], fract(row));
+        if (open > .5) color = turned(18., turn, side);
+        else {
+          float place = turn / ${STEP.toFixed(6)};
+          float index = floor(place), part = place - index;
+          color = mix(turned(mod(index, ${FRAMES}.), part * ${STEP.toFixed(6)}, side),
+                      turned(mod(index + 1., ${FRAMES}.), (part - 1.) * ${STEP.toFixed(6)}, side), smoothstep(.0, 1., part));
+        }
+      }
+      color.rgb *= 1. + flash * vec3(.5, .38, .2);
+      gl_FragColor = color;
     }`
 });
-
-const glass = solid(`
-  // мелкая роса на холодном стекле
-  float cell = noise(vec3(vLocal.x, vLocal.y, vLocal.z) * 46.);
-  float dew = smoothstep(.74, .8, cell);
-  vec3 m = normalize(n + dew * (vec3(noise(vLocal * 60.), noise(vLocal * 60. + 9.), 0.) - .5) * .22);
-  color = mix(vec3(.012, .03, .016), vec3(.03, .085, .035), pow(facing, 2.));
-  color += room(reflect(-v, m)) * (.42 + edge * .8);
-  color += vec3(.18, .3, .1) * edge * .5 + vec3(1., .7, .3) * edge * (.35 + flash);
-  color += dew * vec3(.5, .55, .5) * .16;`);
-
-const foil = solid(`
-  // мятая фольга: складки идут вдоль горлышка
-  float turn = atan(vLocal.x, vLocal.z);
-  float fold = noise(vec3(cos(turn) * 7., vLocal.y * 5., sin(turn) * 7.)) + .5 * noise(vec3(cos(turn) * 17., vLocal.y * 15., sin(turn) * 17.));
-  float other = noise(vec3(cos(turn) * 8. + 31., vLocal.y * 9., sin(turn) * 8.));
-  vec3 m = normalize(n + vec3(fold - .75, other - .5, other - fold + .25) * .62);
-  float body = pow(max(dot(m, normalize(vec3(-.55, .45, .75))), 0.), 1.4);
-  color = mix(vec3(.24, .12, .02), vec3(.92, .62, .2), body);
-  color += room(reflect(-v, m)) * vec3(1., .78, .38) * .85;
-  color += vec3(1., .8, .4) * (edge * .25 + flash * .5);
-  color *= mix(.55, 1., smoothstep(2.27, 2.36, vLocal.y));`);
-
-const metal = solid(`
-  color = vec3(.5, .32, .09) + room(reflect(-v, n)) * vec3(1., .82, .48) + vec3(1., .8, .45) * pow(max(n.y, 0.), 2.) * .35;`);
-
-const cork = solid(`
-  float grain = noise(vLocal * 34.) * .6 + noise(vLocal * 90.) * .4;
-  float body = .35 + .75 * max(dot(n, normalize(vec3(-.5, .5, .75))), 0.);
-  color = mix(vec3(.45, .28, .14), vec3(.88, .68, .43), grain) * body;`);
-
-const labelTexture = new T.Texture();
-const label = solid(`
-  vec3 paint = texture2D(map, vUv2).rgb;
-  float gold = smoothstep(.12, .5, paint.r - paint.b * .55);
-  float body = .5 + .62 * max(dot(n, normalize(vec3(-.4, .3, .85))), 0.);
-  color = paint * body + room(reflect(-v, n)) * mix(vec3(.05), vec3(.55, .42, .2), gold);`, { map: { value: labelTexture } });
-
-/* ---------- Этикетка ---------- */
-function paintLabel(badge) {
-  const sheet = document.createElement('canvas');
-  sheet.width = 1024;
-  sheet.height = 908;
-  const pen = sheet.getContext('2d');
-  pen.fillStyle = '#0b0a0a';
-  pen.fillRect(0, 0, 1024, 908);
-  const gold = pen.createLinearGradient(0, 0, 1024, 908);
-  [[0, '#f7dc92'], [0.3, '#c8922f'], [0.5, '#ffeab0'], [0.72, '#b9811f'], [1, '#f5d483']].forEach(stop => gold.addColorStop(...stop));
-  pen.strokeStyle = pen.fillStyle = gold;
-  pen.lineWidth = 22;
-  pen.strokeRect(11, 11, 1002, 886);
-  pen.lineWidth = 4;
-  pen.strokeRect(46, 46, 932, 816);
-  if (badge) pen.drawImage(badge, 202, 92, 620, 340);
-  pen.textAlign = 'center';
-  pen.font = '400 236px Race, sans-serif';
-  pen.fillText('MADEVENTS', 512, 660, 740);
-  pen.fillRect(312, 716, 400, 4);
-  pen.font = '400 74px Race, sans-serif';
-  pen.fillText('ЭНЕРГИЯ БЕЗ ГРАНИЦ', 512, 806, 640);
-  labelTexture.image = sheet;
-  labelTexture.anisotropy = 8;
-  labelTexture.needsUpdate = true;
-}
 
 /* ---------- Сцена ---------- */
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(24, 1, 0.1, 200);
 const lean = new T.Group();   // наклон
-const spin = new T.Group();   // поворот вокруг своей оси
-lean.add(spin);
 scene.add(lean);
 
 const put = (shape, material, parent) => {
@@ -190,26 +98,11 @@ const put = (shape, material, parent) => {
   parent.add(mesh);
   return mesh;
 };
-const parts = new T.Group();
-parts.position.y = -CENTER;
-spin.add(parts);
-put(bottleShape, glass, parts);
-put(foilShape, foil, parts);
-put(labelShape, label, parts);
-put(labelShape, label, parts).rotation.y = Math.PI; // такая же этикетка сзади
-
-const plug = new T.Group(); // пробка с проволочной уздечкой
-put(corkShape, cork, plug);
-put(capShape, metal, plug);
-for (let i = 0; i < 4; i++) {
-  const wire = put(new T.TorusGeometry(0.168, 0.008, 6, 24, Math.PI * 0.56), metal, plug);
-  wire.rotation.set(0, i * Math.PI / 2, 0);
-  wire.position.y = 0.06;
-}
-const hoop = put(new T.TorusGeometry(0.162, 0.01, 8, 48), metal, plug);
-hoop.rotation.x = Math.PI / 2;
-hoop.position.y = 0.07;
-scene.add(plug);
+const bottle = put(new T.PlaneGeometry(PHOTO.width, PHOTO.height), print({ turn: { value: 0 }, open: { value: 0 }, cork: { value: -1 } }), lean);
+bottle.position.y = PHOTO.middle;
+bottle.rotation.x = -PHOTO.tilt; // лицом к камере
+const plug = put(new T.PlaneGeometry(0.9, 0.9), print({ turn: { value: 0 }, open: { value: 0 }, cork: { value: 0 } }), scene);
+plug.renderOrder = 4;
 
 const glow = put(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({
   ...additive, uniforms: { power: { value: 0 } },
@@ -290,7 +183,7 @@ function apply(p, time) {
   const finale = smooth(0.66, POP, p);
   const age = popAt === null ? -1 : time - popAt;
   // сколько единиц сцены видно по высоте: на телефоне бутылка меньше, чтобы не закрывать текст
-  const seen = mix(Math.max(5.1, 1 / (0.21 * aspect)), Math.max(5.6, 2.9 / aspect), finale);
+  const seen = mix(Math.max(5.1, 1 / (0.21 * aspect)), Math.max(5.6, 3.15 / aspect), finale);
   const distance = seen / 2 / Math.tan(camera.fov * Math.PI / 360);
   camera.position.set(0, Math.sin(0.1) * distance, Math.cos(0.1) * distance);
   camera.lookAt(0, 0, 0);
@@ -301,26 +194,27 @@ function apply(p, time) {
   const kick = age >= 0 ? Math.exp(-age * 5) : 0;
   const tilt = -0.3 * finale + nerves * Math.sin(time * 47) * 0.022;
   const float = calm ? 0 : Math.sin(time * 0.9) * 0.03 * (1 - finale);
-  // пока идёт список, бутылка стоит справа от него, к хлопку выходит в центр
+  // пока идёт список, бутылка стоит справа от него, к хлопку выходит в центр.
+  // На телефоне в конце она чуть выше: под этикеткой место для надписи «За вас!»
   lean.position.set(
     mix((narrow ? 0.27 : 0.2) * seen * aspect, narrow ? -0.35 : -0.45, finale) + nerves * Math.sin(time * 61) * 0.014,
-    mix(0, -seen * 0.13, finale) + float - kick * 0.16, 0);
+    mix(0, narrow ? seen * -0.02 : -seen * 0.13, finale) + float - kick * 0.16, 0);
   lean.rotation.z = tilt;
-  spin.rotation.y = mix(-0.9, Math.PI * 2 + 0.12, smooth(0, POP - 0.04, p)) + (calm ? 0 : Math.sin(time * 0.5) * 0.05);
+  // этикетка к хлопку стоит ровно лицом, поэтому покачивание к финалу затихает
+  const turn = mix(-0.9, Math.PI * 2, smooth(0, POP - 0.04, p)) + (calm ? 0 : Math.sin(time * 0.5) * 0.05 * (1 - finale));
+  bottle.material.uniforms.turn.value = age < 0 ? turn : 0;
+  bottle.material.uniforms.open.value = age < 0 ? 0 : 1;
   scene.updateMatrixWorld(true);
 
   const mouth = new T.Vector3(0, MOUTH - CENTER, 0).applyMatrix4(lean.matrixWorld);
   const way = new T.Vector3(-Math.sin(tilt), Math.cos(tilt), 0);
-  if (age < 0) {
-    plug.visible = true;
-    plug.position.copy(mouth).addScaledVector(way, nerves * 0.035);
-    plug.rotation.set(0, spin.rotation.y, tilt, 'ZYX');
-  } else {
-    plug.visible = age < 2.5;
-    plug.position.copy(mouth).addScaledVector(way, age * 5.4);
+  plug.visible = age >= 0 && age < 2.5;
+  if (plug.visible) {
+    plug.position.copy(mouth).addScaledVector(way, PLUG - MOUTH + age * 5.4);
     plug.position.y -= 1.5 * age * age;
     plug.position.z = age * 1.2;
-    plug.rotation.set(age * 2.2, 0, tilt - age * 6);
+    plug.rotation.set(-PHOTO.tilt, 0, tilt - age * 5);
+    plug.material.uniforms.cork.value = Math.floor(age * 16) % 8; // кувыркается
   }
 
   jets.forEach(jet => { jet.visible = age >= 0; jet.position.copy(mouth); });
@@ -381,13 +275,12 @@ function tick(now) {
 }
 
 (async () => {
-  paintLabel();
-  const badge = new Image();
-  const ready = window.BADGE_SVG
-    ? new Promise(done => { badge.onload = () => done(badge); badge.onerror = () => done(); badge.src = window.BADGE_SVG; })
-    : Promise.resolve();
-  const [image] = await Promise.all([ready, document.fonts.load('80px Race', 'MADEVENTS ЭНЕРГИЯ')]);
-  paintLabel(image);
+  const photo = new Image();
+  photo.src = phone ? 'assets/bottle-phone.webp' : 'assets/bottle.webp';
+  await photo.decode();
+  sheet.image = photo;
+  sheet.needsUpdate = true;
+  renderer.initTexture(sheet); // снимок уходит в видеопамять заранее
   await renderer.compileAsync(scene, camera); // шейдеры готовятся в фоне, прокрутка не замирает
   resize();
   stage.classList.add('ready');

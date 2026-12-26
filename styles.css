@@ -1681,7 +1681,7 @@ dialog p {
   .cheers {
     z-index: 3;
     place-items: end center;
-    padding-bottom: calc(7 * var(--svh));
+    padding-bottom: calc(4 * var(--svh));
     font-size: 25vw;
     color: white;
   }
