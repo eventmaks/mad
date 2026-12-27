@@ -609,9 +609,8 @@ select('.spare button').onclick = async () => {
   }
 };
 
-// Яндекс Метрика. Пока номер пустой, счётчика на сайте нет.
-// При переезде на madevents.ru поставить сюда номер: плашка сама спросит всех заново
-const counter = '';
+// Яндекс Метрика. Включается только после «Принять». Если номер убрать, счётчика на сайте не будет
+const counter = '44147844';
 const consentKey = 'cookies-' + (counter || 'none');
 const notice = select('.notice');
 select('.notice p').innerHTML = tidy(counter

@@ -1,0 +1,9 @@
+# Для madevents.ru. Страницы в поиске разрешены, картинки нет
+User-agent: Googlebot-Image
+Disallow: /
+
+User-agent: YandexImages
+Disallow: /
+
+User-agent: *
+Allow: /
