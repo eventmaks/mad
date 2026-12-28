@@ -628,17 +628,14 @@ em {
   transform: translateX(-50%);
 }
 
-/* Философия: крупная фраза и короткий текст */
+/* Философия: фраза во всю ширину, под ней крупный текст в две колонки */
 #philosophy {
   display: grid;
-  grid-template-columns: 1fr 34vw;
-  gap: 2.4vw 6vw;
-  align-items: end;
-  padding: 12vw var(--e) 11vw;
+  gap: 2.4vw;
+  padding: 10vw var(--e) 8vw;
 }
 
 .label {
-  grid-column: 1/-1;
   color: var(--y);
   font: 400 max(20px,1.9vw)/1 Race,sans-serif;
   text-transform: uppercase;
@@ -646,8 +643,23 @@ em {
 }
 
 #philosophy h2 {
-  font-size: 7vw;
-  line-height: .92;
+  font-size: 6.9vw;
+  line-height: .95;
+  white-space: nowrap;
+}
+
+#philosophy .words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  margin-top: 2.2vw;
+  color: white;
+  font-size: max(18px,2.35vw);
+  line-height: 1.4;
+}
+
+#philosophy .words p {
+  margin: 0;
 }
 
 #philosophy h2 span,#founder h2 span {
@@ -1628,9 +1640,21 @@ dialog p {
   }
 
   #philosophy {
-    grid-template-columns: 1fr;
     gap: 26px;
     padding: 110px var(--e) 90px;
+  }
+
+  #philosophy h2 {
+    white-space: normal;
+  }
+
+  #philosophy .words {
+    grid-template-columns: 1fr;
+    gap: 1em;
+    margin-top: 0;
+    color: #c9c9c9;
+    font-size: max(16px,2.6vw);
+    line-height: 1.55;
   }
 
   #philosophy h2,#founder h2 {
