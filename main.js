@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=38'];
-const bottleFiles = ['assets/three.min.js', 'champagne.js?v=38'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=44'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=44'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=38').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=44').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -345,7 +345,7 @@ portrait.addEventListener('change', () => {
 
 // Частые вопросы: [вопрос, ответ, коротко для телефона]
 const questions = [
-  ['Сколько стоит мероприятие?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.', 'Сколько стоит?'],
+  ['Как формируется стоимость?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.', 'Как формируется стоимость?'],
   ['Нужна ли предоплата?', 'Да, предоплата 50%.', 'Предоплата?'],
   ['Работаете ли вы в других городах?', 'Да, работаем по всей России.', 'Другие города?'],
   ['Что входит в организацию?', 'Всё от идеи до самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и видео. Можно заказать всё сразу или только часть.', 'Что входит?'],
@@ -723,7 +723,7 @@ const historySection = select('#history');
 const contactSection = select('#contact');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
@@ -850,7 +850,7 @@ if (!calm) {
     shown.set(trigger, items);
     rising.observe(trigger);
   };
-  ['#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
+  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
     .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
   reveal(select('footer'), selectAll('footer > *'));
 }
