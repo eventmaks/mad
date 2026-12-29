@@ -685,8 +685,6 @@ selectAll('.social .whatsapp').forEach(link => link.addEventListener('click', ()
 // Анимации при прокрутке
 const clamp = value => Math.max(0, Math.min(1, value));
 let previousStory = -1;
-const brand = select('.brand');
-const clientLogos = selectAll('.logos img');
 
 // Услуги сменяются мягко: текст гаснет, меняется и проявляется снова
 const historyPin = select('#history .pin');
@@ -731,14 +729,6 @@ const partnersSection = select('#partners');
 const historySection = select('#history');
 const contactSection = select('#contact');
 
-// Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #reviews h2, .stream, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
-let logoPlaces = [];
-let brandBottom = 0;
-let brandTop = 0;
-let brandLeft = 0;
-let brandRight = 0;
-const pictures = selectAll('.shot, .film');
 let storyPosition = null;
 let lastFrame = 0;
 let queued = 0;
@@ -752,11 +742,6 @@ function measure() {
     fittedFor = size;
     fitWords();
   }
-  logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
-  brandTop = brand.offsetTop;
-  brandBottom = brandTop + brand.offsetHeight;
-  brandLeft = brand.offsetLeft;
-  brandRight = brandLeft + brand.offsetWidth;
   queueFrame();
 }
 
@@ -771,23 +756,6 @@ function scrollFrame(now) {
   const contactTop = contactSection.getBoundingClientRect().top;
   const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
 
-  const textTops = fading.map(text => text.getBoundingClientRect());
-  const pictureBoxes = pictures.map(picture => picture.getBoundingClientRect());
-
-  fading.forEach((text, index) => {
-    const box = textTops[index];
-    const under = box.top < brandBottom + 28 && box.bottom > 0;
-    text.classList.toggle('under', under);
-    if (under) text.style.setProperty('--cut', Math.round(brandBottom - box.top) + 'px');
-  });
-
-  // Над фото и видео под логотипом появляется тень, чтобы он не терялся
-  const middle = (brandTop + brandBottom) / 2;
-  brand.classList.toggle('over', pictureBoxes.some(box =>
-    box.top < middle && box.bottom > brandBottom && box.left < brandRight && box.right > brandLeft));
-
-  // Логотип всегда слева вверху, после первого экрана становится меньше
-  brand.classList.toggle('small', scrolled > view * 0.6);
   // Плашка про куки не закрывает кнопку на первом экране, а на телефоне и форму
   notice.classList.toggle('home', scrolled < view * 0.6);
   notice.classList.toggle('form', !calledUp && contactTop < view * 0.8);
@@ -796,10 +764,6 @@ function scrollFrame(now) {
   if (near(partnersBox)) {
     partnersSection.style.setProperty('--slide',
       clamp((view - partnersBox.top) / (partnersBox.height + view)).toFixed(4));
-    // Логотипы клиентов тают, не доходя до логотипа MADEVENTS и кнопки меню
-    clientLogos.forEach((logo, index) => {
-      logo.style.opacity = clamp((partnersBox.top + logoPlaces[index] - brandBottom) / (view * 0.06)).toFixed(2);
-    });
   }
 
   if (near(historyBox) || storyPosition === null) {
@@ -932,7 +896,6 @@ function queueFrame() {
 window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
-brand.addEventListener('transitionend', measure);
 document.addEventListener('transitionend', queueFrame);
 measure();
 

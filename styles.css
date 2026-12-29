@@ -139,35 +139,10 @@ section {
   background: linear-gradient(90deg,#0000000c 1px,transparent 1px) center/14.285714% 100%;
 }
 
-.brand,#toggle {
+#toggle {
   position: fixed;
   z-index: 20;
   top: calc(4.1 * var(--svh));
-}
-
-.brand {
-  left: var(--e);
-  width: max(122px,11.5vw);
-  filter: drop-shadow(0 0 7px transparent) drop-shadow(0 0 2px transparent);
-  transition: width .5s cubic-bezier(.2,.8,.2,1),filter .3s;
-}
-
-/* После первого экрана логотип чуть меньше, фона у него нет */
-.brand.small {
-  width: max(104px,8vw);
-}
-
-.brand.over {
-  filter: drop-shadow(0 0 7px #000c) drop-shadow(0 0 2px #000);
-}
-
-/* текст под логотипом тает, линию --cut ставит main.js */
-.under {
-  -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-  mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-}
-
-#toggle {
   right: var(--e);
   padding: 0;
   width: max(32px,2.1vw);
@@ -198,8 +173,7 @@ nav {
   inset: 0;
   display: grid;
   align-content: center;
-  /* сверху место под логотип */
-  padding: calc(15 * var(--svh)) var(--e) calc(3 * var(--svh));
+  padding: calc(6 * var(--svh)) var(--e);
   background: #101010;
   color: white;
   z-index: 15;
@@ -1906,7 +1880,7 @@ dialog p {
     font-size: 18.5vw;
   }
 
-  .brand,#toggle {
+  #toggle {
     top: 18px;
   }
 
