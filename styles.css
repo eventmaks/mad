@@ -282,40 +282,29 @@ em {
 
 .next {
   right: var(--e);
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
   align-items: center;
-  column-gap: 1.7em;
-  row-gap: .3em;
-  padding: 1.05em 1.35em 1.1em 1.5em;
-  border-radius: 6px;
-  background: var(--y);
-  color: #111;
-  font-size: max(14px,1.05vw);
-  line-height: 1.2;
-  transition: background .25s;
-}
-
-.next strong {
-  grid-column: 1;
-  font-size: 1.75em;
+  gap: .7em;
+  padding: .5em 0 .6em;
+  border-bottom: 2px solid var(--y);
+  color: white;
+  font-size: max(20px,1.6vw);
   line-height: 1;
 }
 
+.next strong {
+  font-size: inherit;
+}
+
 .next svg {
-  grid-area: 1/2/3/3;
-  width: 2em;
+  width: 1.15em;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--y);
   stroke-width: 2.4;
   transition: transform .25s;
 }
 
 @media(hover:hover) {
-  .next:hover {
-    background: #ffb900;
-  }
-
   .next:hover svg {
     transform: translateX(5px);
   }
@@ -1620,7 +1609,7 @@ dialog p {
 
 /* Телефон боком */
 @media(max-height:500px) and (min-aspect-ratio:4/5) {
-  #home,.bio,.next {
+  #home,.bio {
     font-size: 14px;
   }
 
@@ -1790,21 +1779,15 @@ dialog p {
   }
 
   .bio {
-    bottom: calc(5% + 108px);
+    bottom: calc(5% + 80px);
   }
 
   .next {
+    right: auto;
     left: var(--e);
-    max-width: 420px;
     bottom: calc(5% + 14px);
-    justify-content: space-between;
-    column-gap: 10px;
-    padding: 14px 18px 16px;
-    font-size: 14px;
-  }
-
-  .next strong {
-    font-size: min(24px,6.4vw);
+    padding: 12px 0;
+    font-size: 23px;
   }
 
   .bio {
