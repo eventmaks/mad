@@ -1185,13 +1185,18 @@ form {
   background: white;
   color: #222;
   display: grid;
-  grid-template-columns: 32% auto;
+  grid-template-columns: max(268px,28%) 1fr;
+  column-gap: clamp(28px,4vw,72px);
   padding: 4.4vw;
   border-radius: 6px;
 }
 
 form p {
   margin: .65em 0;
+}
+
+form small {
+  margin-left: 1em;
 }
 
 fieldset {
@@ -1211,6 +1216,15 @@ input,select,textarea {
   background: #eee;
   border-radius: 3px;
   margin-top: .35em;
+}
+
+/* своя стрелка: список той же высоты и с тем же отступом, что и поля */
+select {
+  appearance: none;
+  padding-right: 2.2em;
+  background: #eee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23222' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right .8em center/12px;
+  color: inherit;
+  text-overflow: ellipsis;
 }
 
 textarea {
@@ -1263,10 +1277,11 @@ textarea {
   display: none;
 }
 
+/* всегда четыре в ряд */
 .social {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(4,58px);
+  gap: 12px;
   margin-top: 1.8em;
 }
 
@@ -1282,9 +1297,9 @@ textarea {
 
 .social svg {
   box-sizing: border-box;
-  width: 54px;
-  height: 54px;
-  padding: 15px;
+  width: 58px;
+  height: 58px;
+  padding: 16px;
   border-radius: 12px;
   fill: white;
   transition: .25s;
@@ -1319,13 +1334,28 @@ textarea {
 
 @media(max-width:360px) {
   .social {
-    gap: 9px;
+    grid-template-columns: repeat(4,54px);
+    gap: 8px;
   }
 
   .social svg {
-    width: 48px;
-    height: 48px;
-    padding: 13px;
+    width: 54px;
+    height: 54px;
+    padding: 15px;
+  }
+}
+
+/* Небольшое окно на компьютере: форме нужно больше ширины */
+@media(max-width:1100px) {
+  #contact {
+    padding-inline: 5vw;
+  }
+}
+
+@media(max-width:800px) {
+  form {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
   }
 }
 
@@ -2058,7 +2088,7 @@ dialog p {
 
   form small {
     display: block;
-    margin-top: 10px;
+    margin: 10px 0 0;
     font-size: 14px;
     text-align: center;
     text-wrap: balance;
