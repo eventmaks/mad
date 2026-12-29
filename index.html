@@ -9,234 +9,160 @@
     <meta name="robots" content="noimageindex">
     <link rel="canonical" href="https://madevents.ru/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="MADEVENTS: мероприятия под ключ">
-    <meta property="og:description" content="Энергия без границ. События звёздного уровня. Москва, область и вся Россия.">
+    <meta property="og:title" content="MADEVENTS — мероприятия под ключ">
     <meta property="og:url" content="https://madevents.ru/">
     <meta property="og:image" content="https://madevents.ru/assets/share.jpg">
-    <meta name="theme-color" content="#101010">
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-    <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
-    <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=54">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <link rel="preload" href="assets/dela-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/dela-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=63">
   </head>
   <body>
-    <a href="#home" class="brand">
-      <img src="assets/logo.svg" alt="MADEVENTS, на главную">
-    </a>
-    <button aria-label="Меню" aria-expanded="false" id="toggle"></button>
-    <nav>
-      <a href="#about">О нас</a>
-      <a href="#history">Услуги</a>
-      <a href="#faq">Вопросы</a>
-      <a href="#calendar">Форматы</a>
-      <a href="#video">Видео</a>
-      <a href="#founder">Основатель</a>
-      <a href="#gallery">Галерея</a>
-      <a href="#reviews">Отзывы</a>
-      <a href="#contact">Контакты</a>
+    <header>
+      <a class="name" href="#entrance">MADEVENTS</a>
+      <button class="plan-button" type="button" aria-expanded="false" aria-controls="plan">План</button>
+    </header>
+
+    <nav id="plan" aria-label="План сайта" hidden>
+      <a href="#entrance" style="grid-area:a">Вход</a>
+      <a href="#idea" style="grid-area:b">Философия</a>
+      <a href="#services" style="grid-area:c">Услуги</a>
+      <a href="#founder" style="grid-area:d">Основатель</a>
+      <a href="#partners" style="grid-area:e">Нам доверяют</a>
+      <a href="#floor" style="grid-area:f">Видео и фото</a>
+      <a href="#faq" style="grid-area:g">Вопросы</a>
+      <a href="#reviews" style="grid-area:h">Отзывы</a>
+      <a href="#contact" style="grid-area:i">Заявка</a>
     </nav>
-    <section id="home">
-      <div class="photo"></div>
-      <div class="bio">
-        <h1>Madevents</h1>
-        <p>Организация мероприятий под ключ</p>
-        <p class="place">Москва, область и вся Россия</p>
-      </div>
-      <a class="next" href="#contact">
-        <strong>Обсудить мероприятие</strong>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-      </a>
-    </section>
-    <section class="grid sheet" id="about">
-      <button class="shot dj" aria-label="Открыть фото: Mademin с микрофоном и гости"><img src="assets/about-host-small.webp" data-full="assets/about-host.webp" loading="lazy" decoding="async" alt="Mademin с микрофоном, вокруг гости с поднятыми руками"></button>
-      <h2>
-        <span class="line">Энергия</span>
-        <span class="line">без границ.</span>
-        <span class="line key">События<br>звёздного<br>уровня</span>
-      </h2>
-      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party-small.webp" data-full="assets/about-party.webp" loading="lazy" decoding="async" alt="Mademin с гостями на вечеринке"></button>
-    </section>
-    <section class="dark sheet" id="philosophy">
-      <p class="label">Философия</p>
-      <h2>Мы не просто создаём события. <span>Мы режиссируем эмоции.</span></h2>
-      <div class="words">
-        <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
-        <p>Объединяя сценический опыт, творчество и профессиональную организацию, мы превращаем события в яркие воспоминания.</p>
-      </div>
-    </section>
-    <section id="partners" class="grid">
-      <div class="backdrop" aria-hidden="true">
-        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
-        <div>События под ключ • События под ключ • События под ключ •</div>
-        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
-      </div>
-      <h2>Нам доверяют</h2>
-      <div class="logos"></div>
-      <div class="pin">
-        <div class="mixer">
-          <img src="assets/flx10.webp" loading="lazy" decoding="async" alt="Контроллер Pioneer DDJ-FLX10">
-          <canvas aria-hidden="true"></canvas>
+
+    <main>
+      <section id="entrance">
+        <h1><span>MAD</span><span>EVENTS</span></h1>
+        <div class="hall" id="arena"></div>
+        <div class="order">
+          <p class="wish">Устроим <span id="wish">свадьбу</span></p>
+          <div class="kinds" role="group" aria-label="Какой праздник показать"></div>
         </div>
-      </div>
-      <a class="btn go bottom" href="#contact">Получить индивидуальное предложение<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-    </section>
-    <section class="dark sheet" id="history">
-      <div class="pin">
-        <h2></h2>
-        <p></p>
-        <div class="reel"></div>
-        <a class="btn go bottom" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-        <strong id="count"></strong>
-      </div>
-    </section>
-    <section class="sheet" id="faq">
-      <h2>Частые <span>вопросы</span></h2>
-      <div class="asks"></div>
-      <div class="chat"><div class="talk"><div class="messages" aria-live="polite"></div></div></div>
-    </section>
-    <section id="calendar" class="dark sheet">
-      <h2>Что мы организуем</h2>
-      <div class="formats"></div>
-      <div class="toast" aria-hidden="true"><canvas></canvas></div>
-      <div class="cheers" aria-hidden="true">За вас!</div>
-    </section>
-    <section class="guide sheet" id="video">
-      <h2>Смотрите, как это было</h2>
-      <button class="film" aria-label="Смотреть ролик со звуком">
-        <video muted loop playsinline preload="none"></video>
-        <span class="btn go">Смотреть со звуком<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></span>
-      </button>
-      <a class="btn go" href="#contact">Хочу так же<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-    </section>
-    <section class="dark sheet" id="founder">
-      <h2>Познакомиться <span>с основателем</span></h2>
-      <div class="portrait"><img src="assets/founder-small.webp" srcset="assets/founder-small.webp 620w, assets/founder.webp 941w" sizes="(max-width: 720px) 90vw, 32vw" width="941" height="1290" loading="lazy" decoding="async" alt="Mademin в наушниках за диджейским пультом"></div>
-      <div class="words">
-        <p class="lead">MADEMIN&nbsp;— основатель и идейный вдохновитель MADEVENTS.</p>
-        <p>Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
-        <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
-        <p>Свобода творчества, энергия без границ, чувство ритма и стремление к звёздному уровню&nbsp;— принципы, на которых создан MADEVENTS.</p>
-        <!-- КНОПКА НА ВИЗИТКУ: вставить, когда у неё появится адрес.
-             <a class="btn go" href="АДРЕС" target="_blank" rel="noopener">Сайт Mademin<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a> -->
-      </div>
-    </section>
-    <section id="gallery">
-      <div class="ghost">Галерея</div>
-      <div class="wheel"></div>
-      <div class="arrows">
-        <button aria-label="Предыдущее фото">«</button>
-        <button aria-label="Следующее фото">»</button>
-      </div>
-    </section>
-    <section class="grid sheet" id="reviews">
-      <h2>Говорят <span>гости</span></h2>
-      <div class="stream">
-        <div class="track">
-          <figure class="yellow">
-            <blockquote>Ребята, вы снова взорвали мозг! Этот новый год просто огонь: и конкурсы безумные, и музыка топ, и еда разнообразная. Спасибо, что делаете наши праздники такими незабываемыми.</blockquote>
-            <figcaption>Mariya<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure class="black long">
-            <blockquote>Вами проделана огромная работа, продумано всё до мелочей, чтобы мы все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность&nbsp;— всё предусмотрено. Потрясающее мероприятие!</blockquote>
-            <figcaption>Юлия Голышева<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure>
-            <blockquote>Благодарю за приглашение на вечеринку в маскарадном стиле! Красивый лофт, гости в нарядных костюмах! Всё понравилось.</blockquote>
-            <figcaption>Shine Shine<small>Маскарад, февраль 2026</small></figcaption>
-          </figure>
-          <figure class="black">
-            <blockquote>Получилась классная авторская вечеринка на Новый год, понравилась атмосфера, меню на столах, сама программа.</blockquote>
-            <figcaption>Марта<small>Новый год 2026</small></figcaption>
-          </figure>
+        <div class="about">
+          <p>Организация мероприятий под ключ. Москва, область и вся Россия.</p>
+          <a class="go" href="#contact">Обсудить мероприятие</a>
         </div>
-      </div>
-      <div class="stream">
-        <div class="track">
-          <figure class="black long">
-            <blockquote>Хотим выразить искреннюю благодарность команде организаторов за шикарный вечер в День всех влюблённых. Вы помогли нам почувствовать себя особенными, подарили атмосферу нежности и праздника.</blockquote>
-            <figcaption>Алексей<small>14 февраля 2026</small></figcaption>
-          </figure>
-          <figure class="yellow long">
-            <blockquote>Ребята, спасибо всем за прекрасный праздник! Особая благодарность организаторам, тем, кто готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!</blockquote>
-            <figcaption>Nadezhda Prasolova<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure class="black">
-            <blockquote>Благодарю за организацию чудесного вечера. Были и выступления, и конкурсы, и танцы. Время просто промелькнуло&nbsp;— и вот, уже 5&nbsp;утра.</blockquote>
-            <figcaption>Анастасия Петухова<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure>
-            <blockquote>От всей души выражаю благодарность за отличный праздник! Было очень атмосферно, музыкально, с огоньком!</blockquote>
-            <figcaption>Александр Страхов<small>Новый год 2026</small></figcaption>
-          </figure>
+      </section>
+
+      <section id="idea">
+        <h2><span>Мы не просто создаём события.</span> <span>Мы режиссируем эмоции.</span></h2>
+        <div class="words">
+          <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
+          <p>Объединяя сценический опыт, творчество и профессиональную организацию, мы превращаем события в яркие воспоминания.</p>
         </div>
-      </div>
-    </section>
-    <section class="dark sheet" id="contact">
-      <div class="ghost">Контакты</div>
-      <form>
-        <div>
-          <h2>Контакты</h2>
-          <p>Расскажите о событии, и мы предложим программу.</p>
-          <a class="number" href="tel:+79851405440">+7 985 140-54-40</a>
-          <div class="social"></div>
+      </section>
+
+      <section id="services">
+        <div class="card" aria-live="polite">
+          <h2></h2>
+          <p></p>
+          <a class="go" href="#contact">Обсудить мероприятие</a>
         </div>
-        <fieldset>
-          <label>Имя<input name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
-          </label>
-          <label>Телефон или почта<input name="contact" placeholder="Как с вами связаться" required>
-          </label>
-          <label>Формат мероприятия<select name="format">
-              <option value="">Пока не знаю</option>
-            </select>
-          </label>
-          <label>Город<input name="city" autocomplete="address-level2" placeholder="Москва">
-          </label>
-          <label class="half">Дата<input name="date" autocomplete="off" placeholder="14 июня">
-          </label>
-          <label class="half">Число гостей<input name="guests" autocomplete="off" inputmode="numeric" placeholder="50">
-          </label>
-          <label class="wide">Пожелания<textarea name="message" placeholder="Если уже есть идеи, расскажите"></textarea>
-          </label>
-          <div class="wide">
-            <button class="btn go">Отправить<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        <div class="tables hall"></div>
+      </section>
+
+      <div class="carpet hall"></div>
+
+      <section id="founder">
+        <img class="portrait" src="assets/hero.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mademin в смокинге с микрофоном">
+        <div class="speech">
+          <h2>MADEMIN</h2>
+          <p class="lead">Основатель и идейный вдохновитель MADEVENTS.</p>
+          <p>Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
+          <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
+          <p>Свобода творчества, энергия без границ, чувство ритма и стремление к звёздному уровню&nbsp;— принципы, на которых создан MADEVENTS.</p>
+        </div>
+        <div class="crowd hall"></div>
+      </section>
+
+      <section id="partners">
+        <h2>Нам доверяют</h2>
+        <div class="press"></div>
+        <div class="poses hall"></div>
+      </section>
+
+      <section id="floor">
+        <button class="screen" type="button" aria-label="Смотреть ролик со звуком">
+          <video muted loop playsinline preload="none"></video>
+          <span class="go">Смотреть со звуком</span>
+        </button>
+        <div class="tiles hall"></div>
+      </section>
+
+      <div class="carpet hall back"></div>
+
+      <div class="rooms">
+        <section id="faq">
+          <h2>Спросите у бармена</h2>
+          <div class="bar hall"></div>
+          <p class="answer" aria-live="polite"></p>
+          <div class="asks"></div>
+        </section>
+        <section id="reviews">
+          <h2>Говорят гости</h2>
+          <div class="lounge hall"></div>
+          <figure aria-live="polite">
+            <figcaption></figcaption>
+            <blockquote></blockquote>
+          </figure>
+        </section>
+      </div>
+
+      <section id="contact">
+        <h2>Соберём ваших гостей</h2>
+        <div class="preview hall"></div>
+        <form>
+          <label>Имя<input id="f-name" name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label>
+          <label>Телефон или почта<input id="f-contact" name="contact" placeholder="Как с вами связаться" required></label>
+          <label>Какой праздник<select id="f-format" name="format"><option value="">Пока не знаю</option></select></label>
+          <label class="range">Сколько гостей <output>не знаю</output><input id="f-guests" type="range" min="10" max="300" step="10" value="50"></label>
+          <label>Город<input id="f-city" name="city" autocomplete="address-level2" placeholder="Москва"></label>
+          <label>Дата<input id="f-date" name="date" autocomplete="off" placeholder="14 июня"></label>
+          <label class="wide">Пожелания<textarea id="f-message" name="message" rows="2" placeholder="Если уже есть идеи, расскажите"></textarea></label>
+          <div class="wide send">
+            <button class="big" type="submit">Отправить</button>
             <small>Откроется Telegram с готовым текстом заявки</small>
           </div>
           <div class="spare wide" hidden>
             <p role="status"></p>
-            <a class="btn" href="tel:+79851405440">Позвонить</a>
+            <a href="tel:+79851405440">Позвонить</a>
             <button type="button">Скопировать заявку</button>
             <textarea readonly hidden aria-label="Текст заявки"></textarea>
           </div>
-        </fieldset>
-      </form>
-    </section>
+        </form>
+        <div class="ways">
+          <a class="number" href="tel:+79851405440">+7&nbsp;985 140&#8209;54&#8209;40</a>
+          <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://wa.me/79851405440" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </section>
+    </main>
+
     <footer>
-      <address class="legal">
-        <p>ИП Азамкулов Мухаммадамин Зафарович</p>
-        <p>ИНН 773435149862</p>
-        <p>ОГРНИП 326508100387789</p>
-        <p>Московская обл., г. Раменское</p>
-      </address>
-      <p class="papers">
-        <a href="privacy.html">Обработка данных</a>
-        <button type="button">Настройки куки</button>
-      </p>
+      <p>ИП Азамкулов Мухаммадамин Зафарович. ИНН 773435149862. ОГРНИП 326508100387789. Московская обл., г.&nbsp;Раменское</p>
+      <p><a href="privacy.html">Обработка данных</a> <button type="button" class="cookies">Настройки куки</button></p>
     </footer>
+
     <aside class="notice" aria-label="Куки" hidden>
-      <p></p>
-      <div>
-        <button type="button">Принять</button>
-        <button type="button">Нет</button>
-      </div>
+      <p>Включить Яндекс Метрику? Она ставит куки. <a href="privacy.html">Подробнее</a></p>
+      <button type="button">Принять</button>
+      <button type="button">Нет</button>
     </aside>
+
     <dialog>
-      <button aria-label="Закрыть">×</button>
+      <button type="button" aria-label="Закрыть">×</button>
       <img alt="">
       <video controls controlslist="nodownload" playsinline preload="none"></video>
       <p></p>
     </dialog>
-    <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=54"></script>
+    <script src="crowd.js?v=63"></script>
+    <script src="main.js?v=63"></script>
   </body>
 </html>
