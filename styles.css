@@ -214,7 +214,7 @@ nav {
   background: #101010;
   color: white;
   z-index: 15;
-  font-size: min(10vw,9.2 * var(--svh));
+  font-size: min(10vw,8.2 * var(--svh));
   clip-path: inset(0 0 100%);
   visibility: hidden;
   transition: clip-path .5s,visibility .5s;
@@ -922,6 +922,86 @@ h3 {
   margin-top: 1vw;
 }
 
+/* Отзывы: ряд чёрных карточек, листается вбок */
+#reviews {
+  padding: 9vw 0 8vw;
+}
+
+#reviews header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 var(--e);
+}
+
+#reviews h2 {
+  font-size: 6vw;
+  line-height: .9;
+}
+
+.arrows button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.rail {
+  display: flex;
+  gap: 1.4vw;
+  margin-top: 3.4vw;
+  padding: 0 var(--e);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--e);
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.review {
+  flex: 0 0 28.7vw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.4vw;
+  margin: 0;
+  padding: 2.4vw;
+  border-radius: 4px;
+  background: #101010;
+  color: white;
+  scroll-snap-align: start;
+}
+
+.review blockquote {
+  margin: 0;
+  font-size: max(16px,1.35vw);
+  line-height: 1.5;
+}
+
+.review blockquote:before {
+  content: "«";
+  display: block;
+  color: var(--y);
+  font: 400 max(56px,5vw)/.6 Race,sans-serif;
+  margin-bottom: .22em;
+}
+
+.review figcaption {
+  font: 400 max(24px,2vw)/1 Race,sans-serif;
+  text-transform: uppercase;
+}
+
+.review small {
+  display: block;
+  margin-top: 6px;
+  color: #a5a5a5;
+  font: max(13px,.95vw)/1.3 Arial,sans-serif;
+  text-transform: none;
+}
+
 #faq {
   display: grid;
   grid-template: auto 1fr / 1fr 1fr;
@@ -1491,14 +1571,22 @@ dialog p {
     padding-top: 84px;
   }
 
+  #reviews {
+    padding-top: 100px;
+  }
+
+  .review {
+    flex-basis: 43.5vw;
+  }
+
   /* пункты в два столбца, чтобы не заходили на логотип */
   nav {
-    grid-template-rows: repeat(4,auto);
+    grid-template-rows: repeat(5,auto);
     grid-auto-flow: column;
     justify-content: start;
     column-gap: 9vw;
     padding-top: 90px;
-    font-size: calc(14 * var(--svh));
+    font-size: calc(11.8 * var(--svh));
   }
 
   .btn,button {
@@ -1612,7 +1700,7 @@ dialog p {
 
   nav {
     padding-top: 90px;
-    font-size: min(14.5vw,8.6 * var(--svh));
+    font-size: min(14.5vw,7.7 * var(--svh));
   }
 
   .btn,button {
@@ -1637,6 +1725,25 @@ dialog p {
 
   .shot {
     width: 42.5vw;
+  }
+
+  #reviews {
+    padding: 104px 0 80px;
+  }
+
+  #reviews h2 {
+    font-size: 12.8vw;
+  }
+
+  .rail {
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .review {
+    flex-basis: min(80vw,420px);
+    gap: 28px;
+    padding: 26px 22px 24px;
   }
 
   #philosophy {

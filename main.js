@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=45'];
-const bottleFiles = ['assets/three.min.js', 'champagne.js?v=45'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=46'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=46'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=45').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=46').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -723,7 +723,7 @@ const historySection = select('#history');
 const contactSection = select('#contact');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #reviews h2, .review, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
@@ -824,6 +824,26 @@ function queueFrame() {
   queued ||= requestAnimationFrame(scrollFrame);
 }
 
+// Отзывы: ряд листается пальцем, а стрелки сдвигают его на одну карточку
+{
+  const rail = select('.rail');
+  const [back, next] = selectAll('#reviews .arrows button');
+  const move = side => rail.scrollBy({
+    left: side * (rail.children[1].offsetLeft - rail.children[0].offsetLeft),
+    behavior: calm ? 'auto' : 'smooth'
+  });
+  const update = () => {
+    back.disabled = rail.scrollLeft < 4;
+    next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
+    queueFrame();
+  };
+  back.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  rail.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
 window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
@@ -850,7 +870,7 @@ if (!calm) {
     shown.set(trigger, items);
     rising.observe(trigger);
   };
-  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#faq h2', 'form']
+  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#reviews h2', '.rail', '#faq h2', 'form']
     .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
   reveal(select('footer'), selectAll('footer > *'));
 }
