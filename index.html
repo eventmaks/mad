@@ -12,118 +12,78 @@
     <meta property="og:title" content="MADEVENTS — мероприятия под ключ">
     <meta property="og:url" content="https://madevents.ru/">
     <meta property="og:image" content="https://madevents.ru/assets/share.jpg">
-    <meta name="theme-color" content="#ffffff">
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-    <link rel="preload" href="assets/dela-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/dela-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=63">
+    <link rel="preload" href="assets/display-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/display-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=72">
   </head>
   <body>
-    <header>
-      <a class="name" href="#entrance">MADEVENTS</a>
-      <button class="plan-button" type="button" aria-expanded="false" aria-controls="plan">План</button>
+    <canvas id="clock" aria-hidden="true"></canvas>
+    <header id="top">
+      <button class="hours-button" type="button" aria-expanded="false" aria-controls="hours" aria-label="Разделы сайта"></button>
+      <a href="#contact">Заявка</a>
     </header>
-
-    <nav id="plan" aria-label="План сайта" hidden>
-      <a href="#entrance" style="grid-area:a">Вход</a>
-      <a href="#idea" style="grid-area:b">Философия</a>
-      <a href="#services" style="grid-area:c">Услуги</a>
-      <a href="#founder" style="grid-area:d">Основатель</a>
-      <a href="#partners" style="grid-area:e">Нам доверяют</a>
-      <a href="#floor" style="grid-area:f">Видео и фото</a>
-      <a href="#faq" style="grid-area:g">Вопросы</a>
-      <a href="#reviews" style="grid-area:h">Отзывы</a>
-      <a href="#contact" style="grid-area:i">Заявка</a>
-    </nav>
+    <nav id="hours" aria-label="Разделы сайта" hidden></nav>
 
     <main>
-      <section id="entrance">
-        <h1><span>MAD</span><span>EVENTS</span></h1>
-        <div class="hall" id="arena"></div>
-        <div class="order">
-          <p class="wish">Устроим <span id="wish">свадьбу</span></p>
-          <div class="kinds" role="group" aria-label="Какой праздник показать"></div>
-        </div>
-        <div class="about">
-          <p>Организация мероприятий под ключ. Москва, область и вся Россия.</p>
-          <a class="go" href="#contact">Обсудить мероприятие</a>
+      <section class="hour" id="now" data-photo="video">
+        <div class="caption">
+          <h1>MADEVENTS</h1>
+          <p>Организация мероприятий под ключ.<br>Москва, область и вся Россия.</p>
+          <a href="#services">Листайте, время пойдёт</a>
         </div>
       </section>
 
-      <section id="idea">
-        <h2><span>Мы не просто создаём события.</span> <span>Мы режиссируем эмоции.</span></h2>
-        <div class="words">
-          <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
-          <p>Объединяя сценический опыт, творчество и профессиональную организацию, мы превращаем события в яркие воспоминания.</p>
-        </div>
+      <section class="hour" id="services" data-time="16:00" data-photo="assets/hour-16.webp" data-focus=".5 .55">
+        <div class="caption"><h2>Готовим</h2><p>Берём всю подготовку на себя, вы приходите на готовый праздник.</p></div>
+      </section>
+      <section class="body services">
+        <div class="list"></div>
+        <p class="detail" aria-live="polite"></p>
       </section>
 
-      <section id="services">
-        <div class="card" aria-live="polite">
-          <h2></h2>
-          <p></p>
-          <a class="go" href="#contact">Обсудить мероприятие</a>
-        </div>
-        <div class="tables hall"></div>
+      <section class="hour" id="founder" data-time="19:00" data-photo="assets/hour-19.webp" data-focus=".5 .3">
+        <div class="caption"><h2>Встречаем</h2></div>
       </section>
-
-      <div class="carpet hall"></div>
-
-      <section id="founder">
-        <img class="portrait" src="assets/hero.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mademin в смокинге с микрофоном">
-        <div class="speech">
-          <h2>MADEMIN</h2>
-          <p class="lead">Основатель и идейный вдохновитель MADEVENTS.</p>
-          <p>Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
+      <section class="body founder">
+        <img src="assets/hero.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mademin в смокинге с микрофоном">
+        <div>
+          <h3>Ваш вечер ведёт MADEMIN</h3>
+          <p>Основатель и идейный вдохновитель MADEVENTS. Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
           <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
-          <p>Свобода творчества, энергия без границ, чувство ритма и стремление к звёздному уровню&nbsp;— принципы, на которых создан MADEVENTS.</p>
+          <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
         </div>
-        <div class="crowd hall"></div>
       </section>
 
-      <section id="partners">
-        <h2>Нам доверяют</h2>
-        <div class="press"></div>
-        <div class="poses hall"></div>
+      <section class="hour" id="idea" data-time="21:00" data-photo="video">
+        <div class="caption"><h2>Начинаем</h2><p>Мы не просто создаём события. Мы&nbsp;режиссируем эмоции.</p><button class="watch" type="button">Смотреть со звуком</button></div>
       </section>
 
-      <section id="floor">
-        <button class="screen" type="button" aria-label="Смотреть ролик со звуком">
-          <video muted loop playsinline preload="none"></video>
-          <span class="go">Смотреть со звуком</span>
-        </button>
-        <div class="tiles hall"></div>
+      <section class="hour" id="photos" data-time="00:00" data-photo="assets/hour-00.webp" data-focus=".5 .62">
+        <div class="caption"><h2>Танцуем</h2></div>
+      </section>
+      <section class="body photos"><div class="film"></div></section>
+
+      <section class="hour" id="reviews" data-time="05:00" data-photo="assets/hour-05.webp" data-focus=".9 .14" data-zoom="1.3">
+        <div class="caption"><h2>Обнимаемся</h2></div>
+      </section>
+      <section class="body reviews">
+        <blockquote></blockquote>
+        <div class="guests"></div>
+        <div class="partners"><h3>Нам доверяют</h3><div class="logos"></div></div>
       </section>
 
-      <div class="carpet hall back"></div>
-
-      <div class="rooms">
-        <section id="faq">
-          <h2>Спросите у бармена</h2>
-          <div class="bar hall"></div>
-          <p class="answer" aria-live="polite"></p>
-          <div class="asks"></div>
-        </section>
-        <section id="reviews">
-          <h2>Говорят гости</h2>
-          <div class="lounge hall"></div>
-          <figure aria-live="polite">
-            <figcaption></figcaption>
-            <blockquote></blockquote>
-          </figure>
-        </section>
-      </div>
-
-      <section id="contact">
-        <h2>Соберём ваших гостей</h2>
-        <div class="preview hall"></div>
+      <section class="hour" id="contact" data-time="10:00" data-photo="assets/hour-10.webp" data-focus=".5 .42">
+        <div class="caption"><h2>Когда ваш вечер?</h2></div>
+      </section>
+      <section class="body contact">
         <form>
+          <label>Дата<input id="f-date" name="date" autocomplete="off" placeholder="14 июня"></label>
+          <label>Какой праздник<select id="f-format" name="format"><option value="">Пока не знаю</option></select></label>
+          <label>Сколько гостей<input id="f-guests" name="guests" autocomplete="off" inputmode="numeric" placeholder="50"></label>
+          <label>Город<input id="f-city" name="city" autocomplete="address-level2" placeholder="Москва"></label>
           <label>Имя<input id="f-name" name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label>
           <label>Телефон или почта<input id="f-contact" name="contact" placeholder="Как с вами связаться" required></label>
-          <label>Какой праздник<select id="f-format" name="format"><option value="">Пока не знаю</option></select></label>
-          <label class="range">Сколько гостей <output>не знаю</output><input id="f-guests" type="range" min="10" max="300" step="10" value="50"></label>
-          <label>Город<input id="f-city" name="city" autocomplete="address-level2" placeholder="Москва"></label>
-          <label>Дата<input id="f-date" name="date" autocomplete="off" placeholder="14 июня"></label>
           <label class="wide">Пожелания<textarea id="f-message" name="message" rows="2" placeholder="Если уже есть идеи, расскажите"></textarea></label>
           <div class="wide send">
             <button class="big" type="submit">Отправить</button>
@@ -136,6 +96,7 @@
             <textarea readonly hidden aria-label="Текст заявки"></textarea>
           </div>
         </form>
+        <div class="faq"></div>
         <div class="ways">
           <a class="number" href="tel:+79851405440">+7&nbsp;985 140&#8209;54&#8209;40</a>
           <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a>
@@ -162,7 +123,6 @@
       <video controls controlslist="nodownload" playsinline preload="none"></video>
       <p></p>
     </dialog>
-    <script src="crowd.js?v=63"></script>
-    <script src="main.js?v=63"></script>
+    <script src="main.js?v=72"></script>
   </body>
 </html>

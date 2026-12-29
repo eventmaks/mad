@@ -1,3 +1,7 @@
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mix = (a, b, k) => a + (b - a) * k;
+const limit = (value, low, high) => Math.min(high, Math.max(low, value));
+const smooth = (from, to, value) => { const k = limit((value - from) / (to - from), 0, 1); return k * k * (3 - 2 * k); };
 const select = (query, root = document) => root.querySelector(query);
 const selectAll = (query, root = document) => [...root.querySelectorAll(query)];
 const phone = matchMedia('(max-width: 820px), (max-aspect-ratio: 1)');
@@ -21,102 +25,271 @@ function fitScreen() {
 }
 fitScreen();
 addEventListener('resize', fitScreen);
+/* ---------- Часы ----------
+   На каждом «часе» цифры вырастают на весь экран, внутри них фото или видео.
+   Между часами они сжимаются в маленькие часы в углу, и время бежит вместе с прокруткой. */
+const canvas = select('#clock');
+const pen = canvas.getContext('2d');
+const root = document.documentElement;
+const hourButton = select('.hours-button');
 
-// План сайта
-const planButton = select('.plan-button');
-const plan = select('#plan');
-function openPlan(open) {
-  plan.hidden = !open;
-  planButton.setAttribute('aria-expanded', open);
-  planButton.textContent = open ? 'Закрыть' : 'План';
-  document.documentElement.style.overflow = open ? 'hidden' : '';
+// Небо: [минуты от полуночи, цвет]. Сутки замкнуты: 30:00 это 6 утра
+const sky = [
+  [360, '#ffb9ae'], [480, '#ffffff'], [965, '#ffffff'], [1030, '#ffc51f'], [1100, '#ff8a2a'], [1140, '#ff6f2c'], [1190, '#f0453a'], [1250, '#a3183f'],
+  [1310, '#3a0d2c'], [1400, '#0b0713'], [1450, '#000000'], [1600, '#050d24'], [1690, '#23427d'], [1735, '#ff9fb0'], [1800, '#ffb9ae']
+].map(([at, color]) => [at, [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16))]);
+function skyAt(time) {
+  const minute = ((time - 360) % 1440 + 1440) % 1440 + 360;
+  let i = 0;
+  while (i < sky.length - 2 && sky[i + 1][0] < minute) i++;
+  const k = limit((minute - sky[i][0]) / (sky[i + 1][0] - sky[i][0]), 0, 1);
+  return sky[i][1].map((part, n) => Math.round(mix(part, sky[i + 1][1][n], k)));
 }
-planButton.onclick = () => openPlan(plan.hidden);
-plan.onclick = event => { if (event.target.closest('a')) openPlan(false); };
-addEventListener('keydown', event => { if (event.key === 'Escape' && !plan.hidden) openPlan(false); });
 
-// Табличка с названием появляется, когда большое слово на входе ушло вверх
-const header = select('header');
-new IntersectionObserver(([entry]) => header.classList.toggle('inside', !entry.isIntersecting)).observe(select('h1'));
+// Видео для цифр: играет без звука, пока его видно
+const reel = document.createElement('video');
+Object.assign(reel, { muted: true, loop: true, playsInline: true, preload: 'none' });
+reel.setAttribute('playsinline', '');
+const tall = innerWidth < innerHeight;
+reel.src = tall ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
+const poster = new Image();
+poster.src = tall ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp';
+poster.onload = () => paint();
 
-// Праздники: [в списке, «Устроим …», расстановка гостей]
-const kinds = [
-  ['Свадьба', 'свадьбу', 'wedding'],
-  ['Корпоратив', 'корпоратив', 'banquet'],
-  ['Юбилей', 'юбилей', 'birthday'],
-  ['Вечеринка', 'вечеринку', 'party'],
-  ['Фестиваль', 'фестиваль', 'festival'],
-  ['Презентация', 'презентацию', 'talk'],
-  ['Новый год', 'Новый год', 'newyear']
-];
-const arena = select('#arena');
-const mainHall = new Hall(arena, { plan: 'wedding', count: (w, h) => limit(Math.round(w * h / 4600), 38, 150) });
-const kindButtons = kinds.map(([name, , scene], index) => {
-  const button = make('button', '', name);
-  button.onclick = () => { showKind(index); clearInterval(turn); };
-  select('.kinds').append(button);
-  return button;
+const stops = selectAll('.hour').map(node => {
+  const stop = { node, zoom: +node.dataset.zoom || 1, video: node.dataset.photo === 'video', focus: (node.dataset.focus || '.5 .5').split(' ').map(Number) };
+  if (node.dataset.time) stop.minute = +node.dataset.time.slice(0, 2) * 60;
+  return stop;
 });
-let kind = 0;
-function showKind(index) {
-  kind = index;
-  press(kindButtons, kindButtons[index]);
-  select('#wish').textContent = kinds[index][1];
-  const row = select('.kinds');
-  row.scrollTo({ left: kindButtons[index].offsetLeft - row.offsetLeft - 60, behavior: 'smooth' });
-  if (mainHall.plan !== kinds[index][2]) mainHall.set(kinds[index][2], mainHall.count);
+// первый экран показывает настоящее время посетителя
+function realMinute() {
+  const now = new Date();
+  const minute = now.getHours() * 60 + now.getMinutes();
+  return minute > 930 ? minute - 1440 : minute;
 }
-showKind(0);
-// Пока никто не выбрал, праздники сменяются сами
-const turn = calm ? 0 : setInterval(() => {
-  if (mainHall.live && !document.hidden && plan.hidden) showKind((kind + 1) % kinds.length);
-}, 7500);
+stops[0].minute = realMinute();
+stops.forEach((stop, i) => { if (i > 1 && stop.minute < stops[i - 1].minute) stop.minute += 1440; });
 
-// Гости смотрят на курсор, а нажатие на пол поднимает им руки
-function liven(place, hall) {
-  place.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    const box = place.getBoundingClientRect();
-    hall.quiet = false;
-    hall.eye = { x: event.clientX - box.left, y: event.clientY - box.top };
+const probe = make('div', 'probe');
+document.body.append(probe);
+let W = 0;
+let H = 0;
+let scale = 1;
+let glyph = null;
+let narrow = false;
+const small = 40;
+function measure() {
+  W = root.clientWidth;
+  H = probe.offsetHeight;
+  scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  canvas.style.height = H + 'px';
+  pen.font = '400 1000px Race, sans-serif';
+  glyph = {
+    wide: Math.max(...[...'0123456789'].map(digit => pen.measureText(digit).width)) / 1000,
+    dots: pen.measureText(':').width / 1000,
+    cap: pen.measureText('0').actualBoundingBoxAscent / 1000
+  };
+  glyph.row = 4 * glyph.wide + glyph.dots;
+  narrow = W < H * 0.9;
+  const edge = Math.max(W * 0.04, 18);
+  stops.forEach(stop => {
+    // цифры занимают всё место между шапкой и подписью
+    const caption = select('.caption', stop.node);
+    const room = caption.offsetTop - 64 - (narrow ? 18 : 28);
+    const size = narrow ? Math.min((W - edge * 2) / (2 * glyph.wide), room / (2.07 * glyph.cap)) : Math.min((W - edge * 2) / glyph.row, room / glyph.cap);
+    const wide = (narrow ? 2 * glyph.wide : glyph.row) * size;
+    const high = (narrow ? 2.07 : 1) * glyph.cap * size;
+    stop.at = stop.node.offsetTop;
+    stop.big = { size, x: narrow ? edge : (W - wide) / 2, y: 64 + (room - high) / 2 };
+    if (narrow) stop.big.x = (W - wide) / 2;
   });
-  place.addEventListener('pointerleave', () => { hall.eye = null; hall.quiet = false; });
-  place.addEventListener('click', event => {
-    const box = place.getBoundingClientRect();
-    hall.cheer(event.clientX - box.left, event.clientY - box.top);
-  });
+  corner = { size: small, x: edge, y: 18 };
+  hourButton.style.cssText = `left:${edge - 10}px;width:${glyph.row * small + 20}px`;
 }
-liven(arena, mainHall);
+let corner = null;
 
-// Философия: гости стоят вокруг слов и слушают
-const idea = select('#idea');
-idea.classList.add('hall');
-const ideaHall = new Hall(idea, {
-  count: 1,
-  from: 'edges',
-  shade: 'rgb(90 0 14/.35)',
-  plan(w, h, u) {
-    const random = seeded(5);
-    const slots = [];
-    const texts = selectAll('h2, .words', idea).map(node => {
-      const box = node.getBoundingClientRect();
-      const home = idea.getBoundingClientRect();
-      return [box.left - home.left - 2.6 * u, box.top - home.top - 2.6 * u, box.right - home.left + 2.6 * u, box.bottom - home.top + 2.6 * u];
-    });
-    const want = phone.matches ? 46 : 120;
-    for (let tries = 0; slots.length < want && tries < 5000; tries++) {
-      const x = mix(u, w - u, random());
-      const y = mix(1.4 * u, h - 1.4 * u, random());
-      if (texts.some(([left, top, right, bottom]) => x > left && x < right && y > top && y < bottom)) continue;
-      if (slots.some(slot => Math.hypot(slot.x - x, slot.y - y) < 2.9 * u)) continue;
-      slots.push({ x, y, a: facing(x, y, w / 2, h / 2), p: 'stand', look: [0, 2, 3, 5, 7, 9, 10, 12, 13, 14, 15][slots.length % 11] });
-    }
-    return { slots };
+// Где мы сейчас: время, насколько цифры раскрыты и какой час ближе
+function state() {
+  const y = scrollY;
+  let i = 0;
+  while (i < stops.length - 2 && stops[i + 1].at <= y) i++;
+  const from = stops[i];
+  const to = stops[i + 1];
+  const way = limit((y - from.at) / (to.at - from.at), 0, 1);
+  const hold = 0.16 * H / (to.at - from.at); // у самого часа время стоит
+  const minute = mix(from.minute, to.minute, limit((way - hold) / (1 - 2 * hold), 0, 1));
+  const near = way < 0.5 ? from : to;
+  const d = (y - near.at) / H;
+  const open = d < 0 ? 1 - smooth(0.03, 0.36, -d) : 1 - smooth(0.04, 0.44, d);
+  return { minute, open: near === stops[0] && d <= 0 ? 1 : open, near, d };
+}
+
+// Фото накрывает только сами цифры, поэтому в них помещается почти весь кадр
+function cover(source, sw, sh, stop, box, zoom) {
+  const k = Math.max(box.w / sw, box.h / sh) * zoom;
+  const w = sw * k;
+  const h = sh * k;
+  pen.drawImage(source, box.x + (box.w - w) * stop.focus[0], box.y + (box.h - h) * stop.focus[1], w, h);
+}
+
+let ink = '';
+let tone = '';
+let shown = {};
+let time = null; // время на циферблате: догоняет прокрутку и останавливается на целой минуте
+let moved = 0; // когда последний раз листали
+let menu = 0; // открытый список часов убирает большие цифры
+function paint() {
+  if (!glyph) return true;
+  const now = shown = state();
+  const still = performance.now() - moved > 130;
+  const goal = still || calm ? Math.round(now.minute) : now.minute;
+  time = time === null || calm || Math.abs(goal - time) < 0.01 ? goal : time + (goal - time) * 0.28;
+  const wanted = root.classList.contains('open') ? 1 : 0;
+  menu = calm || Math.abs(wanted - menu) < 0.01 ? wanted : menu + (wanted - menu) * 0.22;
+  const open = now.open * (1 - menu);
+
+  const color = skyAt(time);
+  const next = `rgb(${color})`;
+  if (next !== tone) {
+    tone = next;
+    root.style.setProperty('--sky', next);
   }
-});
-liven(idea, ideaHall);
+  const [r, g, b] = color.map(part => (part / 255) ** 2.2);
+  const black = r * 0.21 + g * 0.72 + b * 0.07 > 0.19; // чёрный или белый текст: что лучше читается
+  if (ink !== (black ? '#0c0c0e' : '#ffffff')) {
+    ink = black ? '#0c0c0e' : '#ffffff';
+    root.style.setProperty('--ink', ink);
+    root.style.setProperty('--paper', black ? '#ffffff' : '#0c0c0e');
+  }
 
-// Банкетный зал: за каждым столом услуга
+  pen.setTransform(scale, 0, 0, scale, 0, 0);
+  pen.globalCompositeOperation = 'source-over';
+  pen.globalAlpha = 1;
+  pen.clearRect(0, 0, W, H);
+  pen.fillStyle = ink;
+  pen.textAlign = 'center';
+  const day = ((time % 1440) + 1440) % 1440;
+  const minutes = day % 60;
+  const hours = Math.floor(day / 60);
+  // барабаны: старшая цифра едет, только пока младшая проходит через ноль
+  const ones = minutes % 10;
+  const tens = Math.floor(minutes / 10) + limit(ones - 9, 0, 1);
+  const hourRoll = limit(minutes - 59, 0, 1);
+  const wheel = [
+    [Math.floor(hours / 10), Math.floor((hours + 1) % 24 / 10), hours % 10 === 9 || hours === 23 ? hourRoll : 0],
+    [hours % 10, (hours + 1) % 24 % 10, hourRoll],
+    [Math.floor(tens) % 6, (Math.floor(tens) + 1) % 6, tens % 1],
+    [Math.floor(ones), (Math.floor(ones) + 1) % 10, ones % 1]
+  ];
+
+  const { big } = now.near;
+  const f = mix(corner.size, big.size, open);
+  const x = mix(corner.x, big.x, open);
+  const y = mix(corner.y, big.y, open);
+  const wide = glyph.wide * f;
+  const high = glyph.cap * f;
+  const dots = glyph.dots * f;
+  // на телефоне минуты стоят под часами, а в углу становятся справа от них
+  const aside = narrow ? 1 - smooth(0.12, 0.26, open) : 1;
+  const below = narrow ? smooth(0, 0.12, open) : 0;
+  pen.font = `400 ${f}px Race, sans-serif`;
+  if (aside === 1 && below === 0 && (open < 1 || calm || Date.now() % 2000 < 1300)) pen.fillText(':', x + 2 * wide + dots / 2, y + high * 0.93);
+  wheel.forEach(([a, b, k], n) => {
+    const left = x + (n % 2) * wide + (n > 1 ? aside * (2 * wide + dots) : 0);
+    const top = y + (n > 1 ? below * 1.07 * high : 0);
+    pen.save();
+    pen.beginPath();
+    pen.rect(left - wide * 0.02, top - high * 0.012, wide * 1.04, high * 1.024);
+    pen.clip();
+    pen.fillText(a, left + wide / 2, top + high - k * high * 1.12);
+    if (k > 0) pen.fillText(b, left + wide / 2, top + high + (1 - k) * high * 1.12);
+    pen.restore();
+  });
+
+  if (open > 0.02) {
+    const box = { x, y, w: narrow ? mix(4, 2, below) * wide : 4 * wide + dots, h: (1 + below * 1.07) * high };
+    pen.globalCompositeOperation = 'source-atop';
+    pen.globalAlpha = smooth(0.02, 0.4, open);
+    const zoom = (narrow ? 1 : now.near.zoom) * (1.03 + 0.14 * Math.abs(now.d));
+    const picture = now.near.image;
+    if (now.near.video) {
+      if (reel.readyState > 1) cover(reel, reel.videoWidth, reel.videoHeight, now.near, box, zoom);
+      else if (poster.complete && poster.naturalWidth) cover(poster, poster.naturalWidth, poster.naturalHeight, now.near, box, zoom);
+    } else if (picture?.complete && picture.naturalWidth) cover(picture, picture.naturalWidth, picture.naturalHeight, now.near, box, zoom);
+    if (!black) { // тёмное фото на тёмном небе чуть светлее, чтобы время читалось
+      pen.fillStyle = 'rgba(255, 255, 255, .17)';
+      pen.fillRect(0, 0, W, H);
+    }
+    pen.globalCompositeOperation = 'source-over';
+    pen.globalAlpha = 1;
+  }
+  return still && time === goal && menu === wanted;
+}
+
+// Фото для следующего часа загружаем заранее, видео играет только на своих часах
+function feed() {
+  const index = stops.indexOf(shown.near);
+  [index, index + 1].forEach(i => {
+    const stop = stops[i];
+    if (!stop || stop.video || stop.image) return;
+    stop.image = new Image();
+    stop.image.onload = paint;
+    stop.image.src = stop.node.dataset.photo;
+  });
+  const play = shown.near.video && shown.open > 0.02 && !document.hidden && !calm && !select('dialog').open;
+  if (play && reel.paused) reel.play().catch(() => {});
+  if (!play && !reel.paused) reel.pause();
+  return play;
+}
+
+let queued = false;
+let painted = 0;
+let settled = false;
+function loop() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(at => {
+    queued = false;
+    if (settled && at - painted < 30) return loop(); // стоим на месте: видео хватает 30 кадров
+    painted = at;
+    settled = paint();
+    if (feed() || !settled) loop();
+  });
+}
+addEventListener('scroll', () => { moved = performance.now(); settled = false; loop(); }, { passive: true });
+document.addEventListener('visibilitychange', loop);
+setInterval(() => { // двоеточие мигает, а первый экран идёт по настоящим часам
+  if (document.hidden || shown.open < 1) return;
+  stops[0].minute = realMinute();
+  loop();
+}, calm ? 30000 : 500);
+new ResizeObserver(() => { measure(); loop(); }).observe(document.body);
+document.fonts.load('400 100px Race', '0:').then(() => { measure(); loop(); });
+measure();
+loop();
+
+// Разделы: нажатие на часы открывает список часов
+const hoursPlace = select('#hours');
+[['#now', 'Начало', 'Сейчас'], ['#services', 'Услуги', '16:00'], ['#founder', 'Ведущий MADEMIN', '19:00'], ['#idea', 'Видео и философия', '21:00'], ['#photos', 'Фотографии', '00:00'], ['#reviews', 'Отзывы и клиенты', '05:00'], ['#contact', 'Заявка и вопросы', '10:00']].forEach(([to, name, time]) => {
+  const link = make('a');
+  link.href = to;
+  link.append(make('b', '', time), name);
+  hoursPlace.append(link);
+});
+function openHours(open) {
+  hoursPlace.hidden = !open;
+  hourButton.setAttribute('aria-expanded', open);
+  root.classList.toggle('open', open);
+  settled = false;
+  loop();
+}
+hourButton.onclick = () => openHours(hoursPlace.hidden);
+hoursPlace.onclick = () => openHours(false);
+addEventListener('keydown', event => { if (event.key === 'Escape') openHours(false); });
+
+// 16:00 Услуги
 const stories = [
   {
     name: 'Организация',
@@ -147,86 +320,104 @@ const stories = [
     text: 'Фотограф и видеограф, чтобы пережить этот вечер ещё раз. Снимем портреты гостей, обработаем снимки, смонтируем ролик о событии и короткие видео для соцсетей.'
   }
 ];
-const tables = select('.tables');
-const card = select('.card');
-const tableButtons = stories.map(story => {
-  const button = make('button');
-  button.innerHTML = story.name.replace('Шоу и артисты', 'Шоу<br>и артисты').replace('Фото и видео', 'Фото<br>и видео');
-  button.onclick = () => pick(story, button);
-  tables.append(button);
+const list = select('.list');
+const detail = select('.detail');
+const lines = stories.map(story => {
+  const button = make('button', '', story.name);
+  const show = () => {
+    press(lines, button);
+    detail.textContent = tidy(story.text);
+    if (phone.matches) button.after(detail);
+  };
+  button.onclick = show;
+  button.onpointerenter = event => { if (event.pointerType === 'mouse') show(); };
+  list.append(button);
   return button;
 });
-const tableHall = new Hall(tables, {
-  count: 1,
-  from: 'near',
-  plan(w, h, u) {
-    const slots = [];
-    tableButtons.forEach((button, index) => {
-      // offset не зависит от увеличения выбранного стола, а сдвиг столов на телефоне прибавляем сами
-      const r = button.offsetWidth / 2;
-      const x = button.offsetLeft + r;
-      const y = button.offsetTop + r + (phone.matches && index % 2 ? r * 0.88 : 0);
-      const seats = Math.floor(TAU * (r + 1.5 * u) / (3.5 * u));
-      for (let i = 0; i < seats; i++) {
-        if ((i * 5 + index * 3) % 11 === 0) continue; // пара мест свободна
-        const a = i / seats * TAU + index;
-        slots.push({ x: x + Math.sin(a) * (r + 1.7 * u), y: y - Math.cos(a) * (r + 1.7 * u), a: a + Math.PI, p: 'sit', chair: true, table: index });
-      }
-    });
-    return { slots };
-  }
-});
-function pick(story, button) {
-  press(tableButtons, button);
-  select('h2', card).textContent = story.name;
-  select('p', card).textContent = tidy(story.text);
-  const table = tableButtons.indexOf(button);
-  tableHall.guests.forEach((guest, i) => { if (guest.slot.table === table) guest.cheer = performance.now() / 1000 + (i % 5) * 0.06; });
-  tableHall.quiet = false;
+lines[0].click();
+
+// Просмотр фото и видео
+const dialog = select('dialog');
+const fullVideo = select('video', dialog);
+function showPhoto(source, text) {
+  dialog.classList.remove('watching');
+  select('img', dialog).src = source;
+  select('p', dialog).textContent = text;
+  dialog.showModal();
 }
-pick(stories[0], tableButtons[0]);
+dialog.onclick = event => { if (event.target !== fullVideo) dialog.close(); };
+dialog.onclose = () => fullVideo.pause();
+// Фото и видео нельзя сохранить через меню, долгим нажатием или перетащить на компьютер
+for (const name of ['contextmenu', 'dragstart']) {
+  document.addEventListener(name, event => { if (event.target.closest('img, video, .film, dialog')) event.preventDefault(); });
+}
+select('.watch').onclick = () => {
+  const source = phone.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
+  if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
+  dialog.classList.add('watching');
+  select('p', dialog).textContent = 'MADEVENTS';
+  dialog.showModal();
+  fullVideo.currentTime = 0;
+  fullVideo.play().catch(() => {});
+};
 
-// Красные дорожки: гости идут из зала в зал
-selectAll('.carpet').forEach((carpet, number) => {
-  const way = number % 2 ? -1 : 1;
-  new Hall(carpet, {
-    count: 1,
-    shade: 'rgb(90 0 14/.35)',
-    plan(w, h, u) {
-      const random = seeded(11 + number);
-      const total = Math.ceil(w / (7.5 * u));
-      const slots = Array.from({ length: total }, (_, i) => ({ at: (i + random() * 0.6) / total, y: h * (i % 2 ? 0.36 : 0.66) + random() * u, a: way * RIGHT, p: 'march', look: [0, 3, 5, 2, 12, 9, 14, 7][i % 8] }));
-      const long = w + 8 * u;
-      const move = t => slots.forEach(slot => { slot.x = ((slot.at * long + t * 4.4 * u) % long) * way + (way < 0 ? w + 4 * u : -4 * u); });
-      move(performance.now() / 1000);
-      return { slots, move };
-    }
-  });
+// 00:00 Фотографии: лента, её листают вбок
+const film = select('.film');
+[
+  ['dance', 'Mademin танцует у пульта под диско-шарами'], ['singers', 'Mademin и артистки на сцене'], ['toast', 'Гостья с бокалом у стола с закусками'],
+  ['roof', 'Диджей-сет на крыше с видом на ночной город'], ['entrance', 'Mademin среди гостей'], ['awards', 'Награждение на сцене'], ['set', 'Mademin за пультом'], ['stage', 'Сцена и зал во время вечера']
+].forEach(([name, text]) => {
+  const button = make('button');
+  const image = new Image();
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.alt = text;
+  image.src = 'assets/gallery-' + name + '.webp';
+  if (['toast', 'entrance'].includes(name)) button.className = 'tall';
+  button.append(image);
+  button.onclick = () => { if (!dragged) showPhoto('assets/gallery-' + name + '.webp', text); };
+  film.append(button);
 });
-
-// Сцена: зал смотрит на ведущего
-const crowdHall = new Hall(select('.crowd'), {
-  count: 1,
-  dark: true,
-  shade: 'rgb(0 0 0/.45)',
-  from: 'below',
-  plan(w, h, u) {
-    const random = seeded(3);
-    const slots = [];
-    const focus = phone.matches ? w * 0.5 : w * 0.36;
-    for (let row = 0; (row + 1) * 2.9 * u < h; row++) {
-      for (let x = (row % 2 ? 2.9 : 1.5) * u; x < w - u; x += 2.9 * u) {
-        if (random() < 0.1) continue;
-        const place = { x: x + (random() - 0.5) * u, y: (row + 0.75) * 2.9 * u + (random() - 0.5) * 0.6 * u };
-        slots.push({ ...place, a: facing(place.x, place.y, focus, -h * 0.9), p: random() < 0.3 ? 'jump' : 'stand', beat: random() });
-      }
-    }
-    return { slots };
-  }
+let dragged = false;
+let grip = null;
+film.addEventListener('pointerdown', event => {
+  dragged = false;
+  if (event.pointerType === 'mouse') grip = { x: event.clientX, left: film.scrollLeft };
 });
-liven(select('.crowd'), crowdHall);
+addEventListener('pointermove', event => {
+  if (!grip) return;
+  const gone = event.clientX - grip.x;
+  if (Math.abs(gone) > 6) { dragged = true; film.classList.add('drag'); }
+  film.scrollLeft = grip.left - gone;
+});
+addEventListener('pointerup', () => { grip = null; film.classList.remove('drag'); });
 
-// Пресс-волл: [файл в assets/partners, название, ширина : высота]
+// 05:00 Отзывы: имя гостя открывает его слова
+const reviews = [
+  ['Анастасия Петухова', 'Новый год 2026', 'Благодарю за организацию чудесного вечера. Были и выступления, и конкурсы, и танцы. Время просто промелькнуло — и вот, уже 5 утра.'],
+  ['Mariya', 'Новый год 2026', 'Ребята, вы снова взорвали мозг! Этот новый год просто огонь: и конкурсы безумные, и музыка топ, и еда разнообразная. Спасибо, что делаете наши праздники такими незабываемыми.'],
+  ['Алексей', '14 февраля 2026', 'Хотим выразить искреннюю благодарность команде организаторов за шикарный вечер в День всех влюблённых. Вы помогли нам почувствовать себя особенными, подарили атмосферу нежности и праздника.'],
+  ['Юлия Голышева', 'Новый год 2026', 'Вами проделана огромная работа, продумано всё до мелочей, чтобы мы все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность — всё предусмотрено. Потрясающее мероприятие!'],
+  ['Shine Shine', 'Маскарад, февраль 2026', 'Благодарю за приглашение на вечеринку в маскарадном стиле! Красивый лофт, гости в нарядных костюмах! Всё понравилось.'],
+  ['Александр Страхов', 'Новый год 2026', 'От всей души выражаю благодарность за отличный праздник! Было очень атмосферно, музыкально, с огоньком!'],
+  ['Nadezhda Prasolova', 'Новый год 2026', 'Ребята, спасибо всем за прекрасный праздник! Особая благодарность организаторам, тем, кто готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!'],
+  ['Марта', 'Новый год 2026', 'Получилась классная авторская вечеринка на Новый год, понравилась атмосфера, меню на столах, сама программа.']
+];
+const quote = select('blockquote');
+const names = reviews.map(([who, when, words]) => {
+  const button = make('button', '', who);
+  button.append(make('small', '', when));
+  button.onclick = () => {
+    press(names, button);
+    quote.textContent = tidy(words).replace(/ — /g, '\u00a0— ');
+    if (!calm) quote.animate({ opacity: [0, 1], translate: ['0 24px', '0 0'] }, { duration: 420, easing: 'ease-out' });
+  };
+  select('.guests').append(button);
+  return button;
+});
+names[0].click();
+
+// Логотипы: [файл в assets/partners, название, ширина : высота]
 const partners = [
   ['megafon', 'МегаФон', 5.61],
   ['ozon', 'Ozon', 4.59],
@@ -246,131 +437,20 @@ const partners = [
   ['nanosoft', 'Нанософт', 4.05],
   ['trueconf', 'TrueConf', 4.05]
 ];
-const wall = select('.press');
 partners.forEach(([file, name, ratio]) => {
-  const cell = make('div');
   const logo = new Image();
   logo.loading = 'lazy';
   logo.decoding = 'async';
   logo.src = 'assets/partners/' + file + '.webp';
   logo.alt = name;
-  // одинаковая площадь, чтобы широкие и высокие логотипы смотрелись ровно
   logo.style.setProperty('--size', Math.min(1, Math.sqrt(ratio / 5.6)).toFixed(3));
   logo.style.setProperty('--ratio', ratio);
+  const cell = make('div');
   cell.append(logo);
-  wall.append(cell);
-});
-const own = make('div');
-own.append(make('b', '', 'MADEVENTS'));
-wall.append(own);
-const flash = make('div', 'flash');
-select('.poses').append(flash);
-const poses = new Hall(select('.poses'), {
-  count: 1,
-  size: 1.45,
-  plan(w, h, u) {
-    const slots = [];
-    const groups = phone.matches ? [0.27, 0.74] : [0.13, 0.38, 0.65, 0.88];
-    groups.forEach((at, group) => {
-      const size = [3, 2, 4, 2][group];
-      for (let i = 0; i < size; i++) slots.push({ x: w * at + (i - (size - 1) / 2) * 2.7 * u, y: 2.4 * u, a: Math.PI, p: group === 2 && i % 3 === 0 ? 'up' : 'stand', look: [[1, 0, 4], [6, 2], [11, 5, 3, 9], [14, 8]][group][i] });
-      slots.push({ x: w * at, y: h - 1.7 * u, a: 0, p: 'clap', look: 15 });
-    });
-    return { slots };
-  }
-});
-// вспышки фотографов
-if (!calm) setInterval(() => {
-  if (!poses.live || document.hidden || !poses.scene) return;
-  const lens = poses.scene.slots.filter(slot => slot.look === 15);
-  const { x, y } = lens[Math.floor(Math.random() * lens.length)];
-  flash.style.background = `radial-gradient(circle at ${x}px ${y - 2 * poses.u}px, #fff, #ffffff00 ${10 * poses.u}px)`;
-  flash.animate({ opacity: [0, 1, 0] }, { duration: 260 });
-}, 1700);
-
-// Просмотр фото и видео
-const dialog = select('dialog');
-const fullVideo = select('video', dialog);
-function showPhoto(source, text) {
-  dialog.classList.remove('watching');
-  select('img', dialog).src = source;
-  select('p', dialog).textContent = text;
-  dialog.showModal();
-}
-dialog.onclick = event => { if (event.target !== fullVideo) dialog.close(); };
-dialog.onclose = () => fullVideo.pause();
-// Фото и видео нельзя сохранить через меню, долгим нажатием или перетащить на компьютер
-for (const name of ['contextmenu', 'dragstart']) {
-  document.addEventListener(name, event => { if (event.target.closest('img, video, .shot, .hall, .screen, dialog, .portrait')) event.preventDefault(); });
-}
-
-// Экран над танцполом
-const screen = select('.screen');
-const loop = select('video', screen);
-function fitScreenVideo() {
-  loop.poster = phone.matches ? 'assets/reel-poster-phone.webp' : 'assets/reel-poster.webp';
-  loop.src = phone.matches ? 'assets/reel-loop-phone.mp4' : 'assets/reel-loop.mp4';
-}
-let videoReady = false;
-new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting && !videoReady) { videoReady = true; fitScreenVideo(); }
-  if (entry.isIntersecting && !calm) loop.play().catch(() => {});
-  else loop.pause();
-}, { rootMargin: '200px 0px' }).observe(screen);
-phone.addEventListener('change', () => { if (videoReady) fitScreenVideo(); });
-screen.onclick = () => {
-  const source = phone.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
-  if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
-  dialog.classList.add('watching');
-  select('p', dialog).textContent = 'MADEVENTS';
-  dialog.showModal();
-  fullVideo.currentTime = 0;
-  fullVideo.play().catch(() => {});
-};
-
-// Танцпол: плитки пола. Фото: [файл, описание, крупно]. null: пустая светящаяся плитка, на ней танцуют
-const floor = [
-  ['dance', 'Mademin танцует у пульта под диско-шарами', true], null, ['toast', 'Гостья с бокалом у стола с закусками'], ['couple', 'Гости у барной стойки'], null,
-  ['roof', 'Диджей-сет на крыше с видом на ночной город'], null, ['singers', 'Mademin и артистки на сцене', true],
-  null, ['bar', 'Гостья у бара'], null, ['awards', 'Награждение на сцене'],
-  ['entrance', 'Mademin среди гостей'], null, ['set', 'Mademin за пультом'], ['stage', 'Сцена и зал во время вечера'], null, ['party', 'Общее фото с гостями']
-];
-const tiles = select('.tiles');
-floor.forEach((photo, index) => {
-  if (!photo) {
-    const lamp = make('div', 'lamp');
-    lamp.style.setProperty('--i', index % 4);
-    tiles.append(lamp);
-    return;
-  }
-  const [name, text, double] = photo;
-  const button = make('button', double ? 'shot double' : 'shot');
-  const image = new Image();
-  image.loading = 'lazy';
-  image.decoding = 'async';
-  image.src = 'assets/gallery-' + name + '-small.webp';
-  image.alt = text;
-  button.append(image);
-  button.onclick = () => showPhoto('assets/gallery-' + name + '.webp', text);
-  tiles.append(button);
-});
-const danceHall = new Hall(tiles, {
-  count: 1,
-  dark: true,
-  shade: 'rgb(0 0 0/.4)',
-  size: 1.25,
-  plan(w, h, u) {
-    const slots = [];
-    selectAll('.lamp', tiles).forEach((lamp, index) => {
-      const size = lamp.offsetWidth;
-      const pairs = size > 14 * u ? [[0.27, 0.28], [0.72, 0.3], [0.5, 0.56], [0.24, 0.78], [0.76, 0.78]] : [[0.3, 0.3], [0.7, 0.42], [0.36, 0.74]];
-      pairs.forEach(([x, y], i) => slots.push({ x: lamp.offsetLeft + x * size, y: lamp.offsetTop + y * size, a: (index * 5 + i * 2.2) % TAU, p: 'dance', beat: (index * 0.37 + i * 0.21) % 1 }));
-    });
-    return { slots };
-  }
+  select('.logos').append(cell);
 });
 
-// Бар: вопрос и ответ
+// 10:00 Вопросы и заявка
 const questions = [
   ['Как формируется стоимость?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.'],
   ['Нужна ли предоплата?', 'Да, предоплата 50%.'],
@@ -379,134 +459,15 @@ const questions = [
   ['Есть ли у вас своё оборудование?', 'Да: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.'],
   ['Можно ли работать по договору и безналу?', 'Да, работаем официально как ИП, заключаем договор и принимаем безналичную оплату.'],
   ['За сколько нужно бронировать дату?', 'Чем раньше, тем больше выбор площадок и артистов. Напишите дату, и мы ответим, свободна ли она.'],
-  ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.']
+  ['Как оставить заявку?', 'Заполните форму выше, напишите в Telegram или WhatsApp либо позвоните.']
 ];
-const answer = select('.answer');
-const askButtons = questions.map(([question, reply]) => {
-  const button = make('button', '', question);
-  button.onclick = () => ask(button, reply);
-  select('.asks').append(button);
-  return button;
+questions.forEach(([question, reply]) => {
+  const item = make('div');
+  item.append(make('h4', '', question), make('p', '', tidy(reply)));
+  select('.faq').append(item);
 });
-const barHall = new Hall(select('.bar'), {
-  count: 1,
-  size: phone.matches ? 1.15 : 1.4,
-  from: 'below',
-  plan(w, h, u) {
-    const slots = [{ x: w * 0.5, y: 3.3 * u, a: Math.PI, p: 'stand', look: 10 }];
-    const top = 5.7 * u;
-    const thick = 3.6 * u;
-    const half = Math.min(w * 0.42, 26 * u);
-    for (let x = w / 2 - half + 3 * u, i = 0; x < w / 2 + half - 2 * u; x += 4.1 * u, i++) if (i % 4 !== 2) slots.push({ x, y: top + thick + 1.9 * u, a: 0, p: 'sit', chair: true });
-    return {
-      slots,
-      floor(g, t, k) {
-        g.fillStyle = 'rgb(0 0 0/.15)';
-        g.beginPath();
-        g.roundRect(w / 2 - half + 0.6 * u, top + 0.8 * u, half * 2, thick, thick / 2);
-        g.fill();
-        g.fillStyle = '#17181c';
-        g.beginPath();
-        g.roundRect(w / 2 - half, top, half * 2, thick, thick / 2);
-        g.fill();
-        // полка с бутылками за спиной бармена
-        g.fillRect(w / 2 - half * 0.6, 0, half * 1.2, 1.5 * u);
-        for (let i = 0; i < 15; i++) disc(g, w / 2 + (i - 7) / 7.6 * half * 0.6, 0.75 * u, 0.4 * u, ['#0f8f80', '#f3c22b', '#fff', '#e8112d'][i * 3 % 4]);
-        // бокалы, вид сверху
-        ['#f3c22b', '#e8112d', '#9fc8f2', '#f27ab0', '#f3c22b', '#0f8f80', '#e8112d'].forEach((color, i) => {
-          const x = w / 2 + (i - 3) / 3.5 * half;
-          disc(g, x, top + thick / 2, 0.85 * u, '#fff');
-          disc(g, x, top + thick / 2, 0.62 * u, color);
-        });
-      }
-    };
-  }
-});
-function ask(button, reply) {
-  press(askButtons, button);
-  answer.textContent = tidy(reply);
-  const [barman] = barHall.guests;
-  if (barman) barman.cheer = performance.now() / 1000;
-  barHall.quiet = false;
-}
-ask(askButtons[0], questions[0][1]);
-
-// Лаунж: каждый гость говорит свой отзыв. [кто, когда, слова, облик]
-const reviews = [
-  ['Анастасия Петухова', 'Новый год 2026', 'Благодарю за организацию чудесного вечера. Были и выступления, и конкурсы, и танцы. Время просто промелькнуло — и вот, уже 5 утра.', 1],
-  ['Mariya', 'Новый год 2026', 'Ребята, вы снова взорвали мозг! Этот новый год просто огонь: и конкурсы безумные, и музыка топ, и еда разнообразная. Спасибо, что делаете наши праздники такими незабываемыми.', 6],
-  ['Алексей', '14 февраля 2026', 'Хотим выразить искреннюю благодарность команде организаторов за шикарный вечер в День всех влюблённых. Вы помогли нам почувствовать себя особенными, подарили атмосферу нежности и праздника.', 2],
-  ['Юлия Голышева', 'Новый год 2026', 'Вами проделана огромная работа, продумано всё до мелочей, чтобы мы все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность — всё предусмотрено. Потрясающее мероприятие!', 4],
-  ['Shine Shine', 'Маскарад, февраль 2026', 'Благодарю за приглашение на вечеринку в маскарадном стиле! Красивый лофт, гости в нарядных костюмах! Всё понравилось.', 11],
-  ['Александр Страхов', 'Новый год 2026', 'От всей души выражаю благодарность за отличный праздник! Было очень атмосферно, музыкально, с огоньком!', 5],
-  ['Nadezhda Prasolova', 'Новый год 2026', 'Ребята, спасибо всем за прекрасный праздник! Особая благодарность организаторам, тем, кто готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!', 9],
-  ['Марта', 'Новый год 2026', 'Получилась классная авторская вечеринка на Новый год, понравилась атмосфера, меню на столах, сама программа.', 14]
-];
-const lounge = select('.lounge');
-let speaker = 0;
-const loungeHall = new Hall(lounge, {
-  count: 1,
-  size: 2,
-  plan(w, h, u) {
-    const slots = reviews.map(([, , , look], i) => ({ x: w * (i + 0.7) / (reviews.length + 0.4), y: h * (i % 2 ? 0.36 : 0.56), a: Math.PI, p: 'stand', look }));
-    return {
-      slots,
-      floor(g) {
-        const { x } = slots[speaker];
-        g.fillStyle = '#e8112d'; // дорожка от говорящего к его словам
-        g.fillRect(x - 1.9 * u, slots[speaker].y - 0.8 * u, 3.8 * u, h - slots[speaker].y + 0.8 * u);
-      }
-    };
-  }
-});
-const guestButtons = reviews.map(([who], index) => {
-  const button = make('button');
-  button.setAttribute('aria-label', 'Отзыв: ' + who);
-  button.style.left = (index + 0.7) / (reviews.length + 0.4) * 100 + '%';
-  button.style.top = (index % 2 ? 36 : 56) + '%';
-  button.onclick = () => { speak(index); clearInterval(talkTurn); };
-  lounge.append(button);
-  return button;
-});
-function speak(index) {
-  speaker = index;
-  const [who, when, words] = reviews[index];
-  press(guestButtons, guestButtons[index]);
-  select('blockquote').textContent = tidy(words).replace(/ — /g, '\u00a0— ');
-  select('figcaption').replaceChildren(who, make('small', '', when));
-  const guest = loungeHall.guests.find(one => one.slot === loungeHall.scene.slots[index]);
-  if (guest) guest.cheer = performance.now() / 1000;
-  loungeHall.quiet = false;
-  if (calm && loungeHall.scene) loungeHall.frame(0, performance.now() / 1000);
-}
-speak(0);
-const talkTurn = calm ? 0 : setInterval(() => { if (loungeHall.live && !document.hidden) speak((speaker + 1) % reviews.length); }, 9000);
-
-// Заявка: гости собираются под выбранный праздник и число
-const formats = [
-  ['Свадьба', 'wedding'], ['Корпоратив', 'banquet'], ['День рождения или юбилей', 'birthday'], ['Клуб, ресторан, бар', 'party'],
-  ['Фестиваль, Open Air', 'festival'], ['Презентация, бренд-событие', 'talk'], ['Частная вечеринка', 'party'], ['Новый год', 'newyear'], ['Другое', 'banquet']
-];
+['Свадьба', 'Корпоратив', 'День рождения или юбилей', 'Клуб, ресторан, бар', 'Фестиваль, Open Air', 'Презентация, бренд-событие', 'Частная вечеринка', 'Новый год', 'Другое'].forEach(name => select('#f-format').add(new Option(name)));
 const form = select('form');
-const formatField = select('#f-format');
-const range = select('#f-guests');
-formats.forEach(([name]) => formatField.add(new Option(name)));
-const preview = select('.preview');
-let guestsKnown = false;
-const previewHall = new Hall(preview, { plan: 'banquet', count: 50 });
-liven(preview, previewHall);
-formatField.onchange = () => previewHall.set(formats.find(([name]) => name === formatField.value)?.[1] || 'banquet', previewHall.count);
-range.oninput = () => {
-  guestsKnown = true;
-  select('output').textContent = range.value === range.max ? '300 и больше' : range.value;
-  previewHall.set(previewHall.plan, +range.value);
-};
-// Выбранный на входе праздник сразу попадает в заявку
-selectAll('a[href="#contact"]').forEach(link => link.addEventListener('click', () => {
-  if (formatField.value || !link.closest('#entrance')) return;
-  formatField.value = formats.find(([, scene]) => scene === mainHall.plan)[0];
-  formatField.onchange();
-}));
 
 // Форма открывает Telegram с готовым текстом, отправляет его сам клиент.
 // Если Telegram не открылся, остаётся запасной путь: позвонить или скопировать заявку
@@ -523,7 +484,7 @@ form.onsubmit = event => {
     ['Формат', data.format || 'пока не знаю'],
     ['Город', data.city],
     ['Дата', data.date],
-    ['Гостей', guestsKnown ? select('output').textContent : ''],
+    ['Гостей', data.guests],
     ['Пожелания', data.message]
   ].filter(([, value]) => value.trim()).map(([name, value]) => name + ': ' + value.trim());
   spareText.value = ['Заявка с сайта MADEVENTS', ...request].join('\n');
@@ -531,7 +492,6 @@ form.onsubmit = event => {
   spareNote.textContent = tidy('Telegram не открылся? Позвоните нам или скопируйте заявку.');
   spare.hidden = false;
   goal('request');
-  previewHall.cheer(preview.clientWidth / 2, preview.clientHeight / 2);
   const link = document.createElement('a');
   link.href = 'https://t.me/mademin_official?text=' + encodeURIComponent(spareText.value);
   link.target = '_blank';
@@ -602,11 +562,8 @@ if (!readConsent()) {
     wait.disconnect();
     notice.hidden = false;
   }, { rootMargin: '-45% 0px 0px' });
-  wait.observe(select('#entrance'));
+  wait.observe(select('#now'));
 }
 selectAll('a[href^="tel:"]').forEach(link => link.addEventListener('click', () => goal('call')));
 selectAll('.ways a[href*="t.me"]').forEach(link => link.addEventListener('click', () => goal('telegram')));
 selectAll('.ways a[href*="wa.me"]').forEach(link => link.addEventListener('click', () => goal('whatsapp')));
-
-// Шрифт меняет высоту текста, поэтому гостей вокруг слов расставляем после него
-document.fonts?.ready.then(() => ideaHall.w && ideaHall.set(ideaHall.plan, 1));
