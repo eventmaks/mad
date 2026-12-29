@@ -1210,6 +1210,7 @@ fieldset {
   grid-template-columns: 1fr 1fr;
   border: 0;
   gap: 1em;
+  margin-inline: 0;
   padding: 0;
   min-width: 0;
 }
@@ -1817,7 +1818,7 @@ dialog p {
 
   #reviews h2 {
     margin-bottom: 18px;
-    font-size: 15vw;
+    font-size: 12.8vw;
   }
 
   .stream {
@@ -1917,13 +1918,17 @@ dialog p {
     padding: 100px var(--e) 18vw;
   }
 
+  #gallery {
+    padding-bottom: 20px;
+  }
+
   /* на телефоне это обычный заголовок, как на других экранах */
   #gallery .ghost {
     position: relative;
     margin-bottom: 7vw;
     transform: none;
     color: inherit;
-    font-size: 8.8vw;
+    font-size: 11.5vw;
     line-height: .94;
   }
 
@@ -2067,6 +2072,7 @@ dialog p {
     margin-top: 10px;
     font-size: 14px;
     text-align: center;
+    text-wrap: balance;
   }
 
   form label,form p {
@@ -2089,8 +2095,19 @@ dialog p {
     height: 6em;
   }
 
+  /* зона нажатия выше самих цифр */
   .number {
+    margin: 4px 0 -8px;
+    padding: 10px 0;
     font-size: 27px;
+  }
+
+  .papers {
+    margin-top: 4px;
+  }
+
+  .papers :is(a,button) {
+    padding: 12px 0;
   }
 
 }

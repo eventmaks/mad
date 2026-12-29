@@ -117,8 +117,12 @@ function texture(name, color) {
   if (color) map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const ready = new Promise(done => {
-    image.onload = () => { map.needsUpdate = true; done(); };
-    image.onerror = done;
+    image.onload = async () => {
+      await image.decode?.().catch(() => {}); // картинка распаковывается в фоне
+      map.needsUpdate = true;
+      done(map);
+    };
+    image.onerror = () => done(null);
   });
   image.src = window.FLX10_TEXTURES[name];
   loading.push(ready);
@@ -422,9 +426,17 @@ const release = () => { dragging = false; drag = Math.atan2(Math.sin(drag), Math
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
 
-Promise.all(loading).then(async () => {
+// Подготовка идёт маленькими порциями: между ними страница успевает прокрутиться
+const breathe = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+Promise.all(loading).then(async maps => {
   resize();
+  for (const map of maps) {
+    await breathe();
+    if (map) renderer.initTexture(map);
+  }
+  await breathe();
   await renderer.compileAsync(scene, camera); // шейдеры готовятся в фоне, прокрутка не замирает
+  await breathe();
   new ResizeObserver(resize).observe(stage);
   apply(scrollProgress(), 0);
   renderer.render(scene, camera);
