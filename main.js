@@ -252,7 +252,7 @@ if (!calm) hints = [[900, 14], [1900, -14], [2900, 0]].map(([wait, shift]) => se
 const track = new Audio();
 track.loop = true;
 track.preload = 'none';
-track.src = 'assets/sound.m4a';
+track.src = 'assets/sound.mp3';
 let soundOn = false;
 let filter = null;
 let gain = null;
