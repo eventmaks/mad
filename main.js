@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=47'];
-const bottleFiles = ['assets/three.min.js', 'champagne.js?v=47'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=48'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=48'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=47').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=48').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -723,7 +723,7 @@ const historySection = select('#history');
 const contactSection = select('#contact');
 
 // Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #reviews h2, .review, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
+const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #reviews h2, .stream, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
 let logoPlaces = [];
 let brandBottom = 0;
 let brandTop = 0;
@@ -824,24 +824,100 @@ function queueFrame() {
   queued ||= requestAnimationFrame(scrollFrame);
 }
 
-// Отзывы: ряд листается пальцем, а стрелки сдвигают его на одну карточку
+// Отзывы: два ряда сообщений сами плывут навстречу друг другу, их можно двигать пальцем и мышью
 {
-  const rail = select('.rail');
-  const [back, next] = selectAll('#reviews .arrows button');
-  const move = side => rail.scrollBy({
-    left: side * (rail.children[1].offsetLeft - rail.children[0].offsetLeft),
-    behavior: calm ? 'auto' : 'smooth'
+  const section = select('#reviews');
+  const lanes = selectAll('.stream').map((stream, index) => {
+    const track = stream.firstElementChild;
+    // копия ряда встаёт следом, поэтому лента идёт по кругу без шва
+    [...track.children].forEach(message => {
+      const copy = message.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      track.append(copy);
+    });
+    const lane = { track, side: index ? 1 : -1, place: 0, loop: 0, push: 0, held: false, hover: false, wait: 0 };
+    let startX = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    stream.onpointerdown = event => {
+      if (event.button) return;
+      lane.held = true;
+      lane.push = 0;
+      startX = lastX = event.clientX;
+      lastTime = event.timeStamp;
+    };
+    stream.onpointermove = event => {
+      if (!lane.held) return;
+      if (Math.abs(event.clientX - startX) > 6 && !stream.hasPointerCapture(event.pointerId)) stream.setPointerCapture(event.pointerId);
+      const step = event.clientX - lastX;
+      lane.place += step;
+      lane.push = lane.push * 0.6 + step / Math.max(1, event.timeStamp - lastTime) * 0.4;
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+      if (calm) draw(lane);
+    };
+    const release = event => {
+      if (!lane.held) return;
+      lane.held = false;
+      // палец остановился перед тем, как отпустить: ряд не катится дальше
+      if (event.timeStamp - lastTime > 80) lane.push = 0;
+      lane.wait = event.pointerType === 'mouse' ? 0 : 2500; // после касания есть время дочитать
+    };
+    stream.onpointerup = release;
+    stream.onpointercancel = release;
+    stream.onpointerenter = event => { lane.hover = event.pointerType === 'mouse'; };
+    stream.onpointerleave = event => {
+      lane.hover = false;
+      release(event);
+    };
+    return lane;
   });
-  const update = () => {
-    back.disabled = rail.scrollLeft < 4;
-    next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4;
-    queueFrame();
+
+  const draw = lane => {
+    if (!lane.loop) return;
+    lane.place = (lane.place % lane.loop - lane.loop) % lane.loop;
+    lane.track.style.transform = 'translate3d(' + lane.place.toFixed(2) + 'px,0,0)';
   };
-  back.onclick = () => move(-1);
-  next.onclick = () => move(1);
-  rail.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-  update();
+
+  const fit = () => lanes.forEach(lane => {
+    const { children } = lane.track;
+    const before = lane.loop;
+    lane.loop = children[children.length / 2].offsetLeft - children[0].offsetLeft;
+    // в начале ряды сдвинуты по-разному, при смене размера экрана место сохраняется
+    lane.place = before ? lane.place / before * lane.loop : lane.loop * (lane.side > 0 ? -0.62 : -0.06);
+    draw(lane);
+  });
+
+  let visible = false;
+  let before = 0;
+  const flow = now => {
+    if (!visible) return;
+    const time = Math.min(50, now - before);
+    before = now;
+    const speed = Math.max(22, root.clientWidth * 0.022) / 1000;
+    lanes.forEach(lane => {
+      if (!lane.held) {
+        lane.place += lane.push * time;
+        lane.push *= Math.exp(-time / 320);
+        if (Math.abs(lane.push) < 0.02) lane.push = 0;
+        lane.wait = Math.max(0, lane.wait - time);
+        if (!lane.hover && !lane.wait && !lane.push) lane.place += lane.side * speed * time;
+      }
+      draw(lane);
+    });
+    requestAnimationFrame(flow);
+  };
+  if (!calm) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === visible) return;
+      visible = entry.isIntersecting;
+      before = performance.now();
+      if (visible) requestAnimationFrame(flow);
+    }).observe(section);
+  }
+  window.addEventListener('resize', fit);
+  document.fonts.ready.then(fit);
+  fit();
 }
 
 window.addEventListener('scroll', queueFrame, { passive: true });
@@ -870,8 +946,8 @@ if (!calm) {
     shown.set(trigger, items);
     rising.observe(trigger);
   };
-  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#reviews h2', '.rail', '#faq h2', 'form']
-    .map(select).concat(selectAll('.format')).forEach(item => reveal(item, [item]));
+  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#reviews h2', '#faq h2', 'form']
+    .map(select).concat(selectAll('.format, .stream')).forEach(item => reveal(item, [item]));
   reveal(select('footer'), selectAll('footer > *'));
 }
 

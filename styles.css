@@ -931,83 +931,93 @@ h3 {
   margin-top: 1vw;
 }
 
-/* Отзывы: ряд чёрных карточек, листается вбок */
+/* Отзывы: два ряда сообщений плывут навстречу, двигает их main.js */
 #reviews {
-  padding: 9vw 0 8vw;
-}
-
-#reviews header {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  padding: 0 var(--e);
+  padding: 8vw 0 4.6vw;
+  overflow: hidden;
 }
 
 #reviews h2 {
-  font-size: 6vw;
+  margin-bottom: .8vw;
+  font-size: 7.4vw;
   line-height: .9;
+  text-align: center;
 }
 
-.arrows button:disabled {
-  opacity: .4;
-  cursor: default;
+#reviews h2 span {
+  color: #d9970f;
 }
 
-.rail {
+.stream {
+  overflow: hidden;
+  padding: .7vw 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stream:active {
+  cursor: grabbing;
+}
+
+.track {
   display: flex;
-  gap: 1.4vw;
-  margin-top: 3.4vw;
-  padding: 0 var(--e);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--e);
-  scrollbar-width: none;
+  align-items: flex-end;
+  width: max-content;
+  will-change: transform;
 }
 
-.rail::-webkit-scrollbar {
-  display: none;
+.stream + .stream .track {
+  align-items: flex-start;
 }
 
-.review {
-  flex: 0 0 28.7vw;
+/* отступ внутри ширины ряда, чтобы копия вставала ровно следом */
+.track figure {
+  --r: 1.8vw;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2.4vw;
-  margin: 0;
-  padding: 2.4vw;
-  border-radius: 4px;
-  background: #101010;
+  flex: none;
+  width: 31vw;
+  margin: 0 1.3vw 0 0;
+  padding: 1.5vw 1.9vw 1.5vw;
+  border-radius: var(--r) var(--r) var(--r) 4px;
+  background: #f0f0f0;
+  color: #1a1a1a;
+}
+
+.stream + .stream figure {
+  border-radius: var(--r) var(--r) 4px var(--r);
+}
+
+.track .long {
+  width: 43vw;
+}
+
+.track .black {
+  background: #111;
   color: white;
-  scroll-snap-align: start;
 }
 
-.review blockquote {
+.track .yellow {
+  background: var(--y);
+}
+
+.track blockquote {
   margin: 0;
-  font-size: max(16px,1.35vw);
-  line-height: 1.5;
+  font-size: max(15px,1.36vw);
+  line-height: 1.4;
 }
 
-.review blockquote:before {
-  content: "«";
-  display: block;
-  color: var(--y);
-  font: 400 max(56px,5vw)/.6 Race,sans-serif;
-  margin-bottom: .22em;
-}
-
-.review figcaption {
-  font: 400 max(24px,2vw)/1 Race,sans-serif;
+.track figcaption {
+  margin-top: 1vw;
+  font: 400 max(22px,1.9vw)/1 Race,sans-serif;
   text-transform: uppercase;
 }
 
-.review small {
-  display: block;
-  margin-top: 6px;
-  color: #a5a5a5;
-  font: max(13px,.95vw)/1.3 Arial,sans-serif;
+.track small {
+  margin-left: .9em;
+  opacity: .7;
+  font: max(13px,.95vw)/1 Arial,sans-serif;
   text-transform: none;
 }
 
@@ -1619,11 +1629,17 @@ dialog p {
   }
 
   #reviews {
-    padding-top: 100px;
+    padding-top: 84px;
   }
 
-  .review {
-    flex-basis: 43.5vw;
+  .track figure {
+    --r: 18px;
+    width: 40vw;
+    padding: 14px 16px;
+  }
+
+  .track .long {
+    width: 58vw;
   }
 
   /* пункты в два столбца, чтобы не заходили на логотип */
@@ -1796,22 +1812,32 @@ dialog p {
   }
 
   #reviews {
-    padding: 104px 0 80px;
+    padding: 100px 0 56px;
   }
 
   #reviews h2 {
-    font-size: 12.8vw;
+    margin-bottom: 18px;
+    font-size: 15vw;
   }
 
-  .rail {
-    gap: 12px;
-    margin-top: 28px;
+  .stream {
+    padding: 5px 0;
   }
 
-  .review {
-    flex-basis: min(80vw,420px);
-    gap: 28px;
-    padding: 26px 22px 24px;
+  .track figure,.track .long {
+    --r: 22px;
+    width: min(78vw,440px);
+    margin-right: 10px;
+    padding: 16px 18px;
+  }
+
+  .track figcaption {
+    margin-top: 12px;
+  }
+
+  .track small {
+    display: block;
+    margin: 5px 0 0;
   }
 
   #philosophy {
