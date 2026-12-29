@@ -68,10 +68,10 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=54'];
-const bottleFiles = ['assets/three.min.js', 'champagne.js?v=54'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=115'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=56'];
 
-whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
+whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {}), '110% 0px'); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
@@ -84,7 +84,7 @@ window.addEventListener('load', () => setTimeout(() => {
   }, '150% 0px');
   if (navigator.connection?.saveData) return;
   const bottlePhoto = small ? 'assets/bottle-phone.webp' : 'assets/bottle.webp';
-  new Set([...mixerFiles, ...bottleFiles, bottlePhoto]).forEach(file => {
+  new Set([...bottleFiles, bottlePhoto, ...mixerFiles]).forEach(file => {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = file === bottlePhoto ? 'image' : 'script';
@@ -128,7 +128,7 @@ function spinPhotos() {
     before = now;
     if (!calm) idle += dt * 6.5; // кадров в секунду без прокрутки, скорость как у 3D
     const { top, height } = section.getBoundingClientRect();
-    const target = clamp((window.viewHeight - top) / (height + window.viewHeight)) * 2 * SPIN;
+    const target = clamp((window.viewHeight - top) / (height + window.viewHeight)) * 1.5 * SPIN;
     place = place === null ? target : place + (target - place) * (1 - Math.exp(-dt * 7));
     const at = (place + idle) % SPIN;
     const image = frames[Math.floor(at)];
@@ -187,7 +187,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') setMenu(false);
 });
 
-// Логотипы идут сверху вниз по обе стороны от микшера. Первые 4 крупнее.
+// Логотипы стоят вокруг микшера, слева направо и сверху вниз
 // [файл в assets/partners, название, ширина : высота]
 const partners = [
   ['megafon', 'МегаФон', 5.61],
@@ -208,68 +208,96 @@ const partners = [
   ['nanosoft', 'Нанософт', 4.05],
   ['trueconf', 'TrueConf', 4.05]
 ];
-partners.forEach(([file, name, ratio], index) => {
+partners.forEach(([file, name, ratio]) => {
   const logo = addPhoto('.logos', 'partners/' + file);
   logo.alt = name;
   // одинаковая площадь, чтобы широкие и высокие логотипы смотрелись ровно
   logo.style.setProperty('--size', Math.min(1, Math.sqrt(ratio / 5.6)).toFixed(3));
   logo.style.setProperty('--ratio', ratio);
-  logo.style.setProperty('--i', index);
-  if (index < 4) logo.className = 'main';
 });
 
 // Услуги: название, текст, фото и описание фото
 const stories = [
   {
     name: 'Организация',
-    text: 'Берём всю подготовку на себя, вы приходите на готовый праздник. Придумаем идею и сценарий, составим смету, подберём площадку, разошлём приглашения и встретим гостей. Следим за таймингом и подрядчиками, а в день события рядом будет координатор.',
+    text: 'Идея, сценарий, смета, площадка и приглашения. В день события рядом будет координатор: он следит за временем и подрядчиками.',
     photo: 'service-team',
-    alt: 'Координатор следит, как готовят банкетный зал'
+    alt: 'Накрытые столы во дворе перед началом праздника'
   },
   {
     name: 'Ведущий',
-    text: 'Живое общение с гостями, а не чтение по бумажке. Проведём свадьбу, юбилей, корпоратив, день рождения, презентацию или открытие. Напишем сценарий под вашу компанию, добавим конкурсы и интерактив.',
+    text: 'Живое общение с гостями, а не чтение по бумажке. Сценарий напишем под вашу компанию, добавим конкурсы и интерактив.',
     photo: 'service-host',
-    alt: 'Ведущий с микрофоном перед гостями'
+    alt: 'Микрофон на сцене, вокруг огни зала'
   },
   {
     name: 'Шоу и артисты',
-    text: 'Шоу на любой вкус: диджей, MC на танцполе, танцевальное и огненное шоу, кавер-группа. Программу обсудим и соберём под ваше событие. Любое другое шоу возможно по договорённости.',
+    text: 'Диджей, MC на танцполе, танцевальное и огненное шоу, кавер-группа. Программу соберём под ваше событие.',
     photo: 'service-show',
-    alt: 'Огненное шоу на открытой площадке'
+    alt: 'Артистка огненного шоу выдувает пламя'
   },
   {
     name: 'Кейтеринг',
-    text: 'Накроем стол под ваш формат, от лёгких закусок до банкета. Фуршет, бар и коктейли, торт и сладкий стол, напитки для встречи гостей. С вами будут официанты и бармены.',
+    text: 'От лёгких закусок до банкета: фуршет, бар, торт, напитки для встречи гостей. С вами будут официанты и бармены.',
     photo: 'service-catering',
-    alt: 'Официант выставляет закуски на фуршетный стол'
+    alt: 'Официант предлагает гостям закуски'
   },
   {
     name: 'Оформление',
-    text: 'Пространство в стиле вашего события, от входа до сцены. Декорации, цветы и фотозона, украшение столов, оформление входа и праздничная подсветка.',
+    text: 'Декорации, цветы, фотозона, украшение столов и праздничная подсветка. Всё в одном стиле, от входа до сцены.',
     photo: 'service-decor',
-    alt: 'Длинный стол с живыми цветами и свечами'
+    alt: 'Стол с высокими букетами живых цветов'
   },
   {
     name: 'Оборудование',
-    text: 'Оборудование есть: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.',
+    text: 'Звук, сценический свет, экраны, сцена, дым и спецэффекты. Привезём, подключим и настроим.',
     photo: 'service-sound',
-    alt: 'Звукорежиссёр за пультом перед сценой'
+    alt: 'Звукорежиссёр за пультом во время концерта'
   },
   {
     name: 'Фото и видео',
-    text: 'Фотограф и видеограф, чтобы пережить этот вечер ещё раз. Снимем портреты гостей, обработаем снимки, смонтируем ролик о событии и короткие видео для соцсетей.',
+    text: 'Портреты гостей, обработанные снимки, ролик о событии и короткие видео для соцсетей.',
     photo: 'service-film',
-    alt: 'Видеограф снимает танцующих гостей'
+    alt: 'Фотограф снимает пару, кадр виден на экране камеры'
   }
 ];
-const storyPhotos = stories.map(story => {
-  const photo = addPhoto('.reel', story.photo);
+// Слева список услуг, справа фото и текст выбранной. Все лежат друг на друге, поэтому при выборе ничего не прыгает
+const storyViews = stories.map((story, index) => {
+  const button = document.createElement('button');
+  button.textContent = story.name;
+  select('.names').append(button);
+
+  const view = document.createElement('figure');
+  const photo = new Image(1200, 1200);
+  photo.loading = 'lazy';
+  photo.decoding = 'async';
+  photo.sizes = '(max-width: 720px), (max-aspect-ratio: 4/5) 92vw, 44vw';
+  photo.srcset = imageUrl(story.photo + '-small') + '?v=116 760w, ' + imageUrl(story.photo) + '?v=116 1200w';
   photo.alt = story.alt;
-  return photo;
+  const words = document.createElement('figcaption');
+  words.textContent = tidy(story.text);
+  if (story.photo === 'service-sound') photo.style.objectPosition = '50% 15%'; // на телефоне видно лучи света
+  view.append(photo, words);
+  select('.stories').append(view);
+
+  const show = () => showStory(index);
+  button.onclick = show;
+  button.onfocus = show;
+  // мышью достаточно навести
+  button.onpointerenter = event => { if (event.pointerType === 'mouse') show(); };
+  return { button, view, photo };
 });
-// Фото стопкой за краем кадра, поэтому загружаем их все сразу при подходе к блоку
-whenNear('#history', () => storyPhotos.forEach(photo => { photo.loading = 'eager'; }));
+
+function showStory(chosen) {
+  storyViews.forEach(({ button, view }, index) => {
+    button.setAttribute('aria-pressed', index === chosen);
+    view.classList.toggle('shown', index === chosen);
+  });
+}
+
+showStory(0);
+// Остальные фото загружаются при подходе к блоку, чтобы выбор услуги срабатывал сразу
+whenNear('#history', () => storyViews.forEach(({ photo }) => { photo.loading = 'eager'; }));
 
 // Просмотр фотографий
 const dialog = select('dialog');
@@ -293,10 +321,20 @@ selectAll('.shot').forEach(shot => {
 });
 
 // Фото и видео нельзя сохранить через меню, долгим нажатием или перетащить на компьютер
-const guarded = 'img, video, canvas, .photo, .shot, .wheel, .film, .reel, dialog';
+const guarded = 'img, video, canvas, .photo, .shot, #gallery .strip, .film, .stories, dialog';
 ['contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, event => {
   if (event.target.closest?.(guarded)) event.preventDefault();
 }));
+
+// Первый экран: площадка сначала тёмная, свет включается, когда загрузился освещённый снимок
+const room = select('.room');
+const lit = new Image();
+lit.src = matchMedia('(max-aspect-ratio: 69/100)').matches ? 'assets/evening-phone.webp' : 'assets/evening.webp';
+lit.decode().catch(() => {}).then(() => {
+  room.classList.add(calm ? 'done' : 'on');
+  // Когда горит всё, остаётся один снимок без масок
+  room.lastElementChild.addEventListener('animationend', () => { room.className = 'room done'; });
+});
 
 // Ролик: на странице идёт без звука, пока виден, по нажатию открывается целиком со звуком
 const film = select('.film');
@@ -347,25 +385,20 @@ const questions = [
   ['Как формируется стоимость?', 'Всё зависит от мероприятия: формата, числа гостей, площадки и техники. Расскажите о событии, и мы составим смету под вас.', 'Как формируется стоимость?'],
   ['Нужна ли предоплата?', 'Да, предоплата 50%.', 'Предоплата?'],
   ['Работаете ли вы в других городах?', 'Да, работаем по всей России.', 'Другие города?'],
-  ['Что входит в организацию?', 'Всё от идеи до самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и видео. Можно заказать всё сразу или только часть.', 'Что входит?'],
-  ['Есть ли у вас своё оборудование?', 'Да: звук, сценический свет, экраны, сцена, дым и спецэффекты, микрофоны и пульт диджея. Привезём, подключим и настроим.', 'Оборудование?'],
   ['Можно ли работать по договору и безналу?', 'Да, работаем официально как ИП, заключаем договор и принимаем безналичную оплату.', 'Договор, безнал?'],
   ['За сколько нужно бронировать дату?', 'Чем раньше, тем больше выбор площадок и артистов. Напишите дату, и мы ответим, свободна ли она.', 'Бронь даты?'],
   ['Как оставить заявку?', 'Заполните форму внизу страницы, напишите в Telegram или WhatsApp либо позвоните.', 'Как заказать?']
 ];
 const asks = select('.asks');
 const messages = select('.messages');
-const waiting = []; // вопросы, на которые ещё не ответили
-let answering = false;
+const talk = select('.talk');
 
-const pause = time => new Promise(done => setTimeout(done, calm ? 0 : time));
-
-// Меняет переписку так, чтобы всё плавно поднялось на высоту нового сообщения и ни разу не пошло вниз
+// Переписка начинается сверху. Когда место кончилось, она плавно поднимается на высоту нового сообщения
 function lift(edit) {
-  const height = messages.offsetHeight;
-  const shift = new DOMMatrix(getComputedStyle(messages).transform).m42;
+  const before = messages.offsetTop + new DOMMatrix(getComputedStyle(messages).transform).m42;
   edit();
-  const grown = messages.offsetHeight - height + shift;
+  const grown = before - messages.offsetTop;
+  talk.classList.toggle('long', messages.offsetHeight > talk.clientHeight);
   messages.getAnimations().forEach(motion => motion.cancel());
   if (calm || grown < 1) return;
   messages.animate({ transform: ['translateY(' + grown + 'px)', 'none'] }, { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -380,25 +413,20 @@ function bubble(side, content) {
   return message;
 }
 
-// Вопрос уходит в переписку, собеседник «печатает», затем на месте точек появляется ответ
-async function answerAll() {
-  if (answering) return;
-  answering = true;
-  while (waiting.length) {
-    const [question, answer] = waiting.shift();
-    lift(() => messages.append(bubble('guest', tidy(question))));
-    await pause(500);
-    const dots = document.createElement('span');
-    dots.className = 'dots';
-    dots.setAttribute('aria-hidden', 'true');
-    dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
-    const typing = bubble('team', dots);
-    lift(() => messages.append(typing));
-    await pause(900);
-    lift(() => typing.replaceWith(bubble('team answer', tidy(answer))));
-    await pause(350);
+// Вопрос и сразу ответ. Если этот ответ ещё виден, он не повторяется, а коротко выделяется
+const answers = new Map();
+
+function ask(button, question, answer) {
+  asks.querySelector('.now')?.classList.remove('now');
+  button.classList.add('asked', 'now');
+  const old = answers.get(question);
+  if (old && old.getBoundingClientRect().top >= talk.getBoundingClientRect().top) {
+    if (!calm) old.animate({ transform: ['none', 'scale(1.04)', 'none'] }, 350);
+    return;
   }
-  answering = false;
+  const reply = bubble('team', tidy(answer));
+  lift(() => messages.append(bubble('guest', tidy(question)), reply));
+  answers.set(question, reply);
 }
 
 questions.forEach(([question, answer, short]) => {
@@ -411,125 +439,121 @@ questions.forEach(([question, answer, short]) => {
     button.append(label);
   });
   button.setAttribute('aria-label', question);
-  button.onclick = () => {
-    asks.querySelector('.now')?.classList.remove('now');
-    button.classList.add('asked', 'now');
-    waiting.push([question, answer]);
-    answerAll();
-  };
+  button.onclick = () => ask(button, question, answer);
   asks.append(button);
 });
 
-// Первый вопрос задаётся сам, когда до переписки долистали
-const firstAsk = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  firstAsk.disconnect();
-  asks.firstChild.click();
-}, { threshold: 0.4 });
-firstAsk.observe(select('.talk'));
+// Про цену и предоплату спрашивают чаще всего, эти ответы видны сразу. На маленьком экране помещается только первый
+asks.children[0].click();
+if (messages.offsetHeight * 1.5 < talk.clientHeight) asks.children[1].click();
 
-// Форматы мероприятий: [название, пояснение]
+// Форматы для заявки
 const formats = [
-  ['Свадьбы', 'От встречи гостей до последнего танца'],
-  ['Корпоративы', 'Для команды, партнёров и клиентов'],
-  ['Дни рождения и юбилеи', 'Праздник под вашу компанию'],
-  ['Клубы, рестораны и бары', 'Вечеринки под атмосферу заведения'],
-  ['Фестивали и Open Air', 'Большая сцена и живая энергия'],
-  ['Презентации и бренд-события', 'Событие под задачу бренда'],
-  ['Частные и тематические вечеринки', 'Настроение и образы под вашу тему'],
-  ['Новогодние события', 'Праздник для своих или всей компании']
+  'Свадьбы',
+  'Корпоративы',
+  'Дни рождения и юбилеи',
+  'Клубы, рестораны и бары',
+  'Фестивали и Open Air',
+  'Презентации и бренд-события',
+  'Частные и тематические вечеринки',
+  'Новогодние события',
+  'Другое'
 ];
-const list = select('.formats');
 const formatField = select('form select');
+formats.forEach(title => formatField.add(new Option(title)));
 
-formats.forEach(([title, note]) => {
-  formatField.add(new Option(title));
-
-  // Строка ведёт к форме, где этот формат уже выбран
+// Что мы организуем: [название на экране, формат в заявке]. Название ведёт к форме, где этот формат уже выбран
+[
+  ['Свадьбы', 'Свадьбы'],
+  ['Корпоративы', 'Корпоративы'],
+  ['Дни рождения и юбилеи', 'Дни рождения и юбилеи'],
+  ['Вечеринки', 'Частные и тематические вечеринки'],
+  ['Фестивали', 'Фестивали и Open Air'],
+  ['Презентации', 'Презентации и бренд-события']
+].forEach(([title, format]) => {
   const row = document.createElement('a');
   row.className = 'format';
   row.href = '#contact';
-  const details = document.createElement('div');
   const heading = document.createElement('h3');
   heading.textContent = tidy(title);
-  details.append(heading, tidy(note));
-  row.append(details);
-  row.onclick = () => { formatField.value = title; };
-  list.append(row);
+  row.append(heading);
+  row.onclick = () => { formatField.value = format; };
+  select('.formats').append(row);
 });
-formatField.add(new Option('Другое'));
 
-// Круговая галерея с поддержкой свайпов
-const wheel = select('.wheel');
-// Новое фото: положить assets/gallery-имя-small.webp (квадрат 720) и assets/gallery-имя.webp (целиком) и добавить строку
-const photos = [
-  ['host', 'Mademin на сцене с микрофоном'],
-  ['guests', 'Mademin и гости вечера'],
-  ['roof', 'Диджей-сет на крыше с видом на ночной город'],
-  ['toast', 'Гостья с бокалом у стола с закусками'],
-  ['singers', 'Mademin и артистки на сцене'],
-  ['dance', 'Mademin танцует у пульта под диско-шарами'],
-  ['couple', 'Гости у барной стойки'],
-  ['awards', 'Награждение на сцене'],
-  ['party', 'Общее фото с гостями'],
-  ['set', 'Mademin за пультом'],
-  ['bar', 'Гостья у бара'],
-  ['entrance', 'Mademin среди гостей'],
-  ['evening', 'Гости за праздничным столом'],
-  ['stage', 'Сцена и зал во время вечера'],
-  ['pair', 'Гости на банкете']
-].map(([name, title]) => {
-  const photo = new Image();
+// Лента, которую листают пальцем, стрелками или мышью: фото и отзывы
+function makeStrip(section) {
+  const strip = select(section + ' .strip');
+  const [back, next] = selectAll(section + ' .arrows button');
+  const edge = () => strip.scrollWidth - strip.clientWidth;
+  const places = () => [...strip.children].map(item => Math.min(edge(), item.offsetLeft - strip.firstElementChild.offsetLeft));
+
+  const update = () => {
+    back.disabled = strip.scrollLeft < 4;
+    next.disabled = strip.scrollLeft > edge() - 4;
+  };
+  back.onclick = () => strip.scrollTo({ left: places().findLast(place => place < strip.scrollLeft - 4) ?? 0, behavior });
+  next.onclick = () => strip.scrollTo({ left: places().find(place => place > strip.scrollLeft + 4) ?? edge(), behavior });
+  strip.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+  update();
+  return strip;
+}
+const behavior = calm ? 'auto' : 'smooth';
+
+// Новое фото: положить assets/gallery-имя-small.webp (квадрат 720, для телефона) и assets/gallery-имя.webp (целиком) и добавить строку с его размером
+const gallery = select('#gallery .strip');
+let dragged = false;
+[
+  ['host', 'Mademin на сцене с микрофоном', 1400, 1078],
+  ['guests', 'Mademin и гости вечера', 1400, 933],
+  ['roof', 'Диджей-сет на крыше с видом на ночной город', 1400, 791],
+  ['toast', 'Гостья с бокалом у стола с закусками', 853, 1280],
+  ['singers', 'Mademin и артистки на сцене', 1400, 933],
+  ['dance', 'Mademin танцует у пульта под диско-шарами', 1400, 933],
+  ['couple', 'Гости у барной стойки', 853, 1280],
+  ['awards', 'Награждение на сцене', 1400, 933],
+  ['party', 'Общее фото с гостями', 1280, 853],
+  ['set', 'Mademin за пультом', 1400, 933],
+  ['bar', 'Гостья у бара', 1280, 853],
+  ['entrance', 'Mademin среди гостей', 853, 1280],
+  ['evening', 'Гости за праздничным столом', 1280, 853],
+  ['stage', 'Сцена и зал во время вечера', 1400, 933],
+  ['pair', 'Гости на банкете', 1280, 853]
+].forEach(([name, title, width, height]) => {
+  const button = document.createElement('button');
+  button.setAttribute('aria-label', 'Открыть фото: ' + title);
+  const picture = document.createElement('picture');
+  const square = document.createElement('source');
+  square.media = '(max-width: 720px), (max-aspect-ratio: 4/5)';
+  square.srcset = imageUrl('gallery-' + name + '-small');
+  const photo = new Image(width, height);
   photo.loading = 'lazy';
   photo.decoding = 'async';
   photo.alt = title;
-  photo.dataset.small = imageUrl('gallery-' + name + '-small');
-  photo.dataset.full = imageUrl('gallery-' + name);
-  wheel.append(photo);
-  return photo;
+  photo.style.setProperty('--ratio', width / height);
+  picture.append(square, photo);
+  photo.src = imageUrl('gallery-' + name);
+  button.append(picture);
+  button.onclick = () => { if (!dragged) showPhoto(imageUrl('gallery-' + name), title); };
+  gallery.append(button);
 });
+makeStrip('#gallery');
+makeStrip('#reviews');
 
-let currentPhoto = 0;
-let startX = 0;
-
-function rotateGallery(step) {
-  const total = photos.length;
-  const middle = Math.floor(total / 2);
-  currentPhoto = (currentPhoto + step + total) % total;
-  photos.forEach((photo, index) => {
-    const offset = (index - currentPhoto + total + middle) % total - middle;
-    // загружаются только видимые фото и по одному с запасом
-    if (Math.abs(offset) < 4 && !photo.src) photo.src = photo.dataset.small;
-    photo.style.transform = 'rotate(' + offset * 42 + 'deg)';
-    photo.style.filter = offset ? 'grayscale(1)' : 'none';
-    photo.style.opacity = Math.abs(offset) > 2 ? 0 : 1;
-    photo.style.zIndex = 5 - Math.abs(offset);
-  });
-}
-
-rotateGallery(0);
-selectAll('#gallery button').forEach((button, index) => {
-  button.onclick = () => rotateGallery(index ? 1 : -1);
+// Мышью ленту фото можно тянуть, на телефоне её листает сам браузер
+let grabbed = null;
+gallery.onpointerdown = event => {
+  dragged = false;
+  if (event.pointerType === 'mouse' && !event.button) grabbed = { x: event.clientX, from: gallery.scrollLeft };
+};
+window.addEventListener('pointermove', event => {
+  if (!grabbed) return;
+  const shift = grabbed.x - event.clientX;
+  if (Math.abs(shift) > 6) dragged = true;
+  if (dragged) gallery.scrollLeft = grabbed.from + shift;
 });
-
-let swiped = false;
-wheel.onpointerdown = event => {
-  startX = event.clientX;
-  swiped = false;
-  wheel.setPointerCapture(event.pointerId);
-};
-
-wheel.onpointerup = event => {
-  const delta = startX - event.clientX;
-  if (event.button || Math.abs(delta) < 8) return;
-  swiped = true;
-  rotateGallery(Math.sign(delta));
-};
-
-// Открываем по click, а не раньше: иначе на телефоне этот же click попадал в открытое фото и сразу его закрывал
-wheel.onclick = () => {
-  if (!swiped) showPhoto(photos[currentPhoto].dataset.full, photos[currentPhoto].alt);
-};
+window.addEventListener('pointerup', () => { grabbed = null; });
 
 // Соцсети и почта: каждая под своей иконкой в блоке «Контакты».
 // Пока ссылка пустая, иконка не показывается. Почта: 'mailto:адрес'
@@ -674,281 +698,43 @@ selectAll('.social .whatsapp').forEach(link => link.addEventListener('click', ()
 
 // Анимации при прокрутке
 const clamp = value => Math.max(0, Math.min(1, value));
-let previousStory = -1;
-const brand = select('.brand');
-const clientLogos = selectAll('.logos img');
-
-// Услуги сменяются мягко: текст гаснет, меняется и проявляется снова
-const historyPin = select('#history .pin');
-let storyTimer = 0;
-const narrow = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)');
-
-// Под текст оставлено место по самой длинной услуге, чтобы фото и кнопка не прыгали, когда текст меняется
-function fitWords() {
-  const words = select('#history p');
-  const current = words.textContent;
-  words.style.minHeight = 0;
-  const longest = Math.max(...stories.map(story => {
-    words.textContent = tidy(story.text);
-    return words.offsetHeight;
-  }));
-  words.textContent = current;
-  words.style.minHeight = '';
-  historyPin.style.setProperty('--words', longest + 'px');
-}
-
-function showStory(index) {
-  if (index === previousStory) return;
-  const first = previousStory < 0;
-  previousStory = index;
-  clearTimeout(storyTimer);
-  const write = () => {
-    select('#history h2').textContent = stories[index].name;
-    select('#history p').textContent = tidy(stories[index].text);
-    select('#count').textContent = (index + 1) + '/' + stories.length;
-    historyPin.classList.remove('swap');
-  };
-  if (first || calm) {
-    write();
-    return;
-  }
-  historyPin.classList.add('swap');
-  storyTimer = setTimeout(write, 200);
-}
 
 const home = select('#home');
-const partnersSection = select('#partners');
-const historySection = select('#history');
 const contactSection = select('#contact');
 
-// Логотип стоит без фона, поэтому текст растворяется, не доходя до него
-const fading = selectAll('.bio, .next, #history h2, #history p, .guide > .btn, #partners .bottom, #count, #about h2, #philosophy > *, #founder h2, #founder .words > *, #partners h2, #calendar h2, .format, .guide h2, #gallery .ghost, #reviews h2, .stream, #faq h2, .asks, .chat, form h2, form p, .number, .social a, form label, fieldset > div');
-let logoPlaces = [];
-let brandBottom = 0;
-let brandTop = 0;
-let brandLeft = 0;
-let brandRight = 0;
-const pictures = selectAll('.shot, .film');
-let storyPosition = null;
-let lastFrame = 0;
 let queued = 0;
-let fittedFor = '';
 
 function measure() {
   // Высота экрана без панели браузера. innerHeight меняется, когда панель на телефоне выезжает от нажатия, и всё прыгало
   window.viewHeight = home.offsetHeight;
-  const size = root.clientWidth + ' ' + window.viewHeight;
-  if (size !== fittedFor) {
-    fittedFor = size;
-    fitWords();
-  }
-  logoPlaces = clientLogos.map(logo => logo.offsetTop - logo.offsetHeight / 2);
-  brandTop = brand.offsetTop;
-  brandBottom = brandTop + brand.offsetHeight;
-  brandLeft = brand.offsetLeft;
-  brandRight = brandLeft + brand.offsetWidth;
   queueFrame();
 }
 
 // Один кадр прокрутки. Сначала всё измеряем, потом меняем: так браузеру не приходится пересчитывать страницу
-function scrollFrame(now) {
+function scrollFrame() {
   queued = 0;
   const view = window.viewHeight;
   const scrolled = window.scrollY;
-  const partnersBox = partnersSection.getBoundingClientRect();
-  const historyBox = historySection.getBoundingClientRect();
   const filmTop = film.getBoundingClientRect().top;
   const contactTop = contactSection.getBoundingClientRect().top;
-  const near = box => box.top < view * 1.2 && box.bottom > -view * 0.2;
 
-  const textTops = fading.map(text => text.getBoundingClientRect());
-  const pictureBoxes = pictures.map(picture => picture.getBoundingClientRect());
-
-  fading.forEach((text, index) => {
-    const box = textTops[index];
-    const under = box.top < brandBottom + 28 && box.bottom > 0;
-    text.classList.toggle('under', under);
-    if (under) text.style.setProperty('--cut', Math.round(brandBottom - box.top) + 'px');
-  });
-
-  // Над фото и видео под логотипом появляется тень, чтобы он не терялся
-  const middle = (brandTop + brandBottom) / 2;
-  brand.classList.toggle('over', pictureBoxes.some(box =>
-    box.top < middle && box.bottom > brandBottom && box.left < brandRight && box.right > brandLeft));
-
-  // Логотип всегда слева вверху, после первого экрана становится меньше
-  brand.classList.toggle('small', scrolled > view * 0.6);
   // Плашка про куки не закрывает кнопку на первом экране, а на телефоне и форму
   notice.classList.toggle('home', scrolled < view * 0.6);
   notice.classList.toggle('form', !calledUp && contactTop < view * 0.8);
   if (scrolled < view * 1.1 && !calm) home.style.setProperty('--leave', clamp(scrolled / view).toFixed(3));
 
-  if (near(partnersBox)) {
-    partnersSection.style.setProperty('--slide',
-      clamp((view - partnersBox.top) / (partnersBox.height + view)).toFixed(4));
-    // Логотипы клиентов тают, не доходя до логотипа MADEVENTS и кнопки меню
-    clientLogos.forEach((logo, index) => {
-      logo.style.opacity = clamp((partnersBox.top + logoPlaces[index] - brandBottom) / (view * 0.06)).toFixed(2);
-    });
-  }
-
-  if (near(historyBox) || storyPosition === null) {
-    const passed = clamp(-historyBox.top / Math.max(1, historyBox.height - view));
-    // каждое фото задерживается на месте, а между ними идёт короткий переход
-    const place = clamp(passed * 1.12 - 0.06) * (stories.length - 1);
-    const part = clamp((place % 1 - 0.28) / 0.44);
-    const target = Math.floor(place) + part * part * (3 - 2 * part);
-    // фото догоняют прокрутку плавно, без рывков колеса мыши
-    const time = Math.min(60, now - lastFrame || 16);
-    const follow = storyPosition === null || calm ? 1 : 1 - Math.exp(-time / 90);
-    let step = (target - storyPosition) * follow;
-    // от резкого взмаха пальцем услуги не пролетают: на смену одной уходит не меньше трети секунды
-    if (narrow.matches && follow < 1) step = Math.max(-time / 330, Math.min(time / 330, step));
-    storyPosition += step;
-    if (Math.abs(target - storyPosition) < 0.001) storyPosition = target;
-    else queueFrame();
-    showStory(Math.round(storyPosition));
-    storyPhotos.forEach((photo, index) => {
-      const distance = index - storyPosition;
-      photo.style.transform = 'translateY(' + distance * 133 + '%)';
-      photo.style.opacity = Math.max(0.15, 1 - Math.abs(distance));
-    });
-  }
-
   if (filmTop < view * 1.2) film.style.setProperty('--open', clamp(1 - filmTop / view).toFixed(3));
-  lastFrame = now;
 }
 
 function queueFrame() {
   queued ||= requestAnimationFrame(scrollFrame);
 }
 
-// Отзывы: два ряда сообщений сами плывут навстречу друг другу, их можно двигать пальцем и мышью
-{
-  const section = select('#reviews');
-  const lanes = selectAll('.stream').map((stream, index) => {
-    const track = stream.firstElementChild;
-    // копия ряда встаёт следом, поэтому лента идёт по кругу без шва
-    [...track.children].forEach(message => {
-      const copy = message.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      track.append(copy);
-    });
-    const lane = { track, side: index ? 1 : -1, place: 0, loop: 0, push: 0, held: false, hover: false, wait: 0 };
-    let startX = 0;
-    let lastX = 0;
-    let lastTime = 0;
-    stream.onpointerdown = event => {
-      if (event.button) return;
-      lane.held = true;
-      lane.push = 0;
-      startX = lastX = event.clientX;
-      lastTime = event.timeStamp;
-    };
-    stream.onpointermove = event => {
-      if (!lane.held) return;
-      if (Math.abs(event.clientX - startX) > 6 && !stream.hasPointerCapture(event.pointerId)) stream.setPointerCapture(event.pointerId);
-      const step = event.clientX - lastX;
-      lane.place += step;
-      lane.push = lane.push * 0.6 + step / Math.max(1, event.timeStamp - lastTime) * 0.4;
-      lastX = event.clientX;
-      lastTime = event.timeStamp;
-      if (calm) draw(lane);
-    };
-    const release = event => {
-      if (!lane.held) return;
-      lane.held = false;
-      // палец остановился перед тем, как отпустить: ряд не катится дальше
-      if (event.timeStamp - lastTime > 80) lane.push = 0;
-      lane.wait = event.pointerType === 'mouse' ? 0 : 2500; // после касания есть время дочитать
-    };
-    stream.onpointerup = release;
-    stream.onpointercancel = release;
-    stream.onpointerenter = event => { lane.hover = event.pointerType === 'mouse'; };
-    stream.onpointerleave = event => {
-      lane.hover = false;
-      release(event);
-    };
-    return lane;
-  });
-
-  const draw = lane => {
-    if (!lane.loop) return;
-    lane.place = (lane.place % lane.loop - lane.loop) % lane.loop;
-    lane.track.style.transform = 'translate3d(' + lane.place.toFixed(2) + 'px,0,0)';
-  };
-
-  const fit = () => lanes.forEach(lane => {
-    const { children } = lane.track;
-    const before = lane.loop;
-    lane.loop = children[children.length / 2].offsetLeft - children[0].offsetLeft;
-    // в начале ряды сдвинуты по-разному, при смене размера экрана место сохраняется
-    lane.place = before ? lane.place / before * lane.loop : lane.loop * (lane.side > 0 ? -0.62 : -0.06);
-    draw(lane);
-  });
-
-  let visible = false;
-  let before = 0;
-  const flow = now => {
-    if (!visible) return;
-    const time = Math.min(50, now - before);
-    before = now;
-    const speed = Math.max(22, root.clientWidth * 0.022) / 1000;
-    lanes.forEach(lane => {
-      if (!lane.held) {
-        lane.place += lane.push * time;
-        lane.push *= Math.exp(-time / 320);
-        if (Math.abs(lane.push) < 0.02) lane.push = 0;
-        lane.wait = Math.max(0, lane.wait - time);
-        if (!lane.hover && !lane.wait && !lane.push) lane.place += lane.side * speed * time;
-      }
-      draw(lane);
-    });
-    requestAnimationFrame(flow);
-  };
-  if (!calm) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting === visible) return;
-      visible = entry.isIntersecting;
-      before = performance.now();
-      if (visible) requestAnimationFrame(flow);
-    }).observe(section);
-  }
-  window.addEventListener('resize', fit);
-  document.fonts.ready.then(fit);
-  fit();
-}
-
 window.addEventListener('scroll', queueFrame, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener('load', measure);
-brand.addEventListener('transitionend', measure);
 document.addEventListener('transitionend', queueFrame);
 measure();
-
-// Блоки мягко проявляются, когда до них долистали: [что ждём, что появляется]
-if (!calm) {
-  const shown = new Map();
-  const rising = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      rising.unobserve(entry.target);
-      shown.get(entry.target).forEach((item, index) => {
-        item.style.setProperty('--wait', index * 0.09 + 's');
-        item.classList.add('risen');
-        setTimeout(() => item.classList.remove('rise', 'risen'), 1500 + index * 90);
-      });
-    });
-  }, { threshold: 0.08 });
-  const reveal = (trigger, items) => {
-    items.forEach(item => item.classList.add('rise'));
-    shown.set(trigger, items);
-    rising.observe(trigger);
-  };
-  ['#philosophy h2', '#philosophy .words', '#founder h2', '#founder .portrait', '#founder .words', '#partners h2', '#calendar h2', '.guide h2', '#gallery .wheel', '#reviews h2', '#faq h2', 'form']
-    .map(select).concat(selectAll('.format, .stream')).forEach(item => reveal(item, [item]));
-  reveal(select('footer'), selectAll('footer > *'));
-}
 
 // Второй экран появляется один раз, когда до него докрутили
 {

@@ -14,30 +14,27 @@
     <meta property="og:url" content="https://madevents.ru/">
     <meta property="og:image" content="https://madevents.ru/assets/share.jpg">
     <meta name="theme-color" content="#101010">
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-    <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <link rel="preload" as="image" href="assets/evening-off.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=54">
+    <link rel="stylesheet" href="styles.css?v=125">
   </head>
   <body>
-    <a href="#home" class="brand">
-      <img src="assets/logo.svg" alt="MADEVENTS, на главную">
-    </a>
     <button aria-label="Меню" aria-expanded="false" id="toggle"></button>
     <nav>
       <a href="#about">О нас</a>
-      <a href="#history">Услуги</a>
-      <a href="#faq">Вопросы</a>
       <a href="#calendar">Форматы</a>
       <a href="#video">Видео</a>
-      <a href="#founder">Основатель</a>
       <a href="#gallery">Галерея</a>
+      <a href="#history">Услуги</a>
       <a href="#reviews">Отзывы</a>
+      <a href="#faq">Вопросы</a>
       <a href="#contact">Контакты</a>
     </nav>
     <section id="home">
-      <div class="photo"></div>
+      <!-- Площадка загорается по частям: гирлянды, сцена, танцпол, потом весь свет -->
+      <div class="photo"><div class="room"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="bio">
         <h1>Madevents</h1>
         <p>Организация мероприятий под ключ</p>
@@ -48,58 +45,21 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
       </a>
     </section>
-    <section class="grid sheet" id="about">
-      <button class="shot dj" aria-label="Открыть фото: Mademin с микрофоном и гости"><img src="assets/about-host-small.webp" data-full="assets/about-host.webp" loading="lazy" decoding="async" alt="Mademin с микрофоном, вокруг гости с поднятыми руками"></button>
-      <h2>
-        <span class="line">Энергия</span>
-        <span class="line">без границ.</span>
-        <span class="line key">События<br>звёздного<br>уровня</span>
-      </h2>
-      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party-small.webp" data-full="assets/about-party.webp" loading="lazy" decoding="async" alt="Mademin с гостями на вечеринке"></button>
-    </section>
-    <section class="dark sheet" id="philosophy">
-      <p class="label">Философия</p>
-      <h2>Мы не просто создаём события. <span>Мы режиссируем эмоции.</span></h2>
-      <div class="words">
-        <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
-        <p>Объединяя сценический опыт, творчество и профессиональную организацию, мы превращаем события в яркие воспоминания.</p>
+    <section class="sheet" id="about">
+      <div class="lead">
+        <h2>
+          <span>Вы приходите</span>
+          <span>на готовый<br>праздник.</span>
+        </h2>
+        <p>Идею, площадку, ведущего, звук и&nbsp;еду берём на&nbsp;себя.</p>
       </div>
-    </section>
-    <section id="partners" class="grid">
-      <div class="backdrop" aria-hidden="true">
-        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
-        <div>События под ключ • События под ключ • События под ключ •</div>
-        <div>Madevents • Madevents • Madevents • Madevents • Madevents •</div>
-      </div>
-      <h2>Нам доверяют</h2>
-      <div class="logos"></div>
-      <div class="pin">
-        <div class="mixer">
-          <img src="assets/flx10.webp" loading="lazy" decoding="async" alt="Контроллер Pioneer DDJ-FLX10">
-          <canvas aria-hidden="true"></canvas>
-        </div>
-      </div>
-      <a class="btn go bottom" href="#contact">Получить индивидуальное предложение<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-    </section>
-    <section class="dark sheet" id="history">
-      <div class="pin">
-        <h2></h2>
-        <p></p>
-        <div class="reel"></div>
-        <a class="btn go bottom" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-        <strong id="count"></strong>
-      </div>
-    </section>
-    <section class="sheet" id="faq">
-      <h2>Частые <span>вопросы</span></h2>
-      <div class="asks"></div>
-      <div class="chat"><div class="talk"><div class="messages" aria-live="polite"></div></div></div>
+      <button class="shot dj" aria-label="Открыть фото: Mademin с микрофоном и гости"><img src="assets/about-host-small.webp?v=125" data-full="assets/about-host.webp" loading="lazy" decoding="async" alt="Mademin с микрофоном, вокруг гости с поднятыми руками"></button>
+      <button class="shot party" aria-label="Открыть фото: Mademin с гостями"><img src="assets/about-party-small.webp?v=125" data-full="assets/about-party.webp" loading="lazy" decoding="async" alt="Mademin с гостями на вечеринке"></button>
     </section>
     <section id="calendar" class="dark sheet">
       <h2>Что мы организуем</h2>
       <div class="formats"></div>
       <div class="toast" aria-hidden="true"><canvas></canvas></div>
-      <div class="cheers" aria-hidden="true">За вас!</div>
     </section>
     <section class="guide sheet" id="video">
       <h2>Смотрите, как это было</h2>
@@ -107,73 +67,84 @@
         <video muted loop playsinline preload="none"></video>
         <span class="btn go">Смотреть со звуком<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></span>
       </button>
-      <a class="btn go" href="#contact">Хочу так же<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="btn go" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </section>
-    <section class="dark sheet" id="founder">
-      <h2>Познакомиться <span>с основателем</span></h2>
-      <div class="portrait"><img src="assets/founder-small.webp" srcset="assets/founder-small.webp 620w, assets/founder.webp 941w" sizes="(max-width: 720px) 90vw, 32vw" width="941" height="1290" loading="lazy" decoding="async" alt="Mademin в наушниках за диджейским пультом"></div>
-      <div class="words">
-        <p class="lead">MADEMIN&nbsp;— основатель и идейный вдохновитель MADEVENTS.</p>
-        <p>Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
-        <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
-        <p>Свобода творчества, энергия без границ, чувство ритма и стремление к звёздному уровню&nbsp;— принципы, на которых создан MADEVENTS.</p>
-        <!-- КНОПКА НА ВИЗИТКУ: вставить, когда у неё появится адрес.
-             <a class="btn go" href="АДРЕС" target="_blank" rel="noopener">Сайт Mademin<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a> -->
-      </div>
-    </section>
-    <section id="gallery">
-      <div class="ghost">Галерея</div>
-      <div class="wheel"></div>
-      <div class="arrows">
-        <button aria-label="Предыдущее фото">«</button>
-        <button aria-label="Следующее фото">»</button>
-      </div>
-    </section>
-    <section class="grid sheet" id="reviews">
-      <h2>Говорят <span>гости</span></h2>
-      <div class="stream">
-        <div class="track">
-          <figure class="yellow">
-            <blockquote>Ребята, вы снова взорвали мозг! Этот новый год просто огонь: и конкурсы безумные, и музыка топ, и еда разнообразная. Спасибо, что делаете наши праздники такими незабываемыми.</blockquote>
-            <figcaption>Mariya<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure class="black long">
-            <blockquote>Вами проделана огромная работа, продумано всё до мелочей, чтобы мы все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность&nbsp;— всё предусмотрено. Потрясающее мероприятие!</blockquote>
-            <figcaption>Юлия Голышева<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure>
-            <blockquote>Благодарю за приглашение на вечеринку в маскарадном стиле! Красивый лофт, гости в нарядных костюмах! Всё понравилось.</blockquote>
-            <figcaption>Shine Shine<small>Маскарад, февраль 2026</small></figcaption>
-          </figure>
-          <figure class="black">
-            <blockquote>Получилась классная авторская вечеринка на Новый год, понравилась атмосфера, меню на столах, сама программа.</blockquote>
-            <figcaption>Марта<small>Новый год 2026</small></figcaption>
-          </figure>
+    <section id="gallery" class="sheet">
+      <div class="bar">
+        <h2>Галерея</h2>
+        <div class="arrows">
+          <button aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
         </div>
       </div>
-      <div class="stream">
-        <div class="track">
-          <figure class="black long">
-            <blockquote>Хотим выразить искреннюю благодарность команде организаторов за шикарный вечер в День всех влюблённых. Вы помогли нам почувствовать себя особенными, подарили атмосферу нежности и праздника.</blockquote>
-            <figcaption>Алексей<small>14 февраля 2026</small></figcaption>
-          </figure>
-          <figure class="yellow long">
-            <blockquote>Ребята, спасибо всем за прекрасный праздник! Особая благодарность организаторам, тем, кто готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!</blockquote>
-            <figcaption>Nadezhda Prasolova<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure class="black">
-            <blockquote>Благодарю за организацию чудесного вечера. Были и выступления, и конкурсы, и танцы. Время просто промелькнуло&nbsp;— и вот, уже 5&nbsp;утра.</blockquote>
-            <figcaption>Анастасия Петухова<small>Новый год 2026</small></figcaption>
-          </figure>
-          <figure>
-            <blockquote>От всей души выражаю благодарность за отличный праздник! Было очень атмосферно, музыкально, с огоньком!</blockquote>
-            <figcaption>Александр Страхов<small>Новый год 2026</small></figcaption>
-          </figure>
+      <div class="strip"></div>
+    </section>
+    <section class="dark sheet" id="history">
+      <div class="names"></div>
+      <div class="stories"></div>
+      <a class="btn go" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+    <section id="partners">
+      <div class="pin">
+        <h2>Нам доверяют</h2>
+        <div class="logos">
+          <div class="mixer">
+            <img src="assets/flx10.webp" loading="lazy" decoding="async" alt="Контроллер Pioneer DDJ-FLX10">
+            <canvas aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <a class="btn go" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </section>
+    <section class="sheet" id="reviews">
+      <div class="bar">
+        <h2>Говорят гости</h2>
+        <div class="arrows">
+          <button aria-label="Предыдущий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button aria-label="Следующий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
         </div>
       </div>
+      <div class="strip">
+        <figure>
+          <blockquote>Ребята, вы снова взорвали мозг! Этот новый год просто огонь: и конкурсы безумные, и музыка топ, и еда разнообразная. Спасибо, что делаете наши праздники такими незабываемыми.</blockquote>
+          <figcaption>Mariya<small>Новый год 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Вами проделана огромная работа, продумано всё до мелочей, чтобы мы все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность&nbsp;— всё предусмотрено. Потрясающее мероприятие!</blockquote>
+          <figcaption>Юлия Голышева<small>Новый год 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Благодарю за приглашение на вечеринку в маскарадном стиле! Красивый лофт, гости в нарядных костюмах! Всё понравилось.</blockquote>
+          <figcaption>Shine Shine<small>Маскарад, февраль 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Получилась классная авторская вечеринка на Новый год, понравилась атмосфера, меню на столах, сама программа.</blockquote>
+          <figcaption>Марта<small>Новый год 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Хотим выразить искреннюю благодарность команде организаторов за шикарный вечер в День всех влюблённых. Вы помогли нам почувствовать себя особенными, подарили атмосферу нежности и праздника.</blockquote>
+          <figcaption>Алексей<small>14 февраля 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Ребята, спасибо всем за прекрасный праздник! Особая благодарность организаторам, тем, кто готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!</blockquote>
+          <figcaption>Nadezhda Prasolova<small>Новый год 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>Благодарю за организацию чудесного вечера. Были и выступления, и конкурсы, и танцы. Время просто промелькнуло&nbsp;— и вот, уже 5&nbsp;утра.</blockquote>
+          <figcaption>Анастасия Петухова<small>Новый год 2026</small></figcaption>
+        </figure>
+        <figure>
+          <blockquote>От всей души выражаю благодарность за отличный праздник! Было очень атмосферно, музыкально, с огоньком!</blockquote>
+          <figcaption>Александр Страхов<small>Новый год 2026</small></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="sheet" id="faq">
+      <h2>Частые <span>вопросы</span></h2>
+      <div class="asks"></div>
+      <div class="chat"><div class="talk"><div class="messages" aria-live="polite"></div></div></div>
     </section>
     <section class="dark sheet" id="contact">
-      <div class="ghost">Контакты</div>
       <form>
         <div>
           <h2>Контакты</h2>
@@ -237,6 +208,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=54"></script>
+    <script src="main.js?v=125"></script>
   </body>
 </html>

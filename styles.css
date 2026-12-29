@@ -24,7 +24,6 @@ html {
 
 html {
   scroll-behavior: smooth;
-  --y: #ffda00;
   /* сотая часть высоты экрана. На телефоне main.js закрепляет её в пикселях */
   --svh: 1svh;
   --e: 5.5vw;
@@ -48,7 +47,7 @@ img {
 }
 
 /* Фото не выделить, не перетащить и не сохранить долгим нажатием. Нажатия ловит блок вокруг фото */
-img,video,canvas,.shot,.wheel,.film,.reel,dialog {
+img,video,canvas,.shot,#gallery .strip,.film,.stories,dialog {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -67,9 +66,9 @@ button,input,select,textarea {
 
 button,.btn {
   cursor: pointer;
-  background: var(--y);
+  background: #111;
   padding: .8em 1em;
-  color: #111;
+  color: white;
   display: inline-block;
   border-radius: 3px;
   transition: .25s;
@@ -77,7 +76,7 @@ button,.btn {
 
 @media(hover:hover) {
   button:hover,.btn:hover {
-    background: #ffb900;
+    background: #333;
     transform: translateY(-2px);
   }
 }
@@ -86,7 +85,7 @@ h1,h2,h3,p {
   margin: 0;
 }
 
-h2,h3,.btn,strong,nav,button,.ghost {
+h2,h3,.btn,strong,nav,button {
   font: 400 4vw/.94 Race,sans-serif;
   text-transform: uppercase;
   letter-spacing: .015em;
@@ -114,60 +113,15 @@ section {
   background-color: white;
 }
 
-/* Появление блоков, классы ставит main.js */
-.rise {
-  opacity: 0;
-  translate: 0 34px;
-}
-
-.rise.risen {
-  opacity: 1;
-  translate: 0 0;
-  transition: opacity .9s var(--wait,0s) ease-out,translate 1.2s var(--wait,0s) cubic-bezier(.16,1,.3,1);
-}
-
-.grid.sheet {
-  background-color: white;
-}
-
 .dark,.dark.sheet {
   background: black;
   color: white;
 }
 
-.grid {
-  background: linear-gradient(90deg,#0000000c 1px,transparent 1px) center/14.285714% 100%;
-}
-
-.brand,#toggle {
+#toggle {
   position: fixed;
   z-index: 20;
   top: calc(4.1 * var(--svh));
-}
-
-.brand {
-  left: var(--e);
-  width: max(122px,11.5vw);
-  filter: drop-shadow(0 0 7px transparent) drop-shadow(0 0 2px transparent);
-  transition: width .5s cubic-bezier(.2,.8,.2,1),filter .3s;
-}
-
-/* После первого экрана логотип чуть меньше, фона у него нет */
-.brand.small {
-  width: max(104px,8vw);
-}
-
-.brand.over {
-  filter: drop-shadow(0 0 7px #000c) drop-shadow(0 0 2px #000);
-}
-
-/* текст под логотипом тает, линию --cut ставит main.js */
-.under {
-  -webkit-mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-  mask-image: linear-gradient(transparent var(--cut),black calc(var(--cut) + 28px));
-}
-
-#toggle {
   right: var(--e);
   padding: 0;
   width: max(32px,2.1vw);
@@ -179,7 +133,7 @@ section {
 
 #toggle:before,#toggle:after {
   content: '';
-  background: #151515;
+  background: white;
   width: max(13px,.9vw);
   height: 2px;
   transition: .3s;
@@ -198,8 +152,7 @@ nav {
   inset: 0;
   display: grid;
   align-content: center;
-  /* сверху место под логотип */
-  padding: calc(15 * var(--svh)) var(--e) calc(3 * var(--svh));
+  padding: calc(6 * var(--svh)) var(--e);
   background: #101010;
   color: white;
   z-index: 15;
@@ -215,12 +168,16 @@ nav.open {
 }
 
 em {
-  color: var(--y);
+  color: #8c8c8c;
 }
 
 @media(hover:hover) {
+  nav:hover a {
+    color: #6f6f6f;
+  }
+
   nav a:hover {
-    color: var(--y);
+    color: white;
   }
 }
 
@@ -242,8 +199,73 @@ em {
 
 .photo {
   inset: 0;
-  background: linear-gradient(0deg,#000b,transparent 38%),url(assets/hero.webp) 50% 22%/cover;
+  overflow: hidden;
   translate: 0 calc(var(--leave,0) * 14%);
+}
+
+/* затемнение под логотипом и текстом */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#000d 3%,#0008 26%,transparent 56%),linear-gradient(180deg,#0007,transparent 24%);
+}
+
+/* Площадка всегда в пропорциях снимка, поэтому свет попадает точно на гирлянды и сцену */
+.room {
+  position: absolute;
+  right: -1vw;
+  top: 40%;
+  width: max(105vw,151 * var(--svh));
+  aspect-ratio: 3/2;
+  translate: 0 -40%;
+  background: url(assets/evening-off.webp) 0 0/100% 100%;
+}
+
+.room i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  -webkit-mask: var(--spot);
+  mask: var(--spot);
+}
+
+.room:is(.on,.done) i {
+  background: url(assets/evening.webp) 0 0/100% 100% no-repeat;
+}
+
+.room i:nth-child(1) { --spot: radial-gradient(26% 36% at 10% 20%,#000 20%,transparent); }
+.room i:nth-child(2) { --spot: radial-gradient(26% 38% at 42% 22%,#000 20%,transparent); }
+.room i:nth-child(3) { --spot: radial-gradient(34% 38% at 80% 22%,#000 20%,transparent); }
+.room i:nth-child(4) { --spot: radial-gradient(36% 16% at 78% 51%,#000 20%,transparent); }
+.room i:nth-child(5) { --spot: radial-gradient(44% 42% at 74% 84%,#000 20%,transparent); }
+.room i:nth-child(6) { --spot: none; }
+
+.on i {
+  will-change: opacity;
+  animation: light .7s calc(var(--n) * .42s + .5s) both;
+}
+
+.on i:nth-child(1) { --n: 0; animation-name: candle; }
+.on i:nth-child(2) { --n: 1; animation-name: candle; }
+.on i:nth-child(3) { --n: 2; animation-name: candle; }
+.on i:nth-child(4) { --n: 3; }
+.on i:nth-child(5) { --n: 4.4; animation-duration: .35s; }
+.on i:nth-child(6) { --n: 5.2; animation-duration: 1.1s; }
+
+.done i:nth-child(6) { opacity: 1; }
+.done i:not(:nth-child(6)) { display: none; }
+
+@keyframes light {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes candle {
+  0% { opacity: 0; }
+  30% { opacity: .55; }
+  45% { opacity: .3; }
+  100% { opacity: 1; }
 }
 
 @keyframes in {
@@ -282,7 +304,7 @@ em {
 
 /* Главные ссылки сайта: строка со стрелкой и тонкой линией */
 .next,.btn.go {
-  --line: var(--y);
+  --line: white;
   display: inline-flex;
   align-items: center;
   gap: .7em;
@@ -296,9 +318,9 @@ em {
   line-height: 1;
 }
 
-/* на белом жёлтый не виден, там золотой */
+/* на белом фоне чёрная */
 #partners .go,.guide > .btn.go,form .btn.go {
-  --line: #d9970f;
+  --line: #222;
   color: #222;
 }
 
@@ -334,43 +356,41 @@ em {
   }
 }
 
-/* Второй экран: обычный блок, один раз плавно появляется (класс .seen ставит main.js) */
+/* Второй экран: обычный блок, фото один раз раскрываются (класс .seen ставит main.js) */
 #about {
   min-height: calc(100 * var(--svh));
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 2vw;
   padding: 8vw var(--e);
 }
 
+.lead {
+  flex: 1;
+}
+
 #about h2 {
-  font-size: 5.6vw;
-  line-height: .9;
-  text-align: center;
+  font-size: 5vw;
+  line-height: .92;
 }
 
-.line {
+.lead p {
+  max-width: 19em;
+  margin-top: 1.1em;
+  font-size: max(16px,1.5vw);
+  line-height: 1.4;
+  color: #555;
+  text-wrap: balance;
+}
+
+.lead span {
   display: block;
-  transition: opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1);
-}
-
-.line:nth-child(2) {
-  transition-delay: .15s;
-}
-
-.line:nth-child(3) {
-  transition-delay: .3s;
-}
-
-.line.key {
-  color: #d9970f;
 }
 
 .shot {
   flex: none;
-  width: 23vw;
-  aspect-ratio: 4/5;
+  width: 28vw;
+  aspect-ratio: 3/4;
   padding: 0;
   background: none;
   border-radius: 4px;
@@ -391,7 +411,6 @@ em {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 45% 50%;
   transition: transform 1s cubic-bezier(.2,.8,.2,1);
 }
 
@@ -404,19 +423,10 @@ em {
   translate: 0 calc(var(--move,0) * var(--path,min(13vw,23 * var(--svh))) * -1);
 }
 
-.shot.party img {
-  object-position: 29% 50%;
-}
-
 @media(hover:hover) {
   .shot:hover img {
     transform: scale(1.04);
   }
-}
-
-#about:not(.seen) .line {
-  opacity: 0;
-  transform: translateY(.25em);
 }
 
 #about:not(.seen) .shot {
@@ -427,91 +437,60 @@ em {
   clip-path: inset(0 0 0 100%);
 }
 
-/* Микшер закреплён, логотипы проходят мимо него вместе со страницей */
+/* Экран ненадолго закреплён: микшер крутится в центре, логотипы стоят вокруг и всегда видны */
 #partners {
-  --step: calc(9.5 * var(--svh));
-  height: calc(103 * var(--svh) + 16 * var(--step));
+  height: calc(175 * var(--svh));
 }
 
-/* огромная надпись за микшером: строки едут навстречу друг другу, --slide ставит main.js */
-.backdrop {
-  position: sticky;
-  top: 0;
-  height: calc(100 * var(--svh));
-  margin-bottom: calc(-100 * var(--svh));
-  overflow: hidden;
-  display: flex;
+#partners .pin {
   flex-direction: column;
-  justify-content: space-evenly;
-  font: 400 calc(31 * var(--svh))/1 Race,sans-serif;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #f6f6f6;
-  pointer-events: none;
+  justify-content: space-between;
+  padding: calc(8 * var(--svh)) var(--e) calc(6 * var(--svh));
 }
 
-.backdrop div {
-  width: max-content;
-  translate: calc(-4% - var(--slide,0) * 28%) 0;
+/* плашка про куки не закрывает кнопку */
+body:has(.notice:not([hidden])) #partners .pin {
+  padding-bottom: max(76px,6 * var(--svh));
 }
 
-.backdrop div:nth-child(2) {
-  translate: calc(-32% + var(--slide,0) * 28%) 0;
+.logos {
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(4,1fr) / 1fr 1fr 2.9fr 1fr 1fr;
+  place-items: center;
+  margin: calc(2 * var(--svh)) 0 calc(3 * var(--svh));
 }
 
-#partners h2 {
-  position: absolute;
-  top: calc(6 * var(--svh));
-  left: 0;
-  right: 0;
-  z-index: 1;
-  text-align: center;
-  pointer-events: none;
-}
-
-/* кнопка появляется на последнем экране блока, под логотипами */
-#partners .bottom {
-  bottom: calc(3 * var(--svh));
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-}
-
-.logos img {
-  --room: 14.5vw;
-  position: absolute;
-  top: calc(40 * var(--svh) + var(--i) * var(--step));
-  left: 12.3vw;
+.logos > img {
+  --room: min(10.4vw,21 * var(--svh));
   width: calc(var(--room) * var(--size));
+  max-height: 84%;
   aspect-ratio: var(--ratio);
-  transform: translate(-50%,-50%);
+  object-fit: contain;
   filter: grayscale(1) contrast(1.15);
 }
 
-.logos img:nth-child(even) {
-  left: 87.7vw;
-}
-
-.logos .main {
-  --room: 17.5vw;
-}
-
 .mixer {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1/3/4/4;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
 }
 
 .mixer img {
-  width: min(46vw,95 * var(--svh));
+  width: 86%;
 }
 
+/* холст чуть шире места под микшер, чтобы тень не обрезалась */
 .mixer canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
   opacity: 0;
   transition: opacity .8s;
   cursor: grab;
@@ -538,8 +517,8 @@ em {
 .mixer .frames {
   inset: 0;
   margin: auto;
-  width: min(100%,95 * var(--svh));
-  height: auto;
+  width: auto;
+  height: 100%;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -573,241 +552,112 @@ em {
   align-items: center;
 }
 
-.bottom {
-  position: absolute;
-  bottom: 10%;
-}
-
+/* Услуги: один экран, слева список, справа фото и текст выбранной услуги */
 #history {
-  height: calc(520 * var(--svh));
-}
-
-#history .pin {
+  min-height: calc(100 * var(--svh));
   display: grid;
-  grid-template: 1fr auto auto auto 1fr / 1fr auto;
-  column-gap: 5vw;
-  padding: 0 var(--e);
+  grid-template: auto auto / 1fr 44vw;
+  align-content: center;
+  gap: calc(4 * var(--svh)) 4vw;
+  padding: calc(9 * var(--svh)) var(--e) calc(7 * var(--svh));
 }
 
-/* Слева название, текст и кнопка, справа большое фото */
-#history h2 {
-  grid-area: 2/1;
-  font-size: min(7vw,13 * var(--svh));
-  line-height: .95;
-}
-
-#history p {
-  grid-area: 3/1;
-  max-width: 42vw;
-  min-height: var(--words);
-  margin-top: min(1.8vw,3 * var(--svh));
-  font-size: max(16px,min(1.65vw,3 * var(--svh)));
-  line-height: 1.5;
-  color: #dcdcdc;
-}
-
-.reel {
-  grid-area: 1/2/-1/3;
-  position: relative;
+.names {
   display: grid;
-  align-items: center;
-  width: min(38vw,64 * var(--svh));
-  height: 100%;
+  align-content: space-between;
+  justify-items: start;
 }
 
-.reel img {
-  position: absolute;
-  width: 100%;
-  aspect-ratio: 4/5;
-  object-fit: cover;
-  object-position: 50% 40%;
-  border-radius: 4px;
-  will-change: transform;
-}
-
-#history h2,#history p {
-  transition: opacity .35s,translate .5s cubic-bezier(.16,1,.3,1);
-}
-
-
-#history .swap :is(h2,p) {
-  opacity: 0;
-  translate: 0 10px;
-  transition-duration: .2s;
-}
-
-#count {
-  position: absolute;
-  bottom: 9%;
-  left: var(--e);
-  font-size: 2vw;
-}
-
-#count:before {
-  content: '★';
-  color: var(--y);
-  margin-right: .5em;
-}
-
-#history .btn {
-  grid-area: 4/1;
-  justify-self: start;
-  position: static;
-  margin-top: min(2vw,3 * var(--svh));
-}
-
-/* Философия: фраза во всю ширину, под ней крупный текст в две колонки */
-#philosophy {
-  display: grid;
-  gap: 2.4vw;
-  padding: 10vw var(--e) 8vw;
-}
-
-.label {
-  color: var(--y);
-  font: 400 max(20px,1.9vw)/1 Race,sans-serif;
+.names button {
+  padding: .1em 0;
+  background: none;
+  border-radius: 0;
+  color: #6f6f6f;
+  font: 400 min(4.4vw,8.4 * var(--svh))/1 Race,sans-serif;
   text-transform: uppercase;
-  letter-spacing: .03em;
+  text-align: left;
+  transition: color .25s;
 }
 
-#philosophy h2 {
-  font-size: 6.9vw;
-  line-height: .95;
-  white-space: nowrap;
-}
-
-#philosophy .words {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5vw;
-  margin-top: 2.2vw;
+.names button[aria-pressed=true] {
   color: white;
-  font-size: max(18px,2.35vw);
-  line-height: 1.4;
-}
-
-#philosophy .words p {
-  margin: 0;
-}
-
-#philosophy h2 span,#founder h2 span {
-  display: block;
-  color: var(--y);
-}
-
-.words {
-  color: #c9c9c9;
-  font-size: max(16px,1.2vw);
-  line-height: 1.55;
-}
-
-.words p + p {
-  margin-top: 1em;
-}
-
-/* Основатель: фото слева тает в чёрном фоне, справа текст */
-#founder {
-  display: grid;
-  grid-template: 1fr 1.4fr / 32vw 1fr;
-  gap: 2.4vw 7vw;
-  padding: 7vw var(--e);
-}
-
-#founder h2 {
-  grid-area: 1/2;
-  align-self: end;
-  font-size: 5.6vw;
-  line-height: .92;
-}
-
-.portrait {
-  grid-area: 1/1/3/2;
-  align-self: center;
-  -webkit-mask-image: linear-gradient(transparent,black 9%,black 88%,transparent);
-  mask-image: linear-gradient(transparent,black 9%,black 88%,transparent);
-}
-
-.portrait img {
-  width: 100%;
-  height: auto;
-  -webkit-mask-image: linear-gradient(90deg,transparent,black 9%,black 86%,transparent);
-  mask-image: linear-gradient(90deg,transparent,black 9%,black 86%,transparent);
-}
-
-#founder .words {
-  max-width: 620px;
-}
-
-.words .lead {
-  color: white;
-  font-size: 1.25em;
-  line-height: 1.4;
-}
-
-.words .btn {
-  margin-top: 1.6em;
-}
-
-.ghost {
-  position: absolute;
-  inset: 0 0 auto;
-  white-space: nowrap;
-  pointer-events: none;
-  text-align: center;
-  line-height: 1;
-  color: #efefef;
-  font-size: 16vw;
-  transform: scaleY(1.7);
-  transform-origin: top;
-  z-index: -1;
-}
-
-#gallery,#contact {
-  isolation: isolate;
-  overflow: hidden;
-  padding: 10vw var(--e);
-}
-
-.arrows {
-  display: flex;
-  gap: 6px;
-}
-
-.arrows button {
-  background: #eee;
-  color: #555;
-  padding: .8em 1.8em;
 }
 
 @media(hover:hover) {
-  .arrows button:hover {
-    background: var(--y);
+  .names button:hover {
+    background: none;
+    transform: none;
+    color: white;
   }
 }
 
+.stories {
+  grid-area: 1/2/3/3;
+  display: grid;
+}
+
+.stories figure {
+  grid-area: 1/1;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .45s,visibility 0s .45s;
+}
+
+.stories .shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .45s;
+}
+
+.stories img {
+  display: block;
+  width: 100%;
+  height: calc(64 * var(--svh));
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.stories figcaption {
+  max-width: 34em;
+  margin-top: calc(2.6 * var(--svh));
+  font-size: max(16px,1.35vw);
+  line-height: 1.45;
+  color: #dcdcdc;
+}
+
+#history .btn {
+  align-self: end;
+  justify-self: start;
+}
+
+#contact {
+  isolation: isolate;
+  overflow: hidden;
+}
+
 #calendar {
-  padding: 10vw var(--e) calc(100 * var(--svh));
+  padding: 0 var(--e);
 }
 
 #calendar h2 {
-  text-align: center;
-  margin-bottom: 7vw;
+  position: absolute;
+  top: calc(9 * var(--svh));
+  font-size: max(22px,2.2vw);
 }
 
-/* Бутылка: холст прилипает к экрану, пока под ним идёт список, в конце блока место для фонтана */
+/* Бутылка справа от списка */
 .toast {
   position: absolute;
-  inset: 21vw 0 0;
+  inset: 0;
   z-index: 2;
   pointer-events: none;
 }
 
 .toast canvas {
-  position: sticky;
-  top: 0;
   display: block;
   width: 100%;
-  height: calc(100 * var(--svh));
+  height: 100%;
   opacity: 0;
   transition: opacity 1s;
 }
@@ -816,44 +666,35 @@ em {
   opacity: 1;
 }
 
-.cheers {
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(100 * var(--svh));
-  display: grid;
-  place-items: center;
-  font: 400 30vw/1 Race,sans-serif;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #141414;
-  pointer-events: none;
-}
-
 .formats {
   position: relative;
   z-index: 1;
+  min-height: calc(100 * var(--svh));
+  padding: calc(16 * var(--svh)) 0 calc(7 * var(--svh));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
 .format {
-  border-bottom: 1px solid #444;
-  padding: 1.5vw 0 .9vw;
   display: block;
+  transition: color .2s;
 }
 
 @media(hover:hover) {
-  .format:hover {
-    color: var(--y);
-    border-color: var(--y);
+  .formats:hover .format {
+    color: #5a5a5a;
+  }
+
+  .formats .format:hover {
+    color: white;
   }
 }
 
-.format:focus-visible {
-  color: var(--y);
-  border-color: var(--y);
-}
-
 h3 {
-  font-size: 2.5vw;
+  font-size: min(5.6vw,11 * var(--svh));
+  line-height: 1;
 }
 
 .guide {
@@ -919,134 +760,126 @@ h3 {
   white-space: nowrap;
 }
 
-#gallery {
-  text-align: center;
-  padding-top: 5vw;
+/* Галерея и отзывы: заголовок, стрелки и лента, которую листают вбок */
+#gallery,#reviews {
+  padding: 7vw 0;
 }
 
-.wheel {
-  height: 34vw;
-  touch-action: pan-y;
-  cursor: grab;
-  position: relative;
-  overflow: hidden;
-  mask-image: linear-gradient(black 80%,transparent);
-}
-
-.wheel img {
-  position: absolute;
-  top: 4vw;
-  width: 18vw;
-  height: 18vw;
-  object-fit: cover;
-  left: calc(50% - 9vw);
-  transform-origin: 50% 33vw;
-  transition: .48s;
-  user-select: none;
-  pointer-events: none;
-}
-
-.wheel:after {
-  content: '✦';
-  position: absolute;
-  bottom: 0;
-  left: 48%;
-  color: var(--y);
-  font-size: 4vw;
-}
-
-#gallery .arrows {
-  justify-content: center;
-  margin-top: 1vw;
-}
-
-/* Отзывы: два ряда сообщений плывут навстречу, двигает их main.js */
-#reviews {
-  padding: 8vw 0 4.6vw;
-  overflow: hidden;
-}
-
-#reviews h2 {
-  margin-bottom: .8vw;
-  font-size: 7.4vw;
-  line-height: .9;
-  text-align: center;
-}
-
-#reviews h2 span {
-  color: #d9970f;
-}
-
-.stream {
-  overflow: hidden;
-  padding: .7vw 0;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.stream:active {
-  cursor: grabbing;
-}
-
-.track {
+.bar {
   display: flex;
-  align-items: flex-end;
-  width: max-content;
-  will-change: transform;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 var(--e) 2.6vw;
 }
 
-.stream + .stream .track {
-  align-items: flex-start;
+.bar h2 {
+  font-size: 4.4vw;
+  line-height: .92;
 }
 
-/* отступ внутри ширины ряда, чтобы копия вставала ровно следом */
-.track figure {
-  --r: 1.8vw;
-  box-sizing: border-box;
+.arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.arrows button {
+  width: 56px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+.arrows svg {
+  width: 32px;
+  fill: none;
+  stroke: #111;
+  stroke-width: 2;
+}
+
+.arrows button:disabled {
+  opacity: .22;
+  cursor: default;
+}
+
+@media(hover:hover) {
+  .arrows button:hover {
+    background: none;
+    transform: none;
+  }
+}
+
+.strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 0 var(--e);
+  scroll-padding: 0 var(--e);
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+#gallery .strip {
+  gap: 1.1vw;
+  cursor: grab;
+}
+
+#gallery .strip button {
   flex: none;
-  width: 31vw;
-  margin: 0 1.3vw 0 0;
-  padding: 1.5vw 1.9vw 1.5vw;
-  border-radius: var(--r) var(--r) var(--r) 4px;
-  background: #f0f0f0;
-  color: #1a1a1a;
+  padding: 0;
+  background: none;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: inherit;
 }
 
-.stream + .stream figure {
-  border-radius: var(--r) var(--r) 4px var(--r);
+#gallery .strip button:hover {
+  transform: none;
 }
 
-.track .long {
-  width: 43vw;
+#gallery .strip img {
+  --high: min(40 * var(--svh),23vw);
+  height: var(--high);
+  width: calc(var(--high) * var(--ratio));
+  max-width: none;
 }
 
-.track .black {
-  background: #111;
-  color: white;
+/* по три отзыва на экране */
+#reviews .strip {
+  --gap: 5.6vw;
+  gap: var(--gap);
+  scroll-snap-type: x mandatory;
 }
 
-.track .yellow {
-  background: var(--y);
-}
-
-.track blockquote {
+#reviews figure {
+  flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
   margin: 0;
-  font-size: max(15px,1.36vw);
-  line-height: 1.4;
+  scroll-snap-align: start;
 }
 
-.track figcaption {
-  margin-top: 1vw;
-  font: 400 max(22px,1.9vw)/1 Race,sans-serif;
+blockquote {
+  margin: 0;
+  font-size: max(16px,1.4vw);
+  line-height: 1.5;
+  color: #222;
+}
+
+#reviews figcaption {
+  margin-top: .9em;
+  font: 400 max(20px,1.7vw)/1 Race,sans-serif;
   text-transform: uppercase;
 }
 
-.track small {
-  margin-left: .9em;
-  opacity: .7;
-  font: max(13px,.95vw)/1 Arial,sans-serif;
+#reviews small {
+  display: block;
+  margin-top: .5em;
+  color: #767676;
+  font: max(14px,1vw)/1.2 Arial,sans-serif;
   text-transform: none;
 }
 
@@ -1064,7 +897,6 @@ h3 {
 
 #faq h2 span {
   display: block;
-  color: #d9970f;
 }
 
 .asks {
@@ -1088,8 +920,8 @@ h3 {
 }
 
 .asks .now,.asks button:active {
-  background: var(--y);
-  color: #111;
+  background: #111;
+  color: white;
 }
 
 .asks .short {
@@ -1098,8 +930,8 @@ h3 {
 
 @media(hover:hover) {
   .asks button:hover {
-    background: var(--y);
-    color: #111;
+    background: #111;
+    color: white;
   }
 }
 
@@ -1107,19 +939,24 @@ h3 {
   grid-area: 1/2/3/3;
 }
 
-/* новые сообщения снизу, старые уходят вверх за край */
+/* переписка идёт сверху вниз, а когда место кончилось, старые сообщения уходят вверх за край */
 .talk {
-  height: clamp(280px,66 * var(--svh),640px);
+  position: relative;
+  height: clamp(280px,31vw,560px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
+}
+
+.talk.long {
   -webkit-mask-image: linear-gradient(transparent,black 60px);
   mask-image: linear-gradient(transparent,black 60px);
 }
 
 .messages {
   flex: none;
+  margin-bottom: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1130,14 +967,19 @@ h3 {
   max-width: 82%;
   padding: .85em 1.15em;
   border-radius: 22px;
-  font-size: max(17px,1.35vw);
+  font-size: max(17px,1.5vw);
   line-height: 1.42;
   animation: message .55s cubic-bezier(.2,.8,.2,1) both;
 }
 
+/* ответ появляется чуть позже вопроса */
+.team {
+  animation-delay: .12s;
+}
+
 .guest {
   align-self: flex-end;
-  background: var(--y);
+  background: #ebebeb;
   border-bottom-right-radius: 5px;
   transform-origin: 100% 100%;
 }
@@ -1157,68 +999,8 @@ h3 {
   }
 }
 
-/* ответ вырастает из пузырька с точками */
-.answer {
-  animation-name: answer;
-}
-
-.answer > span {
-  animation: text .5s .1s ease-out both;
-}
-
-@keyframes answer {
-  from {
-    transform: scale(.6);
-  }
-}
-
-@keyframes text {
-  from {
-    opacity: 0;
-  }
-}
-
-.dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 1.42em;
-}
-
-.dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--y);
-  animation: typing .9s infinite alternate ease-in-out;
-}
-
-.dots i:nth-child(2) {
-  animation-delay: -.6s;
-}
-
-.dots i:nth-child(3) {
-  animation-delay: -.3s;
-}
-
-@keyframes typing {
-  from {
-    opacity: .25;
-    transform: translateY(3px);
-  }
-
-  to {
-    transform: translateY(-3px);
-  }
-}
-
 #contact {
   padding: 12vw 13vw 7vw;
-}
-
-#contact .ghost {
-  font-size: 24vw;
-  color: #191919;
 }
 
 form {
@@ -1368,8 +1150,7 @@ textarea {
 }
 
 .mail svg {
-  background: var(--y);
-  fill: #111;
+  background: #111;
 }
 
 @media(max-width:360px) {
@@ -1546,6 +1327,14 @@ dialog p {
 .notice button {
   padding: 10px 14px;
   font-size: 15px;
+  background: white;
+  color: #111;
+}
+
+@media(hover:hover) {
+  .notice button:first-child:hover {
+    background: #ddd;
+  }
 }
 
 .notice button + button {
@@ -1587,14 +1376,25 @@ dialog p {
 .policy .draft {
   padding: 14px 16px;
   border-radius: 4px;
-  background: var(--y);
+  background: #ebebeb;
+}
+
+/* на телефон идёт только правая половина снимка, она легче. В центре экрана пара */
+@media(max-aspect-ratio: 69/100) {
+  .room {
+    right: auto;
+    left: 50%;
+    translate: -77% -40%;
+  }
+
+  .room:is(.on,.done) i {
+    background-image: url(assets/evening-phone.webp);
+    background-size: 50% 100%;
+    background-position: 100% 0;
+  }
 }
 
 @media(max-aspect-ratio: 3/2) {
-  .photo {
-    background-position: 36% center;
-  }
-
   #home {
     font-size: 1.24vw;
   }
@@ -1627,13 +1427,6 @@ dialog p {
     width: 17px;
   }
 
-  .arrows button {
-    width: 48px;
-    height: 44px;
-    padding: 0;
-    font-size: 22px;
-  }
-
   /* 16px и крупнее: иначе iPhone приближает страницу при нажатии на поле */
   input,select,textarea {
     font-size: 16px;
@@ -1651,55 +1444,26 @@ dialog p {
     padding-top: 100px;
   }
 
-  #founder {
-    grid-template-rows: auto 1fr;
-    padding-top: 84px;
-  }
-
-  #history .pin {
+  #history {
     padding-top: 66px;
   }
 
-  #history h2 {
-    font-size: 38px;
+  .stories img {
+    height: calc(46 * var(--svh));
   }
 
-  #history p {
+  /* стрелки левее кнопки меню */
+  .bar {
+    margin-right: calc(var(--e) + 54px);
+  }
+
+  #gallery .strip img {
+    --high: calc(56 * var(--svh));
+  }
+
+  .stories figcaption {
     margin-top: 10px;
     font-size: 14px;
-    line-height: 1.45;
-  }
-
-  #history .btn {
-    margin-top: 12px;
-  }
-
-  #history #count {
-    grid-area: 4/1;
-    place-self: center end;
-    position: static;
-    margin-top: 12px;
-    font-size: 20px;
-  }
-
-  .reel {
-    width: calc(54 * var(--svh));
-    margin-top: -66px;
-    height: calc(100% + 66px);
-  }
-
-  #reviews {
-    padding-top: 84px;
-  }
-
-  .track figure {
-    --r: 18px;
-    width: 40vw;
-    padding: 14px 16px;
-  }
-
-  .track .long {
-    width: 58vw;
   }
 
   /* пункты в два столбца, чтобы не заходили на логотип */
@@ -1731,73 +1495,30 @@ dialog p {
     font-size: 10vw;
   }
 
-  /* Услуги как на компьютере: экран стоит, фото сменяются при прокрутке. Сверху фото, под ним название и текст */
+  /* Услуги: сверху фото и текст, под ними список, всё на одном экране */
   #history {
-    height: calc(640 * var(--svh));
-    --ask: 0px;
+    grid-template: auto auto auto / minmax(0,1fr);
+    gap: calc(2.2 * var(--svh));
+    padding: 72px var(--e) calc(3.4 * var(--svh));
   }
 
-  /* пока плашка про куки открыта, кнопка и номер услуги стоят над ней */
-  body:has(.notice:not([hidden])) #history {
-    --ask: 58px;
-  }
-
-  @media(max-width:360px) {
-    body:has(.notice:not([hidden])) #history {
-      --ask: 86px;
-    }
-  }
-
-  #history .pin {
-    grid-template: minmax(0,1fr) auto auto / minmax(0,1fr);
-    padding: calc(max(104px,8vw) * .55 + 40px) var(--e) calc(3 * var(--svh) + 68px + var(--ask));
-    transition: padding .4s;
-  }
-
-  #history h2,#history p,#history .btn,.reel {
+  .stories {
     grid-area: auto;
-  }
-
-  .reel {
     order: -1;
-    width: auto;
-    -webkit-mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
-    mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
   }
 
-  .reel img {
-    width: 100%;
-    height: 87%;
-    aspect-ratio: auto;
+  .stories img {
+    height: calc(27 * var(--svh));
   }
 
-  #history h2 {
-    font-size: min(10vw,64px);
-    line-height: 1;
-    margin-top: calc(1.5 * var(--svh));
-  }
-
-  #history p {
-    align-self: start;
-    max-width: 640px;
-    min-height: var(--words);
+  .stories figcaption {
     margin-top: calc(1.6 * var(--svh));
-    font-size: clamp(14px,2.4 * var(--svh),16px);
-    line-height: 1.5;
+    font-size: clamp(14px,2 * var(--svh),19px);
   }
 
-  #history .btn {
-    position: absolute;
-    margin: 0;
-    left: var(--e);
-    bottom: calc(3 * var(--svh) + var(--ask));
-  }
-
-  #history #count {
-    left: auto;
-    right: var(--e);
-    bottom: calc(3 * var(--svh) + 10px + var(--ask));
-    font-size: 20px;
+  .names button {
+    padding: calc(.5 * var(--svh)) 0;
+    font-size: min(9.4vw,4.3 * var(--svh));
   }
 
   strong {
@@ -1806,10 +1527,6 @@ dialog p {
 
   #home {
     font-size: 13px;
-  }
-
-  .photo {
-    background-position: 33% center;
   }
 
   .bio {
@@ -1827,11 +1544,6 @@ dialog p {
     font-size: min(23px,6.2vw);
   }
 
-  /* самая длинная строка */
-  #partners .go {
-    font-size: min(20px,5.1vw);
-  }
-
   .bio {
     font-size: 15px;
   }
@@ -1840,7 +1552,7 @@ dialog p {
     font-size: 18.5vw;
   }
 
-  .brand,#toggle {
+  #toggle {
     top: 18px;
   }
 
@@ -1863,134 +1575,107 @@ dialog p {
     --path: 12vw;
   }
 
-  #about h2 {
-    order: -1;
+  .lead {
     flex: 0 0 100%;
-    font-size: 13vw;
+  }
+
+  #about h2 {
+    font-size: 13.4vw;
+  }
+
+  .lead p {
+    font-size: max(17px,2.8vw);
   }
 
   .shot {
-    width: 42.5vw;
+    width: 43vw;
   }
 
-  #reviews {
-    padding: 100px 0 56px;
+  .bar {
+    gap: 8px;
+    margin-bottom: 22px;
   }
 
-  #reviews h2 {
-    margin-bottom: 18px;
-    font-size: 12.8vw;
+  .bar h2 {
+    font-size: 10.2vw;
+    white-space: nowrap;
   }
 
-  .stream {
-    padding: 5px 0;
+  .arrows button {
+    width: 44px;
   }
 
-  .track figure,.track .long {
-    --r: 22px;
-    width: min(78vw,440px);
-    margin-right: 10px;
-    padding: 16px 18px;
+  .arrows svg {
+    width: 28px;
   }
 
-  .track figcaption {
-    margin-top: 12px;
+  #gallery,#reviews {
+    padding: 84px 0 56px;
   }
 
-  .track small {
-    display: block;
-    margin: 5px 0 0;
+  /* на телефоне квадраты, соседнее фото выглядывает сбоку */
+  #gallery .strip {
+    gap: 10px;
+    scroll-snap-type: x mandatory;
   }
 
-  #philosophy {
-    gap: 26px;
-    padding: 110px var(--e) 90px;
+  #gallery .strip button {
+    scroll-snap-align: start;
   }
 
-  #philosophy h2 {
-    white-space: normal;
+  #gallery .strip img {
+    width: min(60vw,44 * var(--svh));
+    height: auto;
+    aspect-ratio: 1;
   }
 
-  #philosophy .words {
-    grid-template-columns: 1fr;
-    gap: 1em;
-    margin-top: 0;
-    color: #c9c9c9;
-    font-size: max(16px,2.6vw);
-    line-height: 1.55;
+  #reviews .strip {
+    --gap: 26px;
   }
 
-  #philosophy h2,#founder h2 {
-    font-size: 13vw;
+  /* следующий отзыв выглядывает сбоку */
+  #reviews figure {
+    flex-basis: min(80%,420px);
   }
 
-  #founder {
-    grid-template: auto / 1fr;
-    gap: 26px;
-    padding: 100px var(--e) 80px;
+  #reviews blockquote {
+    font-size: 17px;
   }
 
-  #founder h2,.portrait {
-    grid-area: auto;
-  }
-
-  .portrait {
-    width: min(100%,540px);
-  }
-
-  /* Нам доверяют: микшер стоит на месте, логотипы проезжают по бокам */
-  #partners {
-    --step: calc(11 * var(--svh));
-  }
-
-  .backdrop {
-    font-size: calc(24 * var(--svh));
-    color: #f0f0f1;
-  }
-
+  /* Нам доверяют: по три логотипа в ряд, микшер между ними */
   #partners h2 {
-    top: calc(14 * var(--svh));
     font-size: 11.5vw;
   }
 
-  .logos img {
-    --room: 36vw;
-    left: 26vw;
+  #partners .pin {
+    padding: 76px var(--e) calc(5 * var(--svh));
+  }
+
+  body:has(.notice:not([hidden])) #partners .pin {
+    padding-bottom: 86px;
+  }
+
+  .logos {
+    grid-template: repeat(2,1fr) 3.1fr repeat(4,1fr) / repeat(6,1fr);
+  }
+
+  .logos > img {
+    --room: min(25vw,14.5 * var(--svh));
+    grid-column: span 2;
     filter: none;
   }
 
-  .logos img:nth-child(even) {
-    left: 74vw;
+  /* в последнем ряду два логотипа, они стоят по центру */
+  .logos > img:nth-last-child(2) {
+    grid-column: 2/4;
   }
 
-  .logos .main {
-    --room: 39vw;
+  .mixer {
+    grid-area: 3/1/4/7;
   }
 
-  .mixer img {
-    width: 92vw;
-  }
-
-  .bottom {
-    bottom: 7%;
-  }
-
-  #gallery,#contact {
+  #contact {
     padding: 100px var(--e) 18vw;
-  }
-
-  #gallery {
-    padding-bottom: 20px;
-  }
-
-  /* на телефоне это обычный заголовок, как на других экранах */
-  #gallery .ghost {
-    position: relative;
-    margin-bottom: 7vw;
-    transform: none;
-    color: inherit;
-    font-size: 11.5vw;
-    line-height: .94;
   }
 
   /* заголовок, переписка и под ней все вопросы: вместе ровно на один экран */
@@ -2015,8 +1700,11 @@ dialog p {
   }
 
   .talk {
-    height: max(224px,100 * var(--svh) - 100px - 12.8vw - 284px);
-    margin-top: 16px;
+    height: clamp(224px,100 * var(--svh) - 100px - 12.8vw - 228px,400px);
+    margin-top: 20px;
+  }
+
+  .talk.long {
     -webkit-mask-image: linear-gradient(transparent,black 14px);
     mask-image: linear-gradient(transparent,black 14px);
   }
@@ -2050,40 +1738,19 @@ dialog p {
     display: inline;
   }
 
-  #contact .ghost {
-    display: none;
+  #calendar h2 {
+    top: 34px;
+    font-size: 24px;
   }
 
-  #calendar {
-    padding: 104px var(--e) calc(104 * var(--svh));
-  }
-
-  .format {
-    font-size: 14px;
-    padding: 4vw 0;
-  }
-
-  .format div {
-    width: 60%;
-    text-wrap: balance;
+  .formats {
+    padding: 104px 0 calc(6 * var(--svh));
   }
 
   h3 {
-    font-size: 5vw;
-    margin-bottom: .2em;
-  }
-
-  .toast {
-    top: 36vw;
-  }
-
-  /* поверх бутылки, у нижнего края: за ней надпись не читалась */
-  .cheers {
-    z-index: 3;
-    place-items: end center;
-    padding-bottom: calc(4 * var(--svh));
-    font-size: 25vw;
-    color: white;
+    max-width: 62vw;
+    font-size: min(10.2vw,8 * var(--svh));
+    line-height: .95;
   }
 
   .guide {
@@ -2096,26 +1763,6 @@ dialog p {
 
   .film {
     margin-bottom: 9vw;
-  }
-
-  /* соседние фото уходят за края экрана */
-  .wheel {
-    margin: 0 calc(-1 * var(--e)) 5vw;
-    height: 60vw;
-    mask-image: none;
-  }
-
-  .wheel img {
-    top: 0;
-    width: 60vw;
-    height: 60vw;
-    left: 20vw;
-    border-radius: 4px;
-    transform-origin: 50% 112vw;
-  }
-
-  .wheel:after {
-    display: none;
   }
 
   form {
@@ -2185,6 +1832,10 @@ dialog p {
 /* Планшет */
 @media(min-width:600px) and (max-aspect-ratio:4/5) {
   .asks {
-    grid-template-columns: repeat(4,1fr);
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .talk {
+    height: 300px;
   }
 }
