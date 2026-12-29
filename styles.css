@@ -1256,10 +1256,6 @@ dialog button {
   right: 5px;
 }
 
-dialog p {
-  padding: 1em;
-}
-
 .papers {
   display: flex;
   flex-wrap: wrap;

@@ -307,7 +307,7 @@ const fullVideo = select('dialog video');
 function showPhoto(source, title) {
   dialog.classList.remove('watching');
   select('dialog img').src = source;
-  select('dialog p').textContent = title;
+  select('dialog img').alt = title;
   dialog.showModal();
 }
 
@@ -365,7 +365,6 @@ film.onclick = () => {
   const source = portrait.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
   if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
   dialog.classList.add('watching');
-  select('dialog p').textContent = 'MADEVENTS. Энергия без границ.';
   dialog.showModal();
   fullVideo.currentTime = 0;
   fullVideo.play().catch(() => {});
