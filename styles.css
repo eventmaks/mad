@@ -281,26 +281,43 @@ em {
 }
 
 .next {
-  text-align: right;
   right: var(--e);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 1.7em;
+  row-gap: .3em;
+  padding: 1.05em 1.35em 1.1em 1.5em;
+  border-radius: 6px;
+  background: var(--y);
+  color: #111;
+  font-size: max(14px,1.05vw);
+  line-height: 1.2;
+  transition: background .25s;
 }
 
 .next strong {
-  display: block;
-  width: max-content;
-  margin: 12px 0 0 auto;
-  padding: .8em 1.5em;
-  border-radius: 3px;
-  background: var(--y);
-  color: #111;
-  font-size: max(20px,1.75vw);
-  transition: .25s;
+  grid-column: 1;
+  font-size: 1.75em;
+  line-height: 1;
+}
+
+.next svg {
+  grid-area: 1/2/3/3;
+  width: 2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  transition: transform .25s;
 }
 
 @media(hover:hover) {
-  .next:hover strong {
+  .next:hover {
     background: #ffb900;
-    transform: translateY(-2px);
+  }
+
+  .next:hover svg {
+    transform: translateX(5px);
   }
 }
 
@@ -1773,21 +1790,21 @@ dialog p {
   }
 
   .bio {
-    bottom: calc(5% + 124px);
+    bottom: calc(5% + 108px);
   }
 
   .next {
-    right: auto;
     left: var(--e);
+    max-width: 420px;
     bottom: calc(5% + 14px);
-    text-align: left;
-    font-size: 15px;
+    justify-content: space-between;
+    column-gap: 10px;
+    padding: 14px 18px 16px;
+    font-size: 14px;
   }
 
   .next strong {
-    margin: 10px 0 0;
-    padding: 13px 26px;
-    font-size: 20px;
+    font-size: min(24px,6.4vw);
   }
 
   .bio {
