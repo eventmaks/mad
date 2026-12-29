@@ -15,10 +15,10 @@
     <meta property="og:image" content="https://madevents.ru/assets/share.jpg">
     <meta name="theme-color" content="#101010">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-    <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/hall-off.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=54">
+    <link rel="stylesheet" href="styles.css?v=110">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -37,7 +37,8 @@
       <a href="#contact">Контакты</a>
     </nav>
     <section id="home">
-      <div class="photo"></div>
+      <!-- Зал загорается по частям: свечи, столы, гирлянды, сцена, потом весь свет -->
+      <div class="photo"><div class="room"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="bio">
         <h1>Madevents</h1>
         <p>Организация мероприятий под ключ</p>
@@ -237,6 +238,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=54"></script>
+    <script src="main.js?v=110"></script>
   </body>
 </html>

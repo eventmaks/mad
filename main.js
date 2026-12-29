@@ -298,6 +298,16 @@ const guarded = 'img, video, canvas, .photo, .shot, .wheel, .film, .reel, dialog
   if (event.target.closest?.(guarded)) event.preventDefault();
 }));
 
+// Первый экран: зал сначала тёмный, свет включается, когда загрузился освещённый снимок
+const room = select('.room');
+const lit = new Image();
+lit.src = matchMedia('(max-aspect-ratio: 79/100)').matches ? 'assets/hall-phone.webp' : 'assets/hall.webp';
+lit.decode().catch(() => {}).then(() => {
+  room.classList.add(calm ? 'done' : 'on');
+  // Когда горит всё, остаётся один снимок без масок
+  room.lastElementChild.addEventListener('animationend', () => { room.className = 'room done'; });
+});
+
 // Ролик: на странице идёт без звука, пока виден, по нажатию открывается целиком со звуком
 const film = select('.film');
 const loopVideo = select('.film video');

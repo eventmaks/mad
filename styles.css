@@ -242,8 +242,73 @@ em {
 
 .photo {
   inset: 0;
-  background: linear-gradient(0deg,#000b,transparent 38%),url(assets/hero.webp) 50% 22%/cover;
+  overflow: hidden;
   translate: 0 calc(var(--leave,0) * 14%);
+}
+
+/* затемнение под логотипом и текстом */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#000d 3%,#0008 26%,transparent 56%),linear-gradient(180deg,#0007,transparent 24%);
+}
+
+/* Комната всегда в пропорциях снимка, поэтому свет попадает точно на свечи, гирлянды и сцену */
+.room {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: max(105vw,151 * var(--svh));
+  aspect-ratio: 3/2;
+  translate: -52% -40%;
+  background: url(assets/hall-off.webp) 0 0/100% 100%;
+}
+
+.room i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  -webkit-mask: var(--spot);
+  mask: var(--spot);
+}
+
+.room:is(.on,.done) i {
+  background: url(assets/hall.webp) 0 0/100% 100% no-repeat;
+}
+
+.room i:nth-child(1) { --spot: radial-gradient(21% 34% at 57% 88%,#000 20%,transparent); }
+.room i:nth-child(2) { --spot: radial-gradient(15% 20% at 53% 58%,#000 20%,transparent); }
+.room i:nth-child(3) { --spot: radial-gradient(22% 20% at 8% 56%,#000 20%,transparent),radial-gradient(26% 16% at 85% 49%,#000 20%,transparent); }
+.room i:nth-child(4) { --spot: radial-gradient(70% 26% at 50% 3%,#000 30%,transparent),radial-gradient(20% 30% at 24% 32%,#000 20%,transparent); }
+.room i:nth-child(5) { --spot: radial-gradient(30% 30% at 52% 33%,#000 20%,transparent); }
+.room i:nth-child(6) { --spot: none; }
+
+.on i {
+  will-change: opacity;
+  animation: light .7s calc(var(--n) * .42s + .5s) both;
+}
+
+.on i:nth-child(1) { --n: 0; animation-name: candle; }
+.on i:nth-child(2) { --n: 1; animation-name: candle; }
+.on i:nth-child(3) { --n: 2; animation-name: candle; }
+.on i:nth-child(4) { --n: 3; }
+.on i:nth-child(5) { --n: 4.4; animation-duration: .35s; }
+.on i:nth-child(6) { --n: 5.2; animation-duration: 1.1s; }
+
+.done i:nth-child(6) { opacity: 1; }
+.done i:not(:nth-child(6)) { display: none; }
+
+@keyframes light {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes candle {
+  0% { opacity: 0; }
+  30% { opacity: .55; }
+  45% { opacity: .3; }
+  100% { opacity: 1; }
 }
 
 @keyframes in {
@@ -1590,11 +1655,16 @@ dialog p {
   background: var(--y);
 }
 
-@media(max-aspect-ratio: 3/2) {
-  .photo {
-    background-position: 36% center;
+/* на телефон идёт только середина зала, она легче */
+@media(max-aspect-ratio: 79/100) {
+  .room:is(.on,.done) i {
+    background-image: url(assets/hall-phone.webp);
+    background-size: 50% 100%;
+    background-position: 53% 0;
   }
+}
 
+@media(max-aspect-ratio: 3/2) {
   #home {
     font-size: 1.24vw;
   }
@@ -1806,10 +1876,6 @@ dialog p {
 
   #home {
     font-size: 13px;
-  }
-
-  .photo {
-    background-position: 33% center;
   }
 
   .bio {
