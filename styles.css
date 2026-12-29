@@ -565,34 +565,41 @@ em {
 
 #history .pin {
   display: grid;
-  grid-template-columns: 36% 32% 32%;
-  align-items: center;
+  grid-template: 1fr auto auto auto 1fr / 1fr auto;
+  column-gap: 5vw;
   padding: 0 var(--e);
 }
 
+/* Слева название, текст и кнопка, справа большое фото */
 #history h2 {
-  font-size: 4.2vw;
+  grid-area: 2/1;
+  font-size: min(7vw,13 * var(--svh));
+  line-height: .95;
 }
 
 #history p {
-  order: 1;
-  max-width: 29vw;
-  font-size: max(16px,1.2vw);
-  line-height: 1.55;
-  color: #c4c4c4;
+  grid-area: 3/1;
+  max-width: 42vw;
+  min-height: var(--words);
+  margin-top: min(1.8vw,3 * var(--svh));
+  font-size: max(16px,min(1.65vw,3 * var(--svh)));
+  line-height: 1.5;
+  color: #dcdcdc;
 }
 
 .reel {
+  grid-area: 1/2/-1/3;
   position: relative;
   display: grid;
   align-items: center;
+  width: min(38vw,64 * var(--svh));
   height: 100%;
 }
 
 .reel img {
   position: absolute;
-  width: min(23vw,50 * var(--svh));
-  aspect-ratio: 1;
+  width: 100%;
+  aspect-ratio: 4/5;
   object-fit: cover;
   object-position: 50% 40%;
   border-radius: 4px;
@@ -612,8 +619,8 @@ em {
 
 #count {
   position: absolute;
-  bottom: 10%;
-  right: var(--e);
+  bottom: 9%;
+  left: var(--e);
   font-size: 2vw;
 }
 
@@ -624,8 +631,10 @@ em {
 }
 
 #history .btn {
-  left: 50%;
-  transform: translateX(-50%);
+  grid-area: 4/1;
+  justify-self: start;
+  position: static;
+  margin-top: min(2vw,3 * var(--svh));
 }
 
 /* Философия: фраза во всю ширину, под ней крупный текст в две колонки */
@@ -1427,17 +1436,20 @@ dialog p {
 .notice {
   position: fixed;
   right: var(--e);
-  bottom: 24px;
+  bottom: 14px;
   z-index: 10;
-  width: min(360px,100vw - 2 * var(--e));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 2 * var(--e));
   box-sizing: border-box;
-  padding: 18px;
+  padding: 7px 7px 7px 16px;
   border: 1px solid #3a3a3a;
   border-radius: 6px;
   background: #151515;
   color: white;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.3;
   transition: bottom .4s cubic-bezier(.2,.8,.2,1);
   animation: in .5s both;
 }
@@ -1451,15 +1463,18 @@ dialog p {
   text-underline-offset: 3px;
 }
 
+.notice[hidden] {
+  display: none;
+}
+
 .notice div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 14px;
+  display: flex;
+  flex: none;
+  gap: 6px;
 }
 
 .notice button {
-  padding: 13px 8px;
+  padding: 10px 14px;
   font-size: 15px;
 }
 
@@ -1520,9 +1535,9 @@ dialog p {
 @media(max-width:720px),(max-aspect-ratio:4/5),(max-height:500px) {
   /* плашка ждёт, пока пролистают первый экран, и уходит у формы */
   .notice {
-    right: var(--e);
-    bottom: 14px;
-    padding: 14px;
+    gap: 12px;
+    padding: 6px 6px 6px 12px;
+    font-size: 13px;
   }
 
   .notice.home,.notice.form {
@@ -1571,6 +1586,38 @@ dialog p {
     padding-top: 84px;
   }
 
+  #history .pin {
+    padding-top: 66px;
+  }
+
+  #history h2 {
+    font-size: 38px;
+  }
+
+  #history p {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  #history .btn {
+    margin-top: 12px;
+  }
+
+  #history #count {
+    grid-area: 4/1;
+    place-self: center end;
+    position: static;
+    margin-top: 12px;
+    font-size: 20px;
+  }
+
+  .reel {
+    width: calc(54 * var(--svh));
+    margin-top: -66px;
+    height: calc(100% + 66px);
+  }
+
   #reviews {
     padding-top: 100px;
   }
@@ -1611,15 +1658,33 @@ dialog p {
   /* Услуги как на компьютере: экран стоит, фото сменяются при прокрутке. Сверху фото, под ним название и текст */
   #history {
     height: calc(640 * var(--svh));
+    --ask: 0px;
+  }
+
+  /* пока плашка про куки открыта, кнопка и номер услуги стоят над ней */
+  body:has(.notice:not([hidden])) #history {
+    --ask: 58px;
+  }
+
+  @media(max-width:360px) {
+    body:has(.notice:not([hidden])) #history {
+      --ask: 86px;
+    }
   }
 
   #history .pin {
     grid-template: minmax(0,1fr) auto auto / minmax(0,1fr);
-    padding: calc(max(104px,8vw) * .55 + 40px) var(--e) calc(3 * var(--svh) + 68px);
+    padding: calc(max(104px,8vw) * .55 + 40px) var(--e) calc(3 * var(--svh) + 68px + var(--ask));
+    transition: padding .4s;
+  }
+
+  #history h2,#history p,#history .btn,.reel {
+    grid-area: auto;
   }
 
   .reel {
     order: -1;
+    width: auto;
     -webkit-mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
     mask-image: linear-gradient(transparent,black 6%,black 94%,transparent);
   }
@@ -1646,13 +1711,16 @@ dialog p {
   }
 
   #history .btn {
+    position: absolute;
+    margin: 0;
     left: var(--e);
-    bottom: calc(3 * var(--svh));
-    transform: none;
+    bottom: calc(3 * var(--svh) + var(--ask));
   }
 
   #history #count {
-    bottom: calc(3 * var(--svh) + 10px);
+    left: auto;
+    right: var(--e);
+    bottom: calc(3 * var(--svh) + 10px + var(--ask));
     font-size: 20px;
   }
 

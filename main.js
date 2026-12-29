@@ -68,14 +68,14 @@ async function loadScene(...files) {
   for (const file of files) await loadScript(file);
 }
 const small = matchMedia('(max-width: 720px)').matches;
-const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=46'];
-const bottleFiles = ['assets/three.min.js', 'champagne.js?v=46'];
+const mixerFiles = ['assets/three.min.js', small ? 'assets/flx10-textures-phone.js' : 'assets/flx10-textures.js', 'mixer.js?v=47'];
+const bottleFiles = ['assets/three.min.js', 'champagne.js?v=47'];
 
 whenNear('#calendar', () => loadScene(...bottleFiles).catch(() => {})); // без бутылки остаётся список
 
 // Сначала открывается сама страница, потом файлы 3D тихо скачиваются заранее, чтобы микшер был готов к моменту, когда до него долистают
 window.addEventListener('load', () => setTimeout(() => {
-  if (!calm) loadScript('current.js?v=46').catch(() => {}); // ток по краям заголовков
+  if (!calm) loadScript('current.js?v=47').catch(() => {}); // ток по краям заголовков
   whenNear('#partners', () => {
     loadScene(...mixerFiles).catch(() => spinPhotos());
     // если 3D за это время не запустилось, микшер крутится на готовых кадрах
@@ -614,7 +614,7 @@ const counter = '44147844';
 const consentKey = 'cookies-' + (counter || 'none');
 const notice = select('.notice');
 select('.notice p').innerHTML = tidy(counter
-  ? 'Яндекс Метрика считает посещения и ставит куки. Включить её?'
+  ? 'Включить Яндекс Метрику? Она ставит куки.'
   : 'Сейчас сайт куки не ставит. Позже появится Яндекс Метрика, она включится, только если вы разрешите.')
   + ' <a href="privacy.html">Подробнее</a>';
 
@@ -684,7 +684,7 @@ const historyPin = select('#history .pin');
 let storyTimer = 0;
 const narrow = matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)');
 
-// На телефоне под текст оставлено место по самой длинной услуге, чтобы фото не прыгало, когда текст меняется
+// Под текст оставлено место по самой длинной услуге, чтобы фото и кнопка не прыгали, когда текст меняется
 function fitWords() {
   const words = select('#history p');
   const current = words.textContent;
