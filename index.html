@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>MADEVENTS — мероприятия под ключ</title>
     <meta name="description" content="Организация мероприятий под ключ в Москве, Московской области и по всей России: свадьбы, корпоративы, дни рождения, клубы и фестивали. Ведущий, шоу, кейтеринг, оформление, оборудование и съёмка.">
     <!-- noimageindex не убирать: из-за него фото не попадают в поиск по картинкам -->
@@ -13,116 +13,194 @@
     <meta property="og:url" content="https://madevents.ru/">
     <meta property="og:image" content="https://madevents.ru/assets/share.jpg">
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-    <link rel="preload" href="assets/display-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/display-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=72">
+    <link rel="preload" href="assets/mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=82">
   </head>
-  <body>
-    <canvas id="clock" aria-hidden="true"></canvas>
-    <header id="top">
-      <button class="hours-button" type="button" aria-expanded="false" aria-controls="hours" aria-label="Разделы сайта"></button>
-      <a href="#contact">Заявка</a>
+  <body class="site">
+    <header class="plan">
+      <a class="home" href="#start">MADEVENTS</a>
+      <nav aria-label="Разделы сайта"><a href="#organization">Услуги</a><a href="#mademin">MADEMIN</a><a href="#events">Праздники</a><a href="#reviews">Отзывы</a><a href="#clients">Клиенты</a><a href="#questions">Вопросы</a><a href="#contacts">Контакты</a></nav>
+      <button class="sound" type="button" aria-pressed="false">Звук</button>
+      <a class="ask" href="#request">Заявка</a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+      <nav class="sub" aria-label="Услуги" hidden><a href="#organization">Организация</a><a href="#host">Ведущий</a><a href="#show">Шоу и артисты</a><a href="#catering">Кейтеринг</a><a href="#decor">Оформление</a><a href="#sound">Оборудование</a><a href="#photo">Фото и видео</a></nav>
     </header>
-    <nav id="hours" aria-label="Разделы сайта" hidden></nav>
-
     <main>
-      <section class="hour" id="now" data-photo="video">
-        <div class="caption">
-          <h1>MADEVENTS</h1>
-          <p>Организация мероприятий под ключ.<br>Москва, область и вся Россия.</p>
-          <a href="#services">Листайте, время пойдёт</a>
+      <section class="track on" id="start" data-name="Начало">
+        <div class="show"><picture><source media="(max-width: 820px), (max-aspect-ratio: 1)" srcset="assets/live-phone.webp"><img class="shot" src="assets/live.webp" alt=""></picture><canvas class="shot"></canvas>
+          <p class="word" style="--n:9" aria-hidden="true">MADEVENTS</p>
+          <div class="say"><button class="watch" type="button">Смотреть видео</button></div>
+        </div>
+        <div class="plan"><picture><source media="(max-width: 820px), (max-aspect-ratio: 1)" srcset="assets/live-phone-plan.webp"><img class="shot" src="assets/live-plan.webp" alt=""></picture><canvas class="shot"></canvas>
+          <h1 class="word" style="--n:9">MADEVENTS</h1>
+          <div class="say"><p>Организация мероприятий под&nbsp;ключ. Москва, область и&nbsp;вся Россия.</p><p>Мы&nbsp;не&nbsp;просто создаём события. Мы&nbsp;режиссируем эмоции.</p></div>
         </div>
       </section>
-
-      <section class="hour" id="services" data-time="16:00" data-photo="assets/hour-16.webp" data-focus=".5 .55">
-        <div class="caption"><h2>Готовим</h2><p>Берём всю подготовку на себя, вы приходите на готовый праздник.</p></div>
-      </section>
-      <section class="body services">
-        <div class="list"></div>
-        <p class="detail" aria-live="polite"></p>
-      </section>
-
-      <section class="hour" id="founder" data-time="19:00" data-photo="assets/hour-19.webp" data-focus=".5 .3">
-        <div class="caption"><h2>Встречаем</h2></div>
-      </section>
-      <section class="body founder">
-        <img src="assets/hero.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mademin в смокинге с микрофоном">
-        <div>
-          <h3>Ваш вечер ведёт MADEMIN</h3>
-          <p>Основатель и идейный вдохновитель MADEVENTS. Более 10&nbsp;лет на сцене. DJ, MC, ведущий, организатор, танцор и контент&#8209;мейкер.</p>
-          <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
-          <p>Свобода идей, энергия, чувство ритма, масштаб и внимание к каждой детали&nbsp;— основа философии MADEVENTS.</p>
+      <section class="track" id="organization" data-name="Организация" data-group="services">
+        <div class="show"><img class="shot" data-src="assets/gallery-awards.webp" alt="Награждение на сцене">
+          <p class="word" style="--n:11" aria-hidden="true">ОРГАНИЗАЦИЯ</p>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/gallery-awards-plan.webp" alt="">
+          <h2 class="word" style="--n:11">ОРГАНИЗАЦИЯ</h2>
+          <div class="say"><p>Берём всю&nbsp;подготовку на&nbsp;себя, вы&nbsp;приходите на&nbsp;готовый праздник. Придумаем идею и&nbsp;сценарий, составим смету, подберём площадку, разошлём приглашения и&nbsp;встретим гостей. Следим за&nbsp;таймингом и&nbsp;подрядчиками, а&nbsp;в день события рядом будет координатор.</p></div>
         </div>
       </section>
-
-      <section class="hour" id="idea" data-time="21:00" data-photo="video">
-        <div class="caption"><h2>Начинаем</h2><p>Мы не просто создаём события. Мы&nbsp;режиссируем эмоции.</p><button class="watch" type="button">Смотреть со звуком</button></div>
+      <section class="track" id="host" data-name="Ведущий" data-group="services">
+        <div class="show"><img class="shot low" data-src="assets/about-host.webp" alt="Mademin с микрофоном и гости вечера">
+          <p class="word" style="--n:7" aria-hidden="true">ВЕДУЩИЙ</p>
+        </div>
+        <div class="plan"><img class="shot low" data-src="assets/about-host-plan.webp" alt="">
+          <h2 class="word" style="--n:7">ВЕДУЩИЙ</h2>
+          <div class="say"><p>Живое общение с&nbsp;гостями, а&nbsp;не чтение по&nbsp;бумажке. Проведём свадьбу, юбилей, корпоратив, день рождения, презентацию или&nbsp;открытие. Напишем сценарий под&nbsp;вашу компанию, добавим конкурсы и&nbsp;интерактив.</p></div>
+        </div>
       </section>
-
-      <section class="hour" id="photos" data-time="00:00" data-photo="assets/hour-00.webp" data-focus=".5 .62">
-        <div class="caption"><h2>Танцуем</h2></div>
+      <section class="track" id="show" data-name="Шоу и артисты" data-group="services">
+        <div class="show"><img class="shot" data-src="assets/gallery-singers.webp" alt="Mademin и артистки на сцене">
+          <p class="word" style="--n:13" aria-hidden="true">ШОУ И АРТИСТЫ</p>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/gallery-singers-plan.webp" alt="">
+          <h2 class="word" style="--n:13">ШОУ И АРТИСТЫ</h2>
+          <div class="say"><p>Шоу&nbsp;на любой вкус: диджей, MC на&nbsp;танцполе, танцевальное и&nbsp;огненное шоу, кавер-группа. Программу обсудим и&nbsp;соберём под&nbsp;ваше событие. Любое другое шоу&nbsp;возможно по&nbsp;договорённости.</p></div>
+        </div>
       </section>
-      <section class="body photos"><div class="film"></div></section>
-
-      <section class="hour" id="reviews" data-time="05:00" data-photo="assets/hour-05.webp" data-focus=".9 .14" data-zoom="1.3">
-        <div class="caption"><h2>Обнимаемся</h2></div>
+      <section class="track" id="catering" data-name="Кейтеринг" data-group="services">
+        <div class="show"><img class="shot" data-src="assets/gallery-bar.webp" alt="Барная стойка с напитками">
+          <p class="word" style="--n:9" aria-hidden="true">КЕЙТЕРИНГ</p>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/gallery-bar-plan.webp" alt="">
+          <h2 class="word" style="--n:9">КЕЙТЕРИНГ</h2>
+          <div class="say"><p>Накроем стол под&nbsp;ваш формат, от&nbsp;лёгких закусок до&nbsp;банкета. Фуршет, бар&nbsp;и коктейли, торт и&nbsp;сладкий стол, напитки для&nbsp;встречи гостей. С&nbsp;вами будут официанты и&nbsp;бармены.</p></div>
+        </div>
       </section>
-      <section class="body reviews">
-        <blockquote></blockquote>
-        <div class="guests"></div>
-        <div class="partners"><h3>Нам доверяют</h3><div class="logos"></div></div>
+      <section class="track" id="decor" data-name="Оформление" data-group="services">
+        <div class="show"><img class="shot" data-src="assets/gallery-stage.webp" alt="Сцена и зал во время вечера">
+          <p class="word" style="--n:10" aria-hidden="true">ОФОРМЛЕНИЕ</p>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/gallery-stage-plan.webp" alt="">
+          <h2 class="word" style="--n:10">ОФОРМЛЕНИЕ</h2>
+          <div class="say"><p>Пространство в&nbsp;стиле вашего события, от&nbsp;входа до&nbsp;сцены. Декорации, цветы и&nbsp;фотозона, украшение столов, оформление входа и&nbsp;праздничная подсветка.</p></div>
+        </div>
       </section>
-
-      <section class="hour" id="contact" data-time="10:00" data-photo="assets/hour-10.webp" data-focus=".5 .42">
-        <div class="caption"><h2>Когда ваш вечер?</h2></div>
+      <section class="track" id="sound" data-name="Оборудование" data-group="services">
+        <div class="show"><img class="shot" data-src="assets/gallery-set.webp" alt="Mademin за пультом">
+          <p class="word" style="--n:12" aria-hidden="true">ОБОРУДОВАНИЕ</p>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/gallery-set-plan.webp" alt="">
+          <h2 class="word" style="--n:12">ОБОРУДОВАНИЕ</h2>
+          <div class="say"><p>Оборудование есть: звук, сценический свет, экраны, сцена, дым&nbsp;и спецэффекты, микрофоны и&nbsp;пульт диджея. Привезём, подключим и&nbsp;настроим.</p></div>
+        </div>
       </section>
-      <section class="body contact">
-        <form>
-          <label>Дата<input id="f-date" name="date" autocomplete="off" placeholder="14 июня"></label>
-          <label>Какой праздник<select id="f-format" name="format"><option value="">Пока не знаю</option></select></label>
-          <label>Сколько гостей<input id="f-guests" name="guests" autocomplete="off" inputmode="numeric" placeholder="50"></label>
-          <label>Город<input id="f-city" name="city" autocomplete="address-level2" placeholder="Москва"></label>
-          <label>Имя<input id="f-name" name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label>
-          <label>Телефон или почта<input id="f-contact" name="contact" placeholder="Как с вами связаться" required></label>
-          <label class="wide">Пожелания<textarea id="f-message" name="message" rows="2" placeholder="Если уже есть идеи, расскажите"></textarea></label>
-          <div class="wide send">
-            <button class="big" type="submit">Отправить</button>
-            <small>Откроется Telegram с готовым текстом заявки</small>
-          </div>
-          <div class="spare wide" hidden>
+      <section class="track" id="photo" data-name="Фото и видео" data-group="services">
+        <div class="show"><img class="shot tall" data-src="assets/gallery-couple.webp" alt="Гости у барной стойки">
+          <p class="word" style="--n:12" aria-hidden="true">ФОТО И ВИДЕО</p>
+        </div>
+        <div class="plan"><img class="shot tall" data-src="assets/gallery-couple-plan.webp" alt="">
+          <h2 class="word" style="--n:12">ФОТО И ВИДЕО</h2>
+          <div class="say"><p>Фотограф и&nbsp;видеограф, чтобы пережить этот вечер ещё&nbsp;раз. Снимем портреты гостей, обработаем снимки, смонтируем ролик о&nbsp;событии и&nbsp;короткие видео для&nbsp;соцсетей.</p></div>
+        </div>
+      </section>
+      <section class="track" id="mademin" data-name="Ведущий MADEMIN">
+        <div class="show"><img class="shot top right" data-src="assets/hero.webp" alt="Mademin в смокинге с микрофоном">
+          <p class="word" style="--n:7" aria-hidden="true">MADEMIN</p>
+        </div>
+        <div class="plan"><img class="shot top right" data-src="assets/hero-plan.webp" alt="">
+          <h2 class="word" style="--n:7">MADEMIN</h2>
+          <div class="say"><p>Основатель и&nbsp;идейный вдохновитель MADEVENTS. Более 10&nbsp;лет на&nbsp;сцене. DJ, MC, ведущий, организатор, танцор и&nbsp;контент&#8209;мейкер.</p><p>Чувствует аудиторию, управляет энергетикой и&nbsp;превращает каждое мероприятие в&nbsp;целостное шоу с&nbsp;собственным характером.</p></div>
+        </div>
+      </section>
+      <section class="track" id="events" data-name="Праздники">
+        <div class="show"><img class="shot" data-src="assets/about-party.webp" alt="Общее фото с гостями">
+          <p class="word" style="--n:9" aria-hidden="true">ПРАЗДНИКИ</p>
+          <div class="say"><button class="next-photo" type="button">Следующее фото</button></div>
+        </div>
+        <div class="plan"><img class="shot" data-src="assets/about-party-plan.webp" alt="">
+          <h2 class="word" style="--n:9">ПРАЗДНИКИ</h2>
+          <div class="say"><ul class="big"><li>Свадьба</li><li>Корпоратив</li><li>День рождения, юбилей</li><li>Клуб, ресторан, бар</li><li>Фестиваль, Open Air</li><li>Презентация</li><li>Частная вечеринка</li><li>Новый год</li></ul></div>
+        </div>
+      </section>
+      <section class="track" id="reviews" data-name="Отзывы" data-mid="42">
+        <div class="show">
+          <p class="word" style="--n:7" aria-hidden="true">СПАСИБО</p>
+          <div class="say"><blockquote hidden>Благодарю за&nbsp;организацию чудесного вечера. Были и&nbsp;выступления, и&nbsp;конкурсы, и&nbsp;танцы. Время просто промелькнуло&nbsp;— и&nbsp;вот, уже&nbsp;5 утра.</blockquote><blockquote hidden>Ребята, вы&nbsp;снова взорвали мозг! Этот новый год&nbsp;просто огонь: и&nbsp;конкурсы безумные, и&nbsp;музыка топ, и&nbsp;еда разнообразная. Спасибо, что&nbsp;делаете наши праздники такими незабываемыми.</blockquote><blockquote hidden>Хотим выразить искреннюю благодарность команде организаторов за&nbsp;шикарный вечер в&nbsp;День всех влюблённых. Вы&nbsp;помогли нам&nbsp;почувствовать себя особенными, подарили атмосферу нежности и&nbsp;праздника.</blockquote><blockquote hidden>Вами проделана огромная работа, продумано всё&nbsp;до мелочей, чтобы мы&nbsp;все классно провели время. Вкусное угощение, разнообразные напитки, конкурсы, представление, свет, музыка, безопасность&nbsp;— всё&nbsp;предусмотрено. Потрясающее мероприятие!</blockquote><blockquote hidden>Благодарю за&nbsp;приглашение на&nbsp;вечеринку в&nbsp;маскарадном стиле! Красивый лофт, гости в&nbsp;нарядных костюмах! Всё&nbsp;понравилось.</blockquote><blockquote hidden>От&nbsp;всей души выражаю благодарность за&nbsp;отличный праздник! Было очень атмосферно, музыкально, с&nbsp;огоньком!</blockquote><blockquote hidden>Ребята, спасибо всем за&nbsp;прекрасный праздник! Особая благодарность организаторам, тем, кто&nbsp;готовил, кормил, поил, смешивал коктейли, охранял наше спокойствие! Спасибо преогромное!</blockquote><blockquote hidden>Получилась классная авторская вечеринка на&nbsp;Новый год, понравилась атмосфера, меню на&nbsp;столах, сама программа.</blockquote></div>
+        </div>
+        <div class="plan">
+          <h2 class="word" style="--n:7">СПАСИБО</h2>
+          <div class="say"><div class="pick"><button type="button">Анастасия Петухова<small>Новый год 2026</small></button><button type="button">Mariya<small>Новый год 2026</small></button><button type="button">Алексей<small>14 февраля 2026</small></button><button type="button">Юлия Голышева<small>Новый год 2026</small></button><button type="button">Shine Shine<small>Маскарад, февраль 2026</small></button><button type="button">Александр Страхов<small>Новый год 2026</small></button><button type="button">Nadezhda Prasolova<small>Новый год 2026</small></button><button type="button">Марта<small>Новый год 2026</small></button></div></div>
+        </div>
+      </section>
+      <section class="track" id="clients" data-name="Клиенты" data-mid="80">
+        <div class="show">
+          <p class="word" style="--n:12" aria-hidden="true">НАМ ДОВЕРЯЮТ</p><div class="logos"><span style="--r:5.61;--s:1.000"><img data-src="assets/partners/megafon.webp" alt=""></span><span style="--r:4.59;--s:0.905"><img data-src="assets/partners/ozon.webp" alt=""></span><span style="--r:5.64;--s:1.000"><img data-src="assets/partners/bork.webp" alt=""></span><span style="--r:1.63;--s:0.540"><img data-src="assets/partners/tasty-coffee.webp" alt=""></span><span style="--r:7.93;--s:1.000"><img data-src="assets/partners/brusnika.webp" alt=""></span><span style="--r:5.79;--s:1.000"><img data-src="assets/partners/evotor.webp" alt=""></span><span style="--r:8.94;--s:1.000"><img data-src="assets/partners/dostavista.webp" alt=""></span><span style="--r:1.74;--s:0.557"><img data-src="assets/partners/chitai-gorod.webp" alt=""></span><span style="--r:0.78;--s:0.373"><img data-src="assets/partners/alteros.webp" alt="" class=tone></span><span style="--r:5.12;--s:0.956"><img data-src="assets/partners/robbo.webp" alt=""></span><span style="--r:3.82;--s:0.826"><img data-src="assets/partners/top-systems.webp" alt=""></span><span style="--r:0.66;--s:0.343"><img data-src="assets/partners/renga.webp" alt="" class=tone></span><span style="--r:4.02;--s:0.847"><img data-src="assets/partners/directum.webp" alt=""></span><span style="--r:4.83;--s:0.929"><img data-src="assets/partners/infotecs.webp" alt=""></span><span style="--r:3.63;--s:0.805"><img data-src="assets/partners/ascon.webp" alt=""></span><span style="--r:4.05;--s:0.850"><img data-src="assets/partners/nanosoft.webp" alt=""></span><span style="--r:4.05;--s:0.850"><img data-src="assets/partners/trueconf.webp" alt=""></span></div>
+        </div>
+        <div class="plan">
+          <h2 class="word" style="--n:12">НАМ ДОВЕРЯЮТ</h2><div class="logos"><span style="--r:5.61;--s:1.000"><img data-src="assets/partners/megafon.webp" alt="МегаФон"></span><span style="--r:4.59;--s:0.905"><img data-src="assets/partners/ozon.webp" alt="Ozon"></span><span style="--r:5.64;--s:1.000"><img data-src="assets/partners/bork.webp" alt="BORK"></span><span style="--r:1.63;--s:0.540"><img data-src="assets/partners/tasty-coffee.webp" alt="Tasty Coffee"></span><span style="--r:7.93;--s:1.000"><img data-src="assets/partners/brusnika.webp" alt="Брусника"></span><span style="--r:5.79;--s:1.000"><img data-src="assets/partners/evotor.webp" alt="Эвотор"></span><span style="--r:8.94;--s:1.000"><img data-src="assets/partners/dostavista.webp" alt="Достависта"></span><span style="--r:1.74;--s:0.557"><img data-src="assets/partners/chitai-gorod.webp" alt="Читай-город"></span><span style="--r:0.78;--s:0.373"><img data-src="assets/partners/alteros.webp" alt="Альтерос" class=tone></span><span style="--r:5.12;--s:0.956"><img data-src="assets/partners/robbo.webp" alt="РОББО"></span><span style="--r:3.82;--s:0.826"><img data-src="assets/partners/top-systems.webp" alt="Топ Системы"></span><span style="--r:0.66;--s:0.343"><img data-src="assets/partners/renga.webp" alt="Renga Software" class=tone></span><span style="--r:4.02;--s:0.847"><img data-src="assets/partners/directum.webp" alt="Directum"></span><span style="--r:4.83;--s:0.929"><img data-src="assets/partners/infotecs.webp" alt="ИнфоТеКС"></span><span style="--r:3.63;--s:0.805"><img data-src="assets/partners/ascon.webp" alt="АСКОН"></span><span style="--r:4.05;--s:0.850"><img data-src="assets/partners/nanosoft.webp" alt="Нанософт"></span><span style="--r:4.05;--s:0.850"><img data-src="assets/partners/trueconf.webp" alt="TrueConf"></span></div>
+        </div>
+      </section>
+      <section class="track" id="questions" data-name="Вопросы" data-mid="62">
+        <div class="show">
+          <p class="word" style="--n:7" aria-hidden="true">ВОПРОСЫ</p>
+          <div class="say"><blockquote hidden>Всё&nbsp;зависит от&nbsp;мероприятия: формата, числа гостей, площадки и&nbsp;техники. Расскажите о&nbsp;событии, и&nbsp;мы составим смету под&nbsp;вас.</blockquote><blockquote hidden>Да, предоплата 50%.</blockquote><blockquote hidden>Да, работаем по&nbsp;всей России.</blockquote><blockquote hidden>Всё&nbsp;от идеи до&nbsp;самого праздника: сценарий, смета, площадка, ведущий, артисты, кейтеринг, оформление, техника, фото и&nbsp;видео. Можно заказать всё&nbsp;сразу или&nbsp;только часть.</blockquote><blockquote hidden>Да: звук, сценический свет, экраны, сцена, дым&nbsp;и спецэффекты, микрофоны и&nbsp;пульт диджея. Привезём, подключим и&nbsp;настроим.</blockquote><blockquote hidden>Да, работаем официально как&nbsp;ИП, заключаем договор и&nbsp;принимаем безналичную оплату.</blockquote><blockquote hidden>Чем&nbsp;раньше, тем&nbsp;больше выбор площадок и&nbsp;артистов. Напишите дату, и&nbsp;мы ответим, свободна ли&nbsp;она.</blockquote><blockquote hidden>Заполните форму в&nbsp;разделе «Заявка», напишите в&nbsp;Telegram или&nbsp;WhatsApp либо позвоните.</blockquote></div>
+        </div>
+        <div class="plan">
+          <h2 class="word" style="--n:7">ВОПРОСЫ</h2>
+          <div class="say"><div class="pick lines"><button type="button">Как&nbsp;формируется стоимость?</button><button type="button">Нужна ли&nbsp;предоплата?</button><button type="button">Работаете ли&nbsp;вы в&nbsp;других городах?</button><button type="button">Что&nbsp;входит в&nbsp;организацию?</button><button type="button">Есть ли&nbsp;у вас&nbsp;своё оборудование?</button><button type="button">Можно ли&nbsp;работать по&nbsp;договору и&nbsp;безналу?</button><button type="button">За&nbsp;сколько нужно бронировать дату?</button><button type="button">Как&nbsp;оставить заявку?</button></div></div>
+        </div>
+      </section>
+      <section class="track" id="request" data-name="Заявка" data-mid="80">
+        <div class="show">
+          <p class="word" style="--n:9" aria-hidden="true">ВАШ ВЕЧЕР</p>
+          <div class="say"><p class="poster-date"></p><p class="poster-rest"></p><p class="poster-empty">Здесь соберётся афиша вашего вечера.</p></div>
+        </div>
+        <div class="plan">
+          <h2 class="word" style="--n:9">ВАШ ВЕЧЕР</h2>
+          <div class="say"><form>
+            <label>Какой праздник<select name="format"><option value="" data-word="Ваш вечер">Пока не знаю</option><option value="Свадьба" data-word="Свадьба">Свадьба</option><option value="Корпоратив" data-word="Корпоратив">Корпоратив</option><option value="День рождения, юбилей" data-word="День рождения">День рождения, юбилей</option><option value="Клуб, ресторан, бар" data-word="Вечеринка">Клуб, ресторан, бар</option><option value="Фестиваль, Open Air" data-word="Фестиваль">Фестиваль, Open Air</option><option value="Презентация" data-word="Презентация">Презентация</option><option value="Частная вечеринка" data-word="Вечеринка">Частная вечеринка</option><option value="Новый год" data-word="Новый год">Новый год</option><option value="Другое" data-word="Ваш вечер">Другое</option></select></label>
+            <label>Дата<input name="date" autocomplete="off" placeholder="14 июня"></label>
+            <label>Город<input name="city" autocomplete="address-level2" placeholder="Москва"></label>
+            <label>Гостей<input name="guests" autocomplete="off" inputmode="numeric" placeholder="50"></label>
+            <label>Имя<input name="name" autocomplete="name" placeholder="Ваше имя" required></label>
+            <label>Телефон или почта<input name="contact" placeholder="Как связаться" required></label>
+            <p class="send"><button class="solid" type="submit">Отправить</button><small>Откроется Telegram с&nbsp;готовым текстом</small></p>
+          </form>
+          <div class="spare" hidden>
             <p role="status"></p>
-            <a href="tel:+79851405440">Позвонить</a>
-            <button type="button">Скопировать заявку</button>
-            <textarea readonly hidden aria-label="Текст заявки"></textarea>
-          </div>
-        </form>
-        <div class="faq"></div>
-        <div class="ways">
-          <a class="number" href="tel:+79851405440">+7&nbsp;985 140&#8209;54&#8209;40</a>
-          <a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a>
-          <a href="https://wa.me/79851405440" target="_blank" rel="noopener">WhatsApp</a>
-          <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram</a>
+            <p><a href="tel:+79851405440">Позвонить</a> <button type="button" class="copy">Скопировать заявку</button> <button type="button" class="again">Изменить</button></p>
+            <textarea readonly hidden rows="7" aria-label="Текст заявки"></textarea>
+          </div></div>
+        </div>
+      </section>
+      <section class="track" id="contacts" data-name="Контакты">
+        <div class="show"><img class="shot tall" data-src="assets/gallery-entrance.webp" alt="Mademin среди гостей">
+          <p class="word" style="--n:8" aria-hidden="true">КОНТАКТЫ</p>
+        </div>
+        <div class="plan"><img class="shot tall" data-src="assets/gallery-entrance-plan.webp" alt="">
+          <h2 class="word" style="--n:8">КОНТАКТЫ</h2>
+          <div class="say"><p class="number"><a href="tel:+79851405440">+7&nbsp;985 140&#8209;54&#8209;40</a></p>
+            <p class="ways"><a href="https://t.me/mademin_official" target="_blank" rel="noopener">Telegram</a> <a href="https://wa.me/79851405440" target="_blank" rel="noopener">WhatsApp</a> <a href="https://www.instagram.com/mademin_official/" target="_blank" rel="noopener">Instagram</a></p>
+            <p class="fine">ИП Азамкулов Мухаммадамин Зафарович. ИНН&nbsp;773435149862. ОГРНИП&nbsp;326508100387789. Московская обл., г.&nbsp;Раменское. <a href="privacy.html">Обработка данных</a> <button type="button" class="cookies">Настройки куки</button></p></div>
         </div>
       </section>
     </main>
-
-    <footer>
-      <p>ИП Азамкулов Мухаммадамин Зафарович. ИНН 773435149862. ОГРНИП 326508100387789. Московская обл., г.&nbsp;Раменское</p>
-      <p><a href="privacy.html">Обработка данных</a> <button type="button" class="cookies">Настройки куки</button></p>
+    <div class="line" role="slider" tabindex="0" aria-label="Подготовка или праздник" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+    <footer class="plan">
+      <button class="prev" type="button" aria-label="Предыдущий раздел"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M39 8H2M9 1L2 8l7 7"/></svg></button>
+      <div class="fader"><button class="to-plan" type="button">Готовим</button><span class="slot"><i></i></span><button class="to-show" type="button">Празднуем</button></div>
+      <button class="next" type="button" aria-label="Следующий раздел"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M1 8h37M31 1l7 7-7 7"/></svg></button>
     </footer>
 
+    <div id="menu" hidden>
+      <nav aria-label="Все разделы"><a href="#organization">Услуги</a><a href="#mademin">MADEMIN</a><a href="#events">Праздники</a><a href="#reviews">Отзывы</a><a href="#clients">Клиенты</a><a href="#questions">Вопросы</a><a href="#contacts">Контакты</a><a href="#request">Заявка</a></nav>
+      <button class="sound" type="button" aria-pressed="false">Звук</button>
+    </div>
     <aside class="notice" aria-label="Куки" hidden>
       <p>Включить Яндекс Метрику? Она ставит куки. <a href="privacy.html">Подробнее</a></p>
       <button type="button">Принять</button>
       <button type="button">Нет</button>
     </aside>
-
     <dialog>
       <button type="button" aria-label="Закрыть">×</button>
-      <img alt="">
       <video controls controlslist="nodownload" playsinline preload="none"></video>
-      <p></p>
     </dialog>
-    <script src="main.js?v=72"></script>
+    <script src="main.js?v=82"></script>
   </body>
 </html>
