@@ -2,398 +2,359 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const select = (query, root = document) => root.querySelector(query);
 const selectAll = (query, root = document) => [...root.querySelectorAll(query)];
 const phone = matchMedia('(max-width: 820px), (max-aspect-ratio: 1)');
-const limit = (value, low, high) => Math.min(high, Math.max(low, value));
-const press = (buttons, active) => buttons.forEach(button => button.setAttribute('aria-pressed', button === active));
-const root = document.documentElement;
+const wait = time => new Promise(done => setTimeout(done, calm ? 0 : time));
+const site = select('.site');
 // Короткие слова не остаются одни в конце строки
 const tidy = text => text.replace(/(^|[\s«])([а-яё]{1,3}) /gi, '$1$2\u00a0');
 
-// Шапка и пульт нарисованы дважды: чёрным на белой стороне и белым на чёрной
-selectAll('header, footer').forEach(bar => {
-  const twin = bar.cloneNode(true);
-  twin.className = 'show';
-  twin.setAttribute('aria-hidden', 'true');
-  selectAll('a, button', twin).forEach(node => { node.tabIndex = -1; });
-  bar.before(twin);
-});
-
-/* ---------- Линия между сторонами ----------
-   place: сколько процентов экрана занимает белая сторона */
-const line = select('.line');
-let place = 50;
-let goal = 50;
-let speed = 0.16;
-let gliding = false;
-function draw() {
-  root.style.setProperty('--p', place.toFixed(2) + '%');
-  line.setAttribute('aria-valuenow', Math.round(100 - goal));
-  line.setAttribute('aria-valuetext', goal > 60 ? 'Подготовка' : goal < 40 ? 'Праздник' : 'Поровну');
-  tuneSound();
-}
-function glide() {
-  if (gliding) return;
-  gliding = true;
-  requestAnimationFrame(function step() {
-    place = Math.abs(goal - place) < 0.05 ? goal : place + (goal - place) * speed;
-    draw();
-    if (place === goal) gliding = false;
-    else requestAnimationFrame(step);
-  });
-}
-function move(to, how = 0.16) {
-  goal = limit(to, 0, 100);
-  speed = calm ? 1 : how;
-  glide();
-}
-
-// Тянуть можно и ползунок, и саму линию
-let grip = null;
-let touch = null;
-document.addEventListener('pointerdown', event => {
-  if (event.button || select('dialog').open) return;
-  stopHint();
-  const slot = event.target.closest('.slot');
-  if (slot || event.target === line) {
-    event.preventDefault();
-    grip = slot || line;
-    document.activeElement?.blur();
-    drag(event, slot ? 0.3 : 0.55);
-  } else if (event.pointerType !== 'mouse' && !event.target.closest('input, select, textarea, .long')) touch = { x: event.clientX, y: event.clientY };
-});
-function drag(event, how) {
-  if (grip === line) return move(phone.matches ? event.clientY / innerHeight * 100 : event.clientX / innerWidth * 100, how);
-  const box = grip.getBoundingClientRect();
-  move(100 - (event.clientX - box.left) / box.width * 100, how);
-}
-document.addEventListener('pointermove', event => { if (grip) drag(event, 0.55); });
-document.addEventListener('pointerup', event => {
-  if (grip) {
-    // у самого края линия дотягивается сама
-    if (goal < 7) move(0);
-    if (goal > 93) move(100);
-    grip = null;
-  } else if (touch) {
-    const dx = event.clientX - touch.x;
-    const dy = event.clientY - touch.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) > 44) {
-      go((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1);
-      swiped = performance.now();
-    }
-  }
-  touch = null;
-});
-document.addEventListener('pointercancel', () => { grip = touch = null; });
-let swiped = 0;
-document.addEventListener('click', event => { // палец листал, а не нажимал
-  if (performance.now() - swiped < 80) { event.preventDefault(); event.stopPropagation(); }
-}, true);
-line.onkeydown = event => {
-  const step = { ArrowRight: -6, ArrowLeft: 6, Home: 100, End: -100 }[event.key];
-  if (!step) return;
-  event.preventDefault();
-  stopHint();
-  move(goal + step);
-};
-
-/* ---------- Разделы переключаются, как треки ---------- */
-const tracks = selectAll('.track');
-tracks.forEach(track => { if (track.dataset.mid) track.style.setProperty('--m', track.dataset.mid); });
-let current = tracks[0];
-const rest = track => phone.matches ? +(track.dataset.mid || 54) : 50;
-function load(track) {
-  if (!track) return;
-  selectAll('[data-src]', track).forEach(image => {
+/* ---------- Стопка карточек ----------
+   Верхняя карточка текущая, следующие лежат под ней, просмотренные ушли влево за край стола */
+const stack = select('.stack');
+const cards = selectAll('.card');
+const links = selectAll('#list a');
+const listButton = select('.list-button');
+const list = select('#list');
+let current = 0;
+let clean = 0;
+function load(card) {
+  if (!card) return;
+  selectAll('[data-src]', card).forEach(image => {
     image.src = image.dataset.src;
     image.removeAttribute('data-src');
-    image.decode().catch(() => {});
   });
 }
-const menu = select('#menu');
-function openMenu(open) {
-  menu.hidden = !open;
-  root.classList.toggle('menu', open);
-  selectAll('.menu-button').forEach(button => { button.setAttribute('aria-expanded', open); button.textContent = open ? 'Закрыть' : 'Меню'; });
-  move(open ? 100 : rest(current));
+function put(card, x, y, angle) {
+  card.style.setProperty('--x', x);
+  card.style.setProperty('--dy', y);
+  card.style.setProperty('--a', angle);
 }
-function open(track, first) {
-  if (!menu.hidden) openMenu(false);
-  if (track === current && !first) return;
-  stopHint();
-  const before = current;
-  current = track;
-  root.dataset.track = track.id;
-  load(track);
-  const index = tracks.indexOf(track);
-  setTimeout(() => { load(tracks[index + 1]); load(tracks[index - 1]); }, 350);
-  if (!first) {
-    tracks.forEach(item => item.classList.remove('on', 'in', 'was'));
-    before.classList.add('was');
-    track.classList.add('on', 'in');
-    clearTimeout(open.timer);
-    open.timer = setTimeout(() => { before.classList.remove('was'); track.classList.remove('in'); }, 640);
-    history.replaceState(null, '', index ? '#' + track.id : location.pathname + location.search);
-  }
-  // если человек смотрит только праздник, следующее фото тоже откроется целиком
-  const full = goal < 12 && select('.shot', track) && !['start', 'contacts'].includes(track.id);
-  if (!full) move(rest(track));
-  const group = track.dataset.group === 'services' ? 'organization' : track.id;
-  selectAll('header nav a, .ask, #menu a').forEach(link => {
-    const to = link.hash.slice(1);
-    link.setAttribute('aria-current', to === track.id || (to === group && !link.closest('.sub')));
+function lay(from = current) {
+  cards.forEach((card, index) => {
+    const under = index - current;
+    card.style.zIndex = 100 - index;
+    card.inert = under !== 0;
+    const seen = index >= Math.min(from, current) - 1 && index <= Math.max(from, current) + 3;
+    card.classList.toggle('near', seen);
+    if (under < 0) put(card, 'calc(-50vw - var(--w) * .66)', '30px', '-12deg');
+    else put(card, '0px', [0, 3, -2, 4][Math.min(under, 3)] + 'px', [0, 1.2, -1.5, .7][Math.min(under, 3)] + 'deg');
   });
-  selectAll('.sub').forEach(list => { list.hidden = track.dataset.group !== 'services'; });
+  clearTimeout(clean);
+  clean = setTimeout(() => cards.forEach((card, index) => card.classList.toggle('near', index >= current - 1 && index <= current + 3)), 700);
+  [0, 1, 2].forEach(shift => load(cards[current + shift]));
+  const card = cards[current];
+  site.dataset.card = card.id;
+  links.forEach(link => link.setAttribute('aria-current', link.hash === '#' + card.id));
+  listButton.textContent = card.dataset.name;
   fitText();
   feed();
-  if (index && !noticeShown) showNotice();
 }
-function go(step) {
-  if (!menu.hidden) return;
-  open(tracks[(tracks.indexOf(current) + step + tracks.length) % tracks.length]);
+function show(index) {
+  showList(false);
+  if (index < 0 || index >= cards.length) index = (index + cards.length) % cards.length;
+  if (site.dataset.step !== 'cards') return openEnvelope(index);
+  const from = current;
+  if (index === from) return turn(cards[from], false);
+  current = index;
+  lay(from);
+  setTimeout(() => turn(cards[from], false), 500);
+  history.replaceState(null, '', '#' + cards[index].id);
+  if (!noticeShown) showNotice();
 }
-// если текст не помещается на очень маленьком экране, его можно прокрутить внутри блока
+const go = step => show(current + step);
+// на очень маленьком экране текст карточки можно прокрутить
 function fitText() {
-  selectAll('.say', current).forEach(block => {
-    block.classList.remove('long');
-    block.style.maxHeight = '';
-    const word = select('.word', block.parentNode).getBoundingClientRect();
-    const box = block.getBoundingClientRect();
-    if (!box.height) return;
-    const end = block.closest('.plan') || !phone.matches ? word.top + word.height * 0.06 : innerHeight - 72;
-    if (box.bottom > end + 1 && box.top < end) {
-      block.style.maxHeight = end - box.top + 'px';
-      block.classList.add('long');
-    }
+  selectAll('.sheet', cards[current]).forEach(sheet => {
+    sheet.classList.remove('long');
+    if (!sheet.closest('#photos, #reviews, #mademin') && sheet.scrollHeight > sheet.clientHeight + 3) sheet.classList.add('long');
   });
 }
-document.addEventListener('click', event => {
-  const button = event.target.closest('button, a');
-  if (!button) return;
-  if (button.matches('.next')) go(1);
-  else if (button.matches('.prev')) go(-1);
-  else if (button.matches('.to-plan')) move(100, 0.09);
-  else if (button.matches('.to-show')) move(0, 0.09);
-  else if (button.matches('.menu-button')) openMenu(menu.hidden);
-  else if (button.matches('.sound')) toggleSound();
-  else if (button.hash && button.pathname === location.pathname) {
-    const track = tracks.find(item => '#' + item.id === button.hash);
-    if (!track) return;
-    event.preventDefault();
-    if (track === current) { if (!menu.hidden) openMenu(false); else move(rest(track)); } else open(track);
+
+/* ---------- Конверт ---------- */
+let busy = false;
+const step = name => { site.dataset.step = name; };
+async function openEnvelope(index = 0) {
+  if (busy) return;
+  busy = true;
+  current = index;
+  lay();
+  select('.sent').hidden = true;
+  delete site.dataset.sent;
+  step('lifted');
+  await wait(560);
+  step('out');
+  await wait(760);
+  step('cards');
+  await wait(500);
+  select('.label').hidden = true;
+  select('.open').hidden = false;
+  select('.caption').hidden = false;
+  stack.classList.remove('solo');
+  busy = false;
+  if (index) history.replaceState(null, '', '#' + cards[index].id);
+}
+async function sealEnvelope(name) {
+  if (busy) return;
+  busy = true;
+  document.activeElement?.blur();
+  stack.classList.add('solo');
+  select('.label').hidden = false;
+  select('.label span').textContent = name;
+  select('.open').hidden = true;
+  select('.caption').hidden = true;
+  step('out');
+  await wait(820);
+  step('lifted');
+  site.dataset.sent = '';
+  await wait(780);
+  select('.sent').hidden = false;
+  step('closed');
+  await wait(600);
+  busy = false;
+  select('.telegram').focus({ preventScroll: true });
+}
+select('.open').onclick = select('.open-text').onclick = () => openEnvelope(0);
+
+/* ---------- Перелистывание: палец, мышь, колесо, клавиши ---------- */
+let grip = null;
+let moved = 0;
+document.addEventListener('pointerdown', event => {
+  if (event.button || busy || select('dialog').open || event.target.closest('input, select, textarea, footer, header, .notice, .caption')) return;
+  const print = event.pointerType === 'mouse' && event.target.closest('.print');
+  grip = { x: event.clientX, y: event.clientY, print, card: event.target.closest('.card') };
+  if (print) {
+    grip.left = parseFloat(print.style.getPropertyValue('--px')) || 0;
+    grip.top = parseFloat(print.style.getPropertyValue('--py')) || 0;
   }
 });
-addEventListener('keydown', event => {
-  if (event.target.matches('input, select, textarea') || select('dialog').open || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.key === 'Escape' && !menu.hidden) openMenu(false);
-  const step = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[event.key];
-  if (step) { event.preventDefault(); go(step); }
+document.addEventListener('pointermove', event => {
+  if (!grip) return;
+  const dx = event.clientX - grip.x;
+  const dy = event.clientY - grip.y;
+  if (!grip.on && Math.hypot(dx, dy) < 7) return;
+  if (!grip.on) {
+    grip.on = true;
+    if (grip.print) grip.print.style.zIndex = ++above;
+    getSelection()?.removeAllRanges();
+  }
+  if (grip.print) { // снимок можно передвинуть по странице
+    grip.print.style.setProperty('--px', grip.left + dx + 'px');
+    grip.print.style.setProperty('--py', grip.top + dy + 'px');
+  } else if (site.dataset.step === 'cards') {
+    const card = cards[current];
+    const back = cards[current - 1];
+    if (dx <= 0) {
+      card.classList.add('held');
+      put(card, dx + 'px', '0px', dx * 0.018 + 'deg');
+      if (back?.classList.contains('held')) { back.classList.remove('held'); put(back, 'calc(-50vw - var(--w) * .66)', '30px', '-12deg'); }
+    } else {
+      put(card, '0px', '0px', '0deg');
+      if (back) {
+        back.classList.add('held');
+        const way = Math.min(1, dx / (innerWidth * 0.55));
+        put(back, `calc((-50vw - var(--w) * .66) * ${1 - way})`, 30 * (1 - way) + 'px', -12 * (1 - way) + 'deg');
+      }
+    }
+  }
 });
-// Колесо: один жест вниз это следующий раздел, жест вбок двигает линию
+let above = 10;
+function drop(event) {
+  if (!grip) return;
+  const { on, print, x, y } = grip;
+  grip = null;
+  if (!on) return;
+  moved = performance.now();
+  if (print) return;
+  cards.forEach(card => card.classList.remove('held'));
+  const dx = event.clientX - x;
+  const dy = event.clientY - y;
+  if (event.type === 'pointercancel') return lay();
+  if (site.dataset.step !== 'cards') { if (!select('.open').hidden) openEnvelope(0); return; }
+  const far = phone.matches ? 46 : 90;
+  if (Math.abs(dx) >= Math.abs(dy) ? dx < -far && current < cards.length - 1 : dy < -far && current < cards.length - 1) go(1);
+  else if ((Math.abs(dx) >= Math.abs(dy) ? dx > far : dy > far) && current) go(-1);
+  else lay();
+}
+document.addEventListener('pointerup', drop);
+document.addEventListener('pointercancel', drop);
+document.addEventListener('click', event => { // двигали, а не нажимали
+  if (performance.now() - moved < 90) { event.preventDefault(); event.stopPropagation(); }
+}, true);
+
 let wheelLast = 0;
 let wheelSize = 0;
 let wheelLock = 0;
 addEventListener('wheel', event => {
-  if (event.ctrlKey || select('dialog').open) return;
+  if (event.ctrlKey || select('dialog').open || event.target.closest('.long')) return;
   event.preventDefault();
-  stopHint();
-  const now = performance.now();
-  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return move(goal - event.deltaX / innerWidth * 100, 0.4);
-  const size = Math.abs(event.deltaY);
-  const fresh = now - wheelLast > 140 || size > wheelSize * 1.6 + 6; // новый жест, а не инерция прошлого
+  const now = event.timeStamp; // время самого движения, даже если страница была занята
+  const power = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+  const size = Math.abs(power);
+  const gap = now - wheelLast;
+  const fresh = gap > 400 || (gap > 140 && size >= wheelSize) || size > wheelSize * 1.6 + 6; // новый жест, а не затухание прошлого
   wheelLast = now;
   wheelSize = size;
-  if (!fresh || now < wheelLock || size < 4) return;
+  if (!fresh || now < wheelLock || size < 4 || busy) return;
   wheelLock = now + 620;
-  go(event.deltaY > 0 ? 1 : -1);
+  if (site.dataset.step !== 'cards') { if (!select('.open').hidden) openEnvelope(0); return; }
+  const next = current + (power > 0 ? 1 : -1);
+  if (next >= 0 && next < cards.length) show(next);
 }, { passive: false });
-// с клавиатуры дошли до того, что закрыто другой стороной: открываем его
-document.addEventListener('focusin', event => {
-  const side = event.target.closest('main .plan, main .show');
-  if (!side || !event.target.matches(':focus-visible')) return;
-  const white = side.classList.contains('plan');
-  if (white ? goal < rest(current) - 4 : goal > rest(current) + 4) move(rest(current));
+addEventListener('keydown', event => {
+  if (event.target.matches('input, select, textarea') || select('dialog').open || event.metaKey || event.ctrlKey || event.altKey || busy) return;
+  if (event.key === 'Escape') { showList(false); turn(cards[current], false); }
+  const side = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[event.key];
+  if (!side) return;
+  event.preventDefault();
+  if (site.dataset.step === 'cards') go(side);
+  else if (!select('.open').hidden) openEnvelope(0);
+});
+select('.next').onclick = () => go(1);
+select('.prev').onclick = () => go(-1);
+function showList(open) {
+  list.classList.toggle('shown', open);
+  listButton.setAttribute('aria-expanded', open);
+}
+listButton.onclick = () => showList(!list.classList.contains('shown'));
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!event.target.closest('footer')) showList(false);
+  if (!link || !link.hash || link.pathname !== location.pathname) return;
+  const index = cards.findIndex(card => '#' + card.id === link.hash);
+  if (index < 0) return;
+  event.preventDefault();
+  show(index);
 });
 
-/* ---------- Первый экран: в одном видео сверху кадры, снизу их эскиз ---------- */
-const reel = document.createElement('video');
-Object.assign(reel, { muted: true, loop: true, playsInline: true, preload: 'none' });
-reel.setAttribute('playsinline', '');
-reel.src = phone.matches ? 'assets/live-phone.mp4' : 'assets/live.mp4';
-const screens = selectAll('#start canvas').map((canvas, index) => ({ canvas, pen: canvas.getContext('2d', { alpha: false }), index }));
-let shownAt = -1;
-let rolling = false;
-function roll() {
-  if (reel.paused) { rolling = false; return; }
-  if (reel.readyState > 1 && reel.currentTime !== shownAt) {
-    shownAt = reel.currentTime;
-    const wide = reel.videoWidth;
-    const high = reel.videoHeight / 2;
-    screens.forEach(({ canvas, pen, index }) => {
-      if (index ? place < 0.5 : place > 99.5) return; // эту сторону не видно
-      if (canvas.width !== wide) { canvas.width = wide; canvas.height = high; }
-      pen.drawImage(reel, 0, index * high, wide, high, 0, 0, wide, high);
-      canvas.classList.add('live');
-    });
-  }
-  requestAnimationFrame(roll);
+/* ---------- Оборот карточки: программа и вопросы ---------- */
+function turn(card, over) {
+  card.classList.toggle('flipped', over);
+  const [front, back] = ['.front', '.back'].map(side => select(side, card));
+  if (!back) return;
+  front.inert = over;
+  back.inert = !over;
 }
-function feed() {
-  const play = current.id === 'start' && !document.hidden && !calm && !select('dialog').open;
-  if (play && reel.paused) reel.play().then(() => { if (!rolling) { rolling = true; roll(); } }).catch(() => {});
-  if (!play && !reel.paused) reel.pause();
-}
-document.addEventListener('visibilitychange', () => { feed(); if (document.hidden) track.pause(); else if (soundOn) track.play().catch(() => {}); });
-
-// Подсказка: линия сама немного двигается, пока её не тронули
-let hints = [];
-function stopHint() { hints.forEach(clearTimeout); hints = []; }
-if (!calm) hints = [[900, 14], [1900, -14], [2900, 0]].map(([wait, shift]) => setTimeout(() => move(rest(current) + shift, 0.055), wait));
-
-/* ---------- Звук: на белой стороне глухо, как за стеной, на чёрной в полную силу ---------- */
-const track = new Audio();
-track.loop = true;
-track.preload = 'none';
-track.src = 'assets/sound.mp3';
-let soundOn = false;
-let filter = null;
-let gain = null;
-let audio = null;
-function tuneSound() {
-  if (!filter) return;
-  const open = 1 - place / 100;
-  filter.frequency.setTargetAtTime(260 * 77 ** open, audio.currentTime, 0.03);
-  gain.gain.setTargetAtTime(0.35 + 0.65 * open, audio.currentTime, 0.03);
-}
-function toggleSound(on = !soundOn) {
-  soundOn = on;
-  selectAll('.sound').forEach(button => button.setAttribute('aria-pressed', soundOn));
-  if (!soundOn) return track.pause();
-  if (!audio) {
-    audio = new (window.AudioContext || window.webkitAudioContext)();
-    filter = audio.createBiquadFilter();
-    filter.type = 'lowpass';
-    gain = audio.createGain();
-    audio.createMediaElementSource(track).connect(filter).connect(gain).connect(audio.destination);
-  }
-  audio.resume();
-  tuneSound();
-  track.play().catch(() => toggleSound(false));
-}
-
-/* ---------- Отзывы и вопросы: слева выбираем, справа читаем ---------- */
-['#reviews', '#questions'].forEach(id => {
-  const buttons = selectAll('.pick button', select(id));
-  const texts = selectAll('blockquote', select(id));
-  buttons.forEach((button, index) => {
-    button.onclick = () => {
-      press(buttons, button);
-      texts.forEach((text, n) => { text.hidden = n !== index; });
-      if (goal > rest(current) + 4) move(rest(current));
-      if (!calm) texts[index].animate({ opacity: [0, 1], translate: ['24px 0', '0 0'] }, { duration: 320, easing: 'ease-out' });
-      fitText();
+['services', 'questions'].forEach(id => {
+  const card = select('#' + id);
+  const rows = selectAll('.rows button', card);
+  const texts = selectAll('.back article', card);
+  const images = selectAll('.back .photo img', card);
+  let at = 0;
+  const pick = index => {
+    at = (index + rows.length) % rows.length;
+    texts.forEach((text, n) => { text.hidden = n !== at; });
+    images.forEach((image, n) => { image.hidden = n !== at; });
+  };
+  rows.forEach((row, index) => {
+    row.onclick = () => {
+      pick(index);
+      turn(card, true);
+      setTimeout(() => select('.more', card).focus({ preventScroll: true }), 400);
     };
   });
-  press(buttons, buttons[0]);
-  texts[0].hidden = false;
+  select('.more', card).onclick = () => {
+    pick(at + 1);
+    if (!calm) [texts[at], images[at]].forEach(node => node?.animate({ opacity: [0, 1] }, { duration: 300 }));
+  };
+  select('.home', card).onclick = () => { turn(card, false); rows[at].focus({ preventScroll: true }); };
+  turn(card, false);
 });
 
-// Праздники: следующее фото вместе со своим эскизом
-const photos = [['about-party', 'Общее фото с гостями'], ['gallery-dance', 'Mademin танцует под диско-шарами', 'right'], ['gallery-party', 'Гости в зале'], ['gallery-roof', 'Диджей-сет на крыше с видом на ночной город'], ['gallery-toast', 'Гостья с бокалом у стола с закусками', 'tall']];
-let photo = 0;
-select('.next-photo').onclick = async () => {
-  photo = (photo + 1) % photos.length;
-  const [name, text, kind] = photos[photo];
-  const [real, drawing] = ['', '-plan'].map(end => Object.assign(new Image(), { src: 'assets/' + name + end + '.webp' }));
-  await Promise.all([real.decode(), drawing.decode()]).catch(() => {});
-  const [show, plan] = ['.show .shot', '.plan .shot'].map(query => select('#events ' + query));
-  [[show, real], [plan, drawing]].forEach(([node, image]) => {
-    node.src = image.src;
-    node.className = 'shot ' + (kind || '');
-    if (!calm) node.animate({ opacity: [0, 1] }, { duration: 350 });
+/* ---------- Книга пожеланий: на компьютере разворот, на телефоне по одной странице ---------- */
+const pages = selectAll('.page');
+const leaf = select('.leaf');
+let opened = 0;
+function book() {
+  const wide = !phone.matches;
+  const last = wide ? pages.length / 2 - 1 : pages.length - 1;
+  opened = Math.min(opened, last);
+  pages.forEach((page, index) => {
+    const place = wide ? Math.floor(index / 2) : index;
+    const right = !wide || index % 2 === 1;
+    page.classList.toggle('past', place < opened);
+    page.classList.toggle('future', place > opened);
+    page.classList.toggle('far', Math.abs(place - opened) > 1);
+    page.style.zIndex = right ? 20 - index : index;
+    page.inert = place !== opened;
   });
-  show.alt = text;
-  const [next] = photos[(photo + 1) % photos.length];
-  ['', '-plan'].forEach(end => { new Image().src = 'assets/' + next + end + '.webp'; });
-};
+  leaf.textContent = opened === last ? 'К\u00a0началу' : 'Следующая страница';
+}
+function leafOver() {
+  opened = opened === (phone.matches ? pages.length : pages.length / 2) - 1 ? 0 : opened + 1;
+  book();
+}
+leaf.onclick = leafOver;
+select('.book').onclick = leafOver;
+phone.addEventListener('change', book);
+book();
 
-/* ---------- Видео со звуком ---------- */
+/* ---------- Снимки ---------- */
 const dialog = select('dialog');
 const fullVideo = select('video', dialog);
+const moving = select('.moving video');
+function feed() { // живой снимок играет, только пока лежит сверху
+  const play = cards[current].id === 'photos' && site.dataset.step === 'cards' && !document.hidden && !calm && !dialog.open;
+  if (play) moving.play().catch(() => {}); else moving.pause();
+}
+document.addEventListener('visibilitychange', feed);
+selectAll('.print').forEach(print => {
+  print.onclick = () => {
+    const video = print.classList.contains('moving');
+    dialog.classList.toggle('watching', video);
+    if (video) {
+      const source = phone.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
+      if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
+      fullVideo.currentTime = 0;
+      fullVideo.play().catch(() => {});
+    } else {
+      const image = select('img', dialog);
+      image.src = select('img', print).src;
+      image.alt = select('img', print).alt;
+    }
+    dialog.showModal();
+    feed();
+  };
+});
 dialog.onclick = event => { if (event.target !== fullVideo) dialog.close(); };
 dialog.onclose = () => { fullVideo.pause(); feed(); };
-select('.watch').onclick = () => {
-  const source = phone.matches ? 'assets/reel-phone.mp4' : 'assets/reel.mp4';
-  if (fullVideo.getAttribute('src') !== source) fullVideo.src = source;
-  if (soundOn) toggleSound(false);
-  dialog.classList.add('watching');
-  dialog.showModal();
-  feed();
-  fullVideo.currentTime = 0;
-  fullVideo.play().catch(() => {});
-};
 // Фото и видео нельзя сохранить через меню, долгим нажатием или перетащить на компьютер
 for (const name of ['contextmenu', 'dragstart']) {
   document.addEventListener(name, event => { if (!event.target.closest('a, input, textarea, p, blockquote')) event.preventDefault(); });
 }
 
-/* ---------- Заявка: слева поля, справа собирается афиша ---------- */
+/* ---------- Ответная карточка ----------
+   Ложится в конверт, а отправляет её сам клиент в Telegram. Запасной путь: позвонить или скопировать */
 const form = select('form');
-const posterDate = select('.poster-date');
-const posterRest = select('.poster-rest');
-function poster() {
-  const { format, date, city, guests } = form.elements;
-  const title = format.selectedOptions[0].dataset.word;
-  selectAll('#request .word').forEach(word => {
-    word.textContent = title;
-    word.style.setProperty('--n', Math.max(title.length, 7));
-  });
-  posterDate.textContent = date.value.trim();
-  const people = guests.value.trim();
-  const count = +people;
-  const noun = count % 10 === 1 && count % 100 !== 11 ? 'гость' : [2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100) ? 'гостя' : 'гостей';
-  posterRest.textContent = (phone.matches && date.value.trim() ? ', ' : '') + [city.value.trim(), people && (Number.isInteger(count) ? people + ' ' + noun : people)].filter(Boolean).join(', ');
-  if (posterRest.textContent === ', ') posterRest.textContent = '';
-  select('.poster-empty').hidden = !!(posterDate.textContent || posterRest.textContent);
-}
-form.oninput = poster;
-poster();
-
-// Форма открывает Telegram с готовым текстом, отправляет его сам клиент.
-// Если Telegram не открылся, остаётся запасной путь: позвонить или скопировать заявку
-const spare = select('.spare');
-const spareNote = select('p', spare);
-const spareText = select('textarea', spare);
+const answer = select('.sent');
+const answerText = select('textarea', answer);
+const answerNote = select('[role=status]', answer);
 const ownNumber = '+7\u00a0985\u00a0140\u201154\u201140';
 form.onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
-  const request = [['Имя', data.name], ['Связь', data.contact], ['Формат', data.format || 'пока не знаю'], ['Город', data.city], ['Дата', data.date], ['Гостей', data.guests]]
+  const request = [['Имя', data.name], ['Связь', data.contact], ['Формат', data.format || 'пока не выбран'], ['Город', data.city], ['Дата', data.date], ['Гостей', data.guests]]
     .filter(([, value]) => value.trim()).map(([name, value]) => name + ': ' + value.trim());
-  spareText.value = ['Заявка с сайта MADEVENTS', ...request].join('\n');
-  spareText.hidden = true;
-  spareNote.textContent = tidy('Заявка открылась в Telegram, осталось нажать «Отправить». Если Telegram не открылся, позвоните нам или скопируйте заявку.');
-  spare.hidden = false;
-  form.hidden = true;
-  reach('request');
-  const link = document.createElement('a');
-  link.href = 'https://t.me/mademin_official?text=' + encodeURIComponent(spareText.value);
-  link.target = '_blank';
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
+  answerText.value = ['Заявка с сайта MADEVENTS', ...request].join('\n');
+  answerText.hidden = true;
+  answerNote.textContent = tidy('Карточка в конверте. Осталось отправить её нам.');
+  select('.telegram').href = 'https://t.me/mademin_official?text=' + encodeURIComponent(answerText.value);
+  sealEnvelope(data.name.trim());
 };
-select('.again').onclick = () => { spare.hidden = true; form.hidden = false; };
+select('.telegram').onclick = () => {
+  reach('request');
+  answerNote.textContent = tidy('Telegram открылся в новой вкладке, нажмите там «Отправить». Если не открылся, позвоните нам или скопируйте текст.');
+};
+select('.again').onclick = () => openEnvelope(cards.findIndex(card => card.id === 'request'));
 select('.copy').onclick = async () => {
   reach('copy');
   try {
-    await navigator.clipboard.writeText(spareText.value);
-    spareNote.textContent = tidy('Заявка скопирована. Отправьте её на ' + ownNumber + ' сообщением или в WhatsApp.');
+    await navigator.clipboard.writeText(answerText.value);
+    answerNote.textContent = tidy('Текст скопирован. Отправьте его на ' + ownNumber + ' сообщением или в WhatsApp.');
   } catch {
     // браузер не дал скопировать: показываем текст уже выделенным
-    spareText.hidden = false;
-    spareText.focus();
-    spareText.select();
-    spareNote.textContent = tidy('Скопируйте текст ниже и отправьте на ' + ownNumber + ' сообщением или в WhatsApp.');
+    answerText.hidden = false;
+    answerText.focus();
+    answerText.select();
+    answerNote.textContent = tidy('Скопируйте текст ниже и отправьте на ' + ownNumber + ' сообщением или в WhatsApp.');
   }
 };
 
@@ -438,7 +399,7 @@ if (readConsent() === 'yes') startCounter();
 // плашка появляется после первого экрана и не закрывает поля заявки
 let noticeShown = !!readConsent();
 function showNotice() {
-  if (current.id === 'request') return;
+  if (cards[current].id === 'request') return;
   noticeShown = true;
   notice.hidden = false;
 }
@@ -446,13 +407,11 @@ selectAll('a[href^="tel:"]').forEach(link => link.addEventListener('click', () =
 selectAll('.ways a[href*="t.me"]').forEach(link => link.addEventListener('click', () => reach('telegram')));
 selectAll('.ways a[href*="wa.me"]').forEach(link => link.addEventListener('click', () => reach('whatsapp')));
 
-// Начинаем с раздела из адреса
-const asked = tracks.find(item => location.hash === '#' + item.id);
-place = goal = rest(current);
-draw();
-load(current);
-if (asked && asked !== current) open(asked); else open(current, true);
-addEventListener('hashchange', () => { const next = tracks.find(item => location.hash === '#' + item.id); if (next) open(next); });
+// Адрес с названием карточки открывает сразу её, без конверта
+const byHash = () => cards.findIndex(card => location.hash === '#' + card.id);
+const asked = byHash();
+if (asked >= 0) { current = asked; step('cards'); }
+lay();
+addEventListener('hashchange', () => { if (byHash() >= 0) show(byHash()); });
 document.fonts.ready.then(fitText);
-let width = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; move(rest(current)); poster(); } fitText(); });
+addEventListener('resize', fitText);
