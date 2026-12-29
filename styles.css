@@ -280,32 +280,56 @@ em {
   color: #b9b9b9;
 }
 
-.next {
-  right: var(--e);
-  display: flex;
+/* Главные ссылки сайта: строка со стрелкой и тонкой линией */
+.next,.btn.go {
+  --line: var(--y);
+  display: inline-flex;
   align-items: center;
   gap: .7em;
+  width: max-content;
   padding: .5em 0 .6em;
-  border-bottom: 2px solid var(--y);
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
   color: white;
   font-size: max(20px,1.6vw);
   line-height: 1;
+}
+
+/* на белом жёлтый не виден, там золотой */
+#partners .go,.guide > .btn.go,form .btn.go {
+  --line: #d9970f;
+  color: #222;
+}
+
+.next {
+  right: var(--e);
 }
 
 .next strong {
   font-size: inherit;
 }
 
-.next svg {
+.next svg,.go svg {
+  flex: none;
   width: 1.15em;
   fill: none;
-  stroke: var(--y);
+  stroke: var(--line);
   stroke-width: 2.4;
   transition: transform .25s;
 }
 
+.film .go svg {
+  fill: var(--line);
+}
+
 @media(hover:hover) {
-  .next:hover svg {
+  .btn.go:hover {
+    background: none;
+    transform: none;
+  }
+
+  :is(.next,.go):hover svg {
     transform: translateX(5px);
   }
 }
@@ -447,7 +471,7 @@ em {
 
 /* кнопка появляется на последнем экране блока, под логотипами */
 #partners .bottom {
-  bottom: calc(6 * var(--svh));
+  bottom: calc(3 * var(--svh));
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
@@ -877,7 +901,17 @@ h3 {
   aspect-ratio: 9/16;
 }
 
+/* тень снизу, чтобы белая строка читалась на светлых кадрах */
+.film:after {
+  content: "";
+  position: absolute;
+  inset: 60% 0 0;
+  background: linear-gradient(transparent,rgb(0 0 0/.7));
+  pointer-events: none;
+}
+
 .film .btn {
+  z-index: 1;
   position: absolute;
   left: 50%;
   bottom: 6%;
@@ -1786,8 +1820,16 @@ dialog p {
     right: auto;
     left: var(--e);
     bottom: calc(5% + 14px);
+  }
+
+  .next,.btn.go {
     padding: 12px 0;
-    font-size: 23px;
+    font-size: min(23px,6.2vw);
+  }
+
+  /* самая длинная строка */
+  #partners .go {
+    font-size: min(20px,5.1vw);
   }
 
   .bio {
@@ -2081,8 +2123,7 @@ dialog p {
     padding: 7vw;
   }
 
-  form button {
-    width: 100%;
+  .spare button {
     min-height: 50px;
   }
 
@@ -2090,8 +2131,6 @@ dialog p {
     display: block;
     margin: 10px 0 0;
     font-size: 14px;
-    text-align: center;
-    text-wrap: balance;
   }
 
   form label,form p {

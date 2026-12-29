@@ -18,7 +18,7 @@
     <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="assets/display-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/display-cyrillic.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=53">
+    <link rel="stylesheet" href="styles.css?v=54">
   </head>
   <body>
     <a href="#home" class="brand">
@@ -79,14 +79,14 @@
           <canvas aria-hidden="true"></canvas>
         </div>
       </div>
-      <a class="btn bottom" href="#contact">Получить индивидуальное предложение  »</a>
+      <a class="btn go bottom" href="#contact">Получить индивидуальное предложение<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </section>
     <section class="dark sheet" id="history">
       <div class="pin">
         <h2></h2>
         <p></p>
         <div class="reel"></div>
-        <a class="bottom btn" href="#contact">Обсудить мероприятие  »</a>
+        <a class="btn go bottom" href="#contact">Обсудить мероприятие<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <strong id="count"></strong>
       </div>
     </section>
@@ -105,9 +105,9 @@
       <h2>Смотрите, как это было</h2>
       <button class="film" aria-label="Смотреть ролик со звуком">
         <video muted loop playsinline preload="none"></video>
-        <span class="btn">Смотреть со звуком</span>
+        <span class="btn go">Смотреть со звуком<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></span>
       </button>
-      <a class="btn" href="#contact">Хочу так же  »</a>
+      <a class="btn go" href="#contact">Хочу так же<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </section>
     <section class="dark sheet" id="founder">
       <h2>Познакомиться <span>с основателем</span></h2>
@@ -118,7 +118,7 @@
         <p>Многогранный опыт позволяет ему чувствовать аудиторию, управлять энергетикой, объединять творчество и организацию, превращая каждое мероприятие в целостное шоу с собственным характером.</p>
         <p>Свобода творчества, энергия без границ, чувство ритма и стремление к звёздному уровню&nbsp;— принципы, на которых создан MADEVENTS.</p>
         <!-- КНОПКА НА ВИЗИТКУ: вставить, когда у неё появится адрес.
-             <a class="btn" href="АДРЕС" target="_blank" rel="noopener">Сайт Mademin  »</a> -->
+             <a class="btn go" href="АДРЕС" target="_blank" rel="noopener">Сайт Mademin<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a> -->
       </div>
     </section>
     <section id="gallery">
@@ -199,7 +199,7 @@
           <label class="wide">Пожелания<textarea name="message" placeholder="Если уже есть идеи, расскажите"></textarea>
           </label>
           <div class="wide">
-            <button>Отправить  »</button>
+            <button class="btn go">Отправить<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
             <small>Откроется Telegram с готовым текстом заявки</small>
           </div>
           <div class="spare wide" hidden>
@@ -237,6 +237,6 @@
       <p></p>
     </dialog>
     <!-- 3D-сцены (mixer.js, champagne.js) main.js загружает сам, когда до них долистали -->
-    <script src="main.js?v=53"></script>
+    <script src="main.js?v=54"></script>
   </body>
 </html>
