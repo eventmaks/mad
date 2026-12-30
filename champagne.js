@@ -1,7 +1,7 @@
 'use strict';
 /* Бутылка шампанского для блока #calendar.
-   Поворачивается, пока блок выезжает на экран, дрожит, и как только список встал на место,
-   вылетает пробка и бьёт золотой фонтан.
+   Опускается вдоль списка и поворачивается при прокрутке, ближе к концу дрожит,
+   в финале вылетает пробка и бьёт золотой фонтан.
    Сама бутылка снята заранее в 3D-студии: на листе 18 поворотов, открытая бутылка и 8 кадров пробки */
 (() => {
 const T = window.THREE;
@@ -173,35 +173,35 @@ function fountain(count, foam) {
 const jets = [fountain(phone ? 420 : 900, true), fountain(phone ? 500 : 1100, false)];
 
 /* ---------- Кадр ---------- */
-const POP = 0.72; // доля прокрутки, на которой вылетает пробка: блок почти занял экран
+const POP = 0.86; // доля прокрутки, на которой вылетает пробка
 let aspect = 1;
 let pixels = 1000;
 let popAt = null;
 
 function apply(p, time) {
   const narrow = aspect < 0.8;
-  const finale = smooth(0.3, POP, p);
+  const finale = smooth(0.66, POP, p);
   const age = popAt === null ? -1 : time - popAt;
   // сколько единиц сцены видно по высоте: на телефоне бутылка меньше, чтобы не закрывать текст
-  const seen = mix(Math.max(5.1, 1 / (0.21 * aspect)), Math.max(5.6, 1 / (0.235 * aspect)), finale);
+  const seen = mix(Math.max(5.1, 1 / (0.21 * aspect)), Math.max(5.6, 3.15 / aspect), finale);
   const distance = seen / 2 / Math.tan(camera.fov * Math.PI / 360);
   camera.position.set(0, Math.sin(0.1) * distance, Math.cos(0.1) * distance);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld(true);
 
   // дрожит всё сильнее, после хлопка отдача
-  const nerves = calm || age >= 0 ? 0 : Math.pow(smooth(0.35, POP, p), 2);
+  const nerves = calm || age >= 0 ? 0 : Math.pow(smooth(0.5, POP, p), 2);
   const kick = age >= 0 ? Math.exp(-age * 5) : 0;
-  const tilt = (narrow ? -0.14 : -0.24) * finale + nerves * Math.sin(time * 47) * 0.022;
+  const tilt = -0.3 * finale + nerves * Math.sin(time * 47) * 0.022;
   const float = calm ? 0 : Math.sin(time * 0.9) * 0.03 * (1 - finale);
-  // бутылка всё время справа от списка, к хлопку опускается: сверху место для фонтана
+  // пока идёт список, бутылка стоит справа от него, к хлопку выходит в центр.
+  // На телефоне в конце она чуть выше: под этикеткой место для надписи «За вас!»
   lean.position.set(
-    (narrow ? 0.26 : 0.22) * seen * aspect + nerves * Math.sin(time * 61) * 0.014,
-    -seen * (narrow ? 0.12 : 0.13) * finale + float - kick * 0.16, 0);
+    mix((narrow ? 0.27 : 0.2) * seen * aspect, narrow ? -0.35 : -0.45, finale) + nerves * Math.sin(time * 61) * 0.014,
+    mix(0, narrow ? seen * -0.02 : -seen * 0.13, finale) + float - kick * 0.16, 0);
   lean.rotation.z = tilt;
-  // покачивание к финалу затихает:
-  // к хлопку название видно целиком
-  const turn = mix(1.05, Math.PI * 2, smooth(0, POP - 0.04, p)) + (calm ? 0 : Math.sin(time * 0.5) * 0.05 * (1 - finale));
+  // этикетка к хлопку стоит ровно лицом, поэтому покачивание к финалу затихает
+  const turn = mix(-0.9, Math.PI * 2, smooth(0, POP - 0.04, p)) + (calm ? 0 : Math.sin(time * 0.5) * 0.05 * (1 - finale));
   bottle.material.uniforms.turn.value = age < 0 ? turn : 0;
   bottle.material.uniforms.open.value = age < 0 ? 0 : 1;
   scene.updateMatrixWorld(true);
@@ -223,9 +223,9 @@ function apply(p, time) {
   spray.scale.value = pixels / 2 / Math.tan(camera.fov * Math.PI / 360);
   flash.value = age >= 0 ? Math.exp(-age * 2.5) : 0;
 
-  const size = mix(4.6, 7, finale);
+  const size = mix(4.6, 8.5, finale);
   glow.scale.set(size, size * 1.05, 1);
-  glow.position.x = lean.position.x;
+  glow.position.x = lean.position.x * (1 - finale);
   glow.material.uniforms.power.value = 0.2 + 0.08 * finale + flash.value * 0.45;
 }
 

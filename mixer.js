@@ -331,7 +331,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 /* Поза на доле пути p: 0 блок показался снизу, 1 следующая страница дошла до самого верха.
    Вращение не останавливается, пока микшер хоть немного виден. */
 function pose(p, time) {
-  const yaw = -1.5 + p * Math.PI * 3 + drag + (calm ? 0 : time * 0.45);
+  const yaw = -1.5 + p * Math.PI * 4 + drag + (calm ? 0 : time * 0.45);
   return {
     yaw,
     tilt: 0.74 + 0.2 * Math.cos(yaw), // спереди видно панель, сзади разъёмы
@@ -370,14 +370,14 @@ function apply(p, time) {
 
 let sharpness = 1;
 function resize() {
-  const { clientWidth: w, clientHeight: h } = canvas;
+  const { clientWidth: w, clientHeight: h } = stage;
   if (!w || !h) return;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 2) * sharpness);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // контроллер всегда помещается по ширине и по высоте
   const half = Math.tan(camera.fov * Math.PI / 360);
-  const distance = 1.16 * Math.max(8.5 / (half * camera.aspect), 6.9 / half);
+  const distance = camera.aspect < 1 ? 9 / (half * camera.aspect) : Math.max(14 / (half * camera.aspect), 8.3 / half);
   camera.position.set(0, 0, distance);
   camera.updateProjectionMatrix();
 }
