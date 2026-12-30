@@ -242,7 +242,6 @@ em {
 
 .photo {
   inset: 0;
-  background: linear-gradient(0deg,#000b,transparent 38%),url(assets/hero.webp) 50% 22%/cover;
   translate: 0 calc(var(--leave,0) * 14%);
 }
 
@@ -2186,5 +2185,15 @@ dialog p {
 @media(min-width:600px) and (max-aspect-ratio:4/5) {
   .asks {
     grid-template-columns: repeat(4,1fr);
+  }
+}
+
+.photo {
+  background: linear-gradient(0deg,#000d 0%,#0009 22%,transparent 62%),linear-gradient(180deg,#0009,transparent 26%),url(assets/hero-foto.webp?v=1) 50% 40%/cover;
+}
+
+@media(max-aspect-ratio: 69/100) {
+  .photo {
+    background: linear-gradient(0deg,#000d 0%,#0009 22%,transparent 62%),linear-gradient(180deg,#000b,#0006 14%,transparent 30%),url(assets/hero-foto-phone.webp?v=1) 50% 50%/cover;
   }
 }
